@@ -210,6 +210,11 @@
             const d = new Date(dateStr);
             return d.toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
         };
+        const formatDateOnly = (dateStr) => {
+            if(!dateStr) return '-';
+            const d = new Date(dateStr);
+            return d.toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' });
+        };
         const parseBP = (bpStr) => {
             if(!bpStr || !bpStr.includes('/')) return { sys: null, dia: null };
             const parts = bpStr.split('/');
@@ -524,11 +529,12 @@
                             return `
                                 <div class="border ${hasAllergy ? 'border-red-300' : 'border-gray-200'} rounded-xl p-4 bg-white shadow-sm flex flex-col md:flex-row gap-3 md:gap-4 relative">
                                     <div class="absolute top-3 right-3 flex gap-2">
-                                        <button onclick="openEditRxModal('${patient.id}', '${rx.id}')" class="text-gray-400 hover:text-amber-600 text-[10px] md:text-xs font-medium"><i class="ph ph-pencil-simple"></i> แก้ไข</button>
+                                        <button onclick="openRemedicationFromRx('${patient.id}', '${rx.id}')" class="text-teal-600 hover:text-teal-800 text-[10px] md:text-xs font-bold bg-teal-50 px-2 py-1 rounded shadow-sm transition"><i class="ph ph-copy"></i> นำมาสั่งซ้ำ</button>
+                                        <button onclick="openEditRxModal('${patient.id}', '${rx.id}')" class="text-gray-400 hover:text-amber-600 text-[10px] md:text-xs font-bold bg-gray-50 px-2 py-1 rounded shadow-sm transition"><i class="ph ph-pencil-simple"></i> แก้ไข</button>
                                     </div>
 
-                                    <div class="md:w-1/3 border-b md:border-b-0 md:border-r border-gray-100 pb-2 md:pb-0 md:pr-4">
-                                        <div class="flex justify-between items-start mb-1 pr-12">
+                                    <div class="md:w-1/3 border-b md:border-b-0 md:border-r border-gray-100 pb-3 md:pb-0 md:pr-4">
+                                        <div class="flex justify-between items-start mb-1 pr-12 mt-6 md:mt-0">
                                             <h4 class="font-bold text-gray-800 text-xs md:text-sm">${patient.name} (HN: ${patient.hn})</h4>
                                         </div>
                                         <p class="text-[10px] text-gray-500 mb-2"><i class="ph ph-clock"></i> สั่งเมื่อ: ${formatDate(rx.date)}<br>โดย: แพทย์ ${rx.doctor}</p>
@@ -540,7 +546,8 @@
                                             <ul class="text-[10px] md:text-xs space-y-1 mb-2 text-gray-700">
                                                 ${rx.items.map(m => `<li>• <b>${m.medName}</b> - ${m.dose} (${m.freq})</li>`).join('')}
                                             </ul>
-                                            ${rx.plan ? `<div class="text-[10px] md:text-[11px] bg-amber-50 p-2 rounded text-amber-900 border border-amber-100"><b>แผนการรักษา:</b> ${rx.plan}</div>` : ''}
+                                            ${rx.plan ? `<div class="text-[10px] md:text-[11px] bg-amber-50 p-2 rounded text-amber-900 border border-amber-100 mt-2"><b>แผนการรักษา:</b> ${rx.plan}</div>` : ''}
+                                            ${rx.appointmentDate ? `<div class="text-[10px] md:text-[11px] bg-teal-50 p-2 rounded text-teal-900 border border-teal-100 mt-2"><i class="ph-fill ph-calendar-plus text-teal-600 mr-1"></i><b>นัดหมายครั้งต่อไป:</b> ${formatDateOnly(rx.appointmentDate)} ${rx.appointmentNote ? `(${rx.appointmentNote})` : ''}</div>` : ''}
                                             
                                             <div class="mt-2 text-[9px] md:text-[10px] text-gray-400 flex flex-wrap gap-2 md:gap-4">
                                                 ${rx.pharmacist ? `<span><b>ผู้จ่ายยา:</b> ${rx.pharmacist}</span>` : ''}
@@ -793,7 +800,7 @@
 
             const hasAllergy = p.allergies && p.allergies.trim() !== '' && p.allergies.trim() !== '-';
             
-            // แก้ไข: ดึงตัวแปรยาและใบสั่งยามาไว้ด้านบนสุด เพื่อป้องกันไม่ให้ PDF Template หาตัวแปรไม่เจอ
+            // ดึงตัวแปรยาและใบสั่งยามาไว้ด้านบนสุด เพื่อป้องกันไม่ให้ PDF Template หาตัวแปรไม่เจอ
             const medsList = p.medicationsList || [];
             const rxList = [...(p.prescriptions || [])].sort((a,b) => new Date(b.date) - new Date(a.date));
 
@@ -823,7 +830,7 @@
                             <div class="flex justify-between text-gray-500"><span>อายุ/เพศ:</span> <span class="text-gray-900 font-medium">${p.age||'-'} ปี / ${p.gender||'-'}</span></div>
                             <div class="flex justify-between text-gray-500"><span>ประเภท:</span> <span class="text-gray-900 font-medium">${p.patientType||'-'}</span></div>
                             <div class="flex justify-between text-gray-500"><span>ADL:</span> <span class="text-gray-900 font-medium">${p.adlScore||'-'}</span></div>
-                            <div class="flex justify-between text-gray-500"><span>วันที่รับดูแล:</span> <span class="text-gray-900 font-medium">${formatDate(p.admissionDate)}</span></div>
+                            <div class="flex justify-between text-gray-500"><span>วันที่รับดูแล:</span> <span class="text-gray-900 font-medium">${formatDateOnly(p.admissionDate)}</span></div>
                         </div>
                         <div class="bg-amber-50/50 p-4 md:p-5 rounded-xl space-y-2 border border-amber-100 shadow-sm">
                             <h4 class="font-bold text-amber-800 border-b border-amber-200 pb-1 mb-2">ญาติผู้ดูแลหลัก</h4>
@@ -851,7 +858,7 @@
                         hospRecords.sort((a,b) => new Date(b.date) - new Date(a.date)).map(hr => `
                             <div class="border border-amber-200 rounded-xl p-4 md:p-5 bg-white shadow-sm hover:shadow-md transition">
                                 <div class="flex justify-between items-start border-b border-amber-100 pb-2 mb-3">
-                                    <span class="font-bold text-amber-800 text-xs md:text-sm"><i class="ph-fill ph-hospital text-amber-500 mr-1"></i> ${formatDate(hr.date).split(' ')[0]}</span>
+                                    <span class="font-bold text-amber-800 text-xs md:text-sm"><i class="ph-fill ph-hospital text-amber-500 mr-1"></i> ${formatDateOnly(hr.date)}</span>
                                     <button onclick="deleteHospitalRecord('${hr.id}')" class="text-red-400 hover:text-red-600 text-xs font-bold"><i class="ph ph-trash"></i> ลบ</button>
                                 </div>
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 text-xs md:text-sm text-gray-800 leading-relaxed">
@@ -890,7 +897,7 @@
                                 ${index === 0 ? '<span class="absolute -top-3 left-4 bg-amber-500 text-white px-2 py-0.5 text-[10px] font-bold rounded-full shadow-sm">ล่าสุด (Current)</span>' : ''}
                                 <div class="flex justify-between items-end border-b border-amber-100 pb-2 mb-3 mt-1">
                                     <div>
-                                        <span class="font-bold text-amber-900 text-xs md:text-sm">วันที่ประเมิน: ${formatDate(acp.date).split(' ')[0]}</span>
+                                        <span class="font-bold text-amber-900 text-xs md:text-sm">วันที่ประเมิน: ${formatDateOnly(acp.date)}</span>
                                         <span class="text-[10px] md:text-[11px] text-gray-500 ml-2 block md:inline">ผู้บันทึก: <span class="font-semibold text-amber-800">${acp.recordedBy || '-'}</span></span>
                                     </div>
                                     <button onclick="deleteAcpRecord('${acp.id}')" class="text-red-400 hover:text-red-600 text-xs font-bold"><i class="ph ph-trash"></i> ลบ</button>
@@ -978,10 +985,10 @@
                                 </div>
                             </div>
                             <div class="flex gap-2 w-full md:w-auto mt-2 md:mt-0">
-                                <button onclick="openRemedicationModal('${p.id}')" class="flex-1 md:flex-none bg-teal-600 text-white px-3 py-2 rounded-lg font-bold shadow hover:bg-teal-700 text-[10px] md:text-xs flex items-center justify-center gap-1">
-                                    <i class="ph ph-arrows-clockwise text-sm md:text-base"></i> Remedication
+                                <button onclick="openRemedicationModal('${p.id}')" class="flex-1 md:flex-none bg-teal-600 text-white px-3 py-2 rounded-lg font-bold shadow hover:bg-teal-700 text-[10px] md:text-xs flex items-center justify-center gap-1 transition">
+                                    <i class="ph ph-arrows-clockwise text-sm md:text-base"></i> Remed (ยาปัจจุบัน)
                                 </button>
-                                <button onclick="openPrescriptionModal('${p.id}')" class="flex-1 md:flex-none bg-amber-600 text-white px-3 py-2 rounded-lg font-bold shadow hover:bg-amber-700 text-[10px] md:text-xs flex items-center justify-center gap-1">
+                                <button onclick="openPrescriptionModal('${p.id}')" class="flex-1 md:flex-none bg-amber-600 text-white px-3 py-2 rounded-lg font-bold shadow hover:bg-amber-700 text-[10px] md:text-xs flex items-center justify-center gap-1 transition">
                                     <i class="ph ph-plus text-sm md:text-base"></i> สั่งยาใหม่
                                 </button>
                             </div>
@@ -993,11 +1000,11 @@
                                 let sBadge = '', action = '', statusText = '';
                                 if(rx.status === 'pending_pharmacy') {
                                     sBadge = '<span class="bg-orange-100 text-orange-800 px-2 py-0.5 rounded text-[10px] md:text-xs font-bold border border-orange-200 inline-block">แพทย์สั่งจ่ายยาแล้ว 🟡</span>';
-                                    action = `<button onclick="updateRxStatus('${p.id}', '${rx.id}', 'dispensed')" class="mt-2 w-full bg-purple-600 text-white py-1.5 rounded-lg text-[10px] md:text-xs font-bold hover:bg-purple-700 shadow-sm">รับเรื่องจ่ายยา (Pharmacist)</button>`;
+                                    action = `<button onclick="updateRxStatus('${p.id}', '${rx.id}', 'dispensed')" class="mt-2 w-full bg-purple-600 text-white py-1.5 rounded-lg text-[10px] md:text-xs font-bold hover:bg-purple-700 shadow-sm transition">รับเรื่องจ่ายยา (Pharmacist)</button>`;
                                     statusText = 'pending แพทย์สั่งจ่ายยาแล้ว';
                                 } else if (rx.status === 'dispensed') {
                                     sBadge = '<span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-[10px] md:text-xs font-bold border border-blue-200 inline-block">เภสัชกรจ่ายยาแล้ว 🔵</span>';
-                                    action = `<button onclick="updateRxStatus('${p.id}', '${rx.id}', 'received')" class="mt-2 w-full bg-emerald-600 text-white py-1.5 rounded-lg text-[10px] md:text-xs font-bold hover:bg-emerald-700 shadow-sm">เจ้าหน้าที่รับยาแล้ว (Caregiver)</button>`;
+                                    action = `<button onclick="updateRxStatus('${p.id}', '${rx.id}', 'received')" class="mt-2 w-full bg-emerald-600 text-white py-1.5 rounded-lg text-[10px] md:text-xs font-bold hover:bg-emerald-700 shadow-sm transition">เจ้าหน้าที่รับยาแล้ว (Caregiver)</button>`;
                                     statusText = 'dispensed เภสัชกรจ่ายยาแล้ว';
                                 } else {
                                     sBadge = '<span class="bg-green-100 text-green-800 px-2 py-0.5 rounded text-[10px] md:text-xs font-bold border border-green-200 inline-block">เจ้าหน้าที่รับยาแล้ว 🟢</span>';
@@ -1008,11 +1015,14 @@
                                 const searchData = `${rx.doctor || ''} ${rx.pharmacist || ''} ${rx.receiver || ''} ${medNames} ${statusText} ${formatDate(rx.date)}`;
 
                                 return `
-                                <div class="rx-item-card border border-amber-200 rounded-xl p-4 md:p-5 bg-white shadow-sm flex flex-col md:flex-row gap-3 md:gap-4 relative" data-search="${searchData}">
-                                    <button onclick="openEditRxModal('${p.id}', '${rx.id}')" class="absolute top-3 right-3 text-gray-400 hover:text-amber-600 text-[10px] md:text-xs font-bold"><i class="ph ph-pencil-simple"></i> แก้ไข</button>
+                                <div class="rx-item-card border border-amber-200 rounded-xl p-4 md:p-5 bg-white shadow-sm flex flex-col md:flex-row gap-3 md:gap-4 relative transition hover:shadow-md" data-search="${searchData}">
+                                    <div class="absolute top-3 right-3 flex gap-2">
+                                        <button onclick="openRemedicationFromRx('${p.id}', '${rx.id}')" class="text-teal-600 hover:text-teal-800 text-[10px] md:text-xs font-bold bg-teal-50 px-2 py-1 rounded shadow-sm transition border border-teal-100"><i class="ph ph-copy"></i> นำมาสั่งซ้ำ</button>
+                                        <button onclick="openEditRxModal('${p.id}', '${rx.id}')" class="text-gray-500 hover:text-amber-600 text-[10px] md:text-xs font-bold bg-gray-50 px-2 py-1 rounded shadow-sm transition border border-gray-200"><i class="ph ph-pencil-simple"></i> แก้ไข</button>
+                                    </div>
                                     
-                                    <div class="md:w-1/3 border-b md:border-b-0 md:border-r border-amber-100 pb-2 md:pb-0 md:pr-4">
-                                        <div class="flex justify-between items-start mb-2 pr-10">
+                                    <div class="md:w-1/4 border-b md:border-b-0 md:border-r border-amber-100 pb-2 md:pb-0 md:pr-4 mt-6 md:mt-0">
+                                        <div class="flex justify-between items-center mb-2 pr-10">
                                             <div><span class="font-bold text-xs md:text-sm text-gray-700 block mb-1">สถานะ:</span> ${sBadge}</div>
                                         </div>
                                         <p class="text-[10px] md:text-xs text-gray-500 mt-2 font-medium"><i class="ph ph-calendar"></i> ${formatDate(rx.date)}</p>
@@ -1021,12 +1031,13 @@
                                         ${rx.receiver ? `<p class="text-[9px] md:text-[10px] text-emerald-700 mt-1"><b>ผู้รับ:</b> ${rx.receiver}</p>` : ''}
                                         ${action}
                                     </div>
-                                    <div class="md:w-2/3 text-xs md:text-sm mt-1 md:mt-0">
+                                    <div class="md:w-3/4 text-xs md:text-sm mt-1 md:mt-0">
                                         <h5 class="font-bold text-amber-900 mb-2 border-b border-amber-100 pb-1">รายการยา</h5>
                                         <ul class="mb-3 space-y-1">
                                             ${rx.items.map(i => `<li><span class="text-amber-600 mr-1">•</span><span class="font-bold text-gray-800">${i.medName}</span> <span class="text-[10px] md:text-xs text-gray-600 ml-1 bg-gray-50 px-1 rounded">${i.dose} (${i.freq})</span></li>`).join('')}
                                         </ul>
-                                        ${rx.plan ? `<div class="bg-amber-50 border border-amber-100 p-2 text-[10px] md:text-xs rounded-lg text-amber-900 leading-relaxed"><b>แผนการรักษา:</b><br>${rx.plan}</div>` : ''}
+                                        ${rx.plan ? `<div class="bg-amber-50 border border-amber-100 p-2 text-[10px] md:text-xs rounded-lg text-amber-900 leading-relaxed mt-2"><b>แผนการรักษา:</b><br>${rx.plan}</div>` : ''}
+                                        ${rx.appointmentDate ? `<div class="bg-teal-50 border border-teal-100 p-2 text-[10px] md:text-xs rounded-lg text-teal-900 leading-relaxed mt-2"><i class="ph-fill ph-calendar-plus text-teal-600 mr-1"></i><b>นัดหมายครั้งต่อไป:</b> ${formatDateOnly(rx.appointmentDate)} ${rx.appointmentNote ? `(${rx.appointmentNote})` : ''}</div>` : ''}
                                     </div>
                                 </div>
                                 `
@@ -1127,6 +1138,17 @@
 
                             <div><label class="block text-xs md:text-sm font-bold text-gray-700 mb-1">แผนการรักษา/เหตุผล</label><textarea id="rx_plan" class="w-full border border-amber-200 p-2 md:p-3 rounded-xl h-16 md:h-20 text-xs md:text-sm focus:ring-amber-500 bg-amber-50/30"></textarea></div>
                             
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 border-t border-amber-100 mt-4">
+                                <div>
+                                    <label class="block text-xs md:text-sm font-bold text-gray-700 mb-1">วันนัดหมายครั้งต่อไป (ถ้ามี)</label>
+                                    <input type="date" id="rx_next_appt_date" class="w-full border border-amber-200 p-2 md:p-2.5 rounded-xl text-xs md:text-sm focus:ring-amber-500 bg-amber-50/30">
+                                </div>
+                                <div>
+                                    <label class="block text-xs md:text-sm font-bold text-gray-700 mb-1">หมายเหตุนัดหมาย</label>
+                                    <input type="text" id="rx_next_appt_note" placeholder="เช่น นัดรับยาต่อเนื่อง, เจาะเลือด" class="w-full border border-amber-200 p-2 md:p-2.5 rounded-xl text-xs md:text-sm focus:ring-amber-500 bg-amber-50/30">
+                                </div>
+                            </div>
+
                             <div class="flex justify-end gap-2 md:gap-3 pt-3 md:pt-4 border-t border-amber-100">
                                 <button type="button" onclick="closePrescriptionModal()" class="px-4 md:px-5 py-2 md:py-2.5 bg-gray-100 text-gray-700 rounded-xl text-xs md:text-sm font-bold hover:bg-gray-200 transition">ยกเลิก</button>
                                 <button type="submit" class="px-4 md:px-5 py-2 md:py-2.5 bg-amber-600 text-white rounded-xl text-xs md:text-sm font-bold hover:bg-amber-700 transition shadow-md">บันทึกข้อมูลใบสั่งยา</button>
@@ -1291,7 +1313,7 @@
                                     <p><b>ประเภทผู้ป่วย:</b> ${p.patientType||'-'}</p>
                                     <p><b>ระดับ ADL:</b> ${p.adlScore||'-'}</p>
                                     <p><b>สิทธิ์รักษา:</b> ${p.insurance||'-'}</p>
-                                    <p><b>วันที่รับดูแล:</b> ${formatDate(p.admissionDate).split(' ')[0]}</p>
+                                    <p><b>วันที่รับดูแล:</b> ${formatDateOnly(p.admissionDate)}</p>
                                 </div>
                             </div>
                             
@@ -1348,7 +1370,7 @@
                         <div class="html2pdf__page-break"></div>
                         <div style="padding: 12mm 15mm; min-height: 297mm; box-sizing: border-box;">
                             <div class="text-center pb-2 border-b-2 border-amber-500 mb-4">
-                                <h2 class="font-bold text-amber-800">เวชระเบียนผู้ป่วย - ประวัติการใช้ยา</h2>
+                                <h2 class="font-bold text-amber-800">เวชระเบียนผู้ป่วย - ประวัติการใช้ยาและแผนนัดหมาย</h2>
                                 <p class="text-[9px] text-gray-500">ชื่อ: ${p.name||'-'} (HN: ${p.hn||'-'})</p>
                             </div>
 
@@ -1365,7 +1387,8 @@
                                     <ul class="mt-1 ml-4 list-disc text-[9px]">
                                         ${rx.items.map(i => `<li><b>${i.medName}</b> - ${i.dose} (${i.freq})</li>`).join('')}
                                     </ul>
-                                    ${rx.plan ? `<p class="mt-1 pt-1 border-t border-dashed text-[9px]"><b>แผน/หมายเหตุ:</b> ${rx.plan}</p>` : ''}
+                                    ${rx.plan ? `<p class="mt-1 pt-1 text-[9px]"><b>แผน/หมายเหตุ:</b> ${rx.plan}</p>` : ''}
+                                    ${rx.appointmentDate ? `<p class="mt-1 pt-1 border-t border-dashed text-[9px] text-teal-700"><b>นัดหมายครั้งต่อไป:</b> ${formatDateOnly(rx.appointmentDate)} ${rx.appointmentNote||''}</p>` : ''}
                                 </div>
                             `).join('') : '<p>- ไม่มีบันทึกใบสั่งยา -</p>'}
                         </div>
@@ -1424,10 +1447,13 @@
             document.getElementById('rx_modal_title').innerHTML = '<i class="ph-fill ph-stethoscope text-amber-600 mr-2"></i> สั่งยา / ปรับยาใหม่ (New Prescription)';
             document.getElementById('rx_doctor').value = '';
             document.getElementById('rx_plan').value = '';
+            document.getElementById('rx_next_appt_date').value = '';
+            document.getElementById('rx_next_appt_note').value = '';
             renderRxTempList();
             document.getElementById('rxModal').classList.remove('hidden');
         };
 
+        // สั่งยาเดิม จากรายการยาชุดปัจจุบัน
         window.openRemedicationModal = function(patientId) {
             const p = state.patients.find(x => x.id === patientId);
             if(!p) return;
@@ -1435,16 +1461,40 @@
             window.editingRxPatientId = patientId;
             window.editingRxIndex = null; // ถือเป็นการสร้างใบสั่งยาใหม่
             
-            // ดึงยาปัจจุบันมาเป็นพื้นฐาน
             window.rxTempList = p.medicationsList ? p.medicationsList.map(m => ({medName: m.name, dose: m.dosage, freq: m.frequency})) : [];
             
-            document.getElementById('rx_modal_title').innerHTML = '<i class="ph-fill ph-arrows-clockwise text-amber-600 mr-2"></i> Remedication (สั่งยาเดิมต่อเนื่อง)';
+            document.getElementById('rx_modal_title').innerHTML = '<i class="ph-fill ph-arrows-clockwise text-teal-600 mr-2"></i> Remed (สั่งจ่ายจากยาชุดปัจจุบัน)';
             document.getElementById('rx_doctor').value = '';
             document.getElementById('rx_plan').value = 'Remedication (สั่งจ่ายยาเดิมต่อเนื่อง)';
+            document.getElementById('rx_next_appt_date').value = '';
+            document.getElementById('rx_next_appt_note').value = '';
             renderRxTempList();
             document.getElementById('rxModal').classList.remove('hidden');
         };
 
+        // สั่งยาเดิม จากใบสั่งยาอดีตใบใดก็ได้
+        window.openRemedicationFromRx = function(patientId, rxId) {
+            const p = state.patients.find(x => x.id === patientId);
+            if(!p || !p.prescriptions) return;
+            const rx = p.prescriptions.find(r => r.id === rxId);
+            if(!rx) return;
+            
+            window.editingRxPatientId = patientId;
+            window.editingRxIndex = null; // ถือเป็นการสร้างใบสั่งยาใหม่ล่าสุด
+            
+            window.rxTempList = JSON.parse(JSON.stringify(rx.items)); // คัดลอกรายการยา
+            
+            document.getElementById('rx_modal_title').innerHTML = '<i class="ph-fill ph-copy text-teal-600 mr-2"></i> Remedication (อิงจากใบสั่งยาวันที่ ' + formatDateOnly(rx.date) + ')';
+            document.getElementById('rx_doctor').value = ''; // ให้หมอใหม่กรอกชื่อตัวเอง
+            document.getElementById('rx_plan').value = 'สั่งยาซ้ำ อิงตามใบสั่งยาเดิมวันที่ ' + formatDateOnly(rx.date);
+            document.getElementById('rx_next_appt_date').value = '';
+            document.getElementById('rx_next_appt_note').value = '';
+            
+            renderRxTempList();
+            document.getElementById('rxModal').classList.remove('hidden');
+        };
+
+        // แก้ไขใบสั่งยาที่เคยสร้างไปแล้ว
         window.openEditRxModal = function(patientId, rxId) {
             const p = state.patients.find(x => x.id === patientId);
             if(!p || !p.prescriptions) return;
@@ -1461,6 +1511,8 @@
             document.getElementById('rx_modal_title').innerHTML = '<i class="ph-fill ph-pencil-simple text-amber-600 mr-2"></i> แก้ไขใบสั่งยา';
             document.getElementById('rx_doctor').value = rx.doctor || '';
             document.getElementById('rx_plan').value = rx.plan || '';
+            document.getElementById('rx_next_appt_date').value = rx.appointmentDate ? rx.appointmentDate.split('T')[0] : '';
+            document.getElementById('rx_next_appt_note').value = rx.appointmentNote || '';
             
             renderRxTempList();
             document.getElementById('rxModal').classList.remove('hidden');
@@ -1515,6 +1567,8 @@
             const patientId = window.editingRxPatientId;
             const docName = document.getElementById('rx_doctor').value;
             const plan = document.getElementById('rx_plan').value;
+            const nextApptDate = document.getElementById('rx_next_appt_date').value;
+            const nextApptNote = document.getElementById('rx_next_appt_note').value;
             
             const p = state.patients.find(x=>x.id===patientId);
             const rxList = p.prescriptions || [];
@@ -1523,11 +1577,15 @@
                 rxList[window.editingRxIndex].doctor = docName;
                 rxList[window.editingRxIndex].items = window.rxTempList;
                 rxList[window.editingRxIndex].plan = plan;
+                rxList[window.editingRxIndex].appointmentDate = nextApptDate || null;
+                rxList[window.editingRxIndex].appointmentNote = nextApptNote;
             } else {
                 const rxId = 'RX' + Date.now();
                 rxList.push({
                     id: rxId, date: new Date().toISOString(), doctor: docName,
                     items: window.rxTempList, plan: plan,
+                    appointmentDate: nextApptDate || null,
+                    appointmentNote: nextApptNote,
                     status: 'pending_pharmacy', pharmacist: '', receiver: ''
                 });
             }
