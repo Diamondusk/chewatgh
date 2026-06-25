@@ -45,22 +45,6 @@
         }
         .allergy-alert { animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
 
-        /* Notification Bell Animation */
-        @keyframes ring {
-            0% { transform: rotate(0); }
-            10% { transform: rotate(15deg); }
-            20% { transform: rotate(-10deg); }
-            30% { transform: rotate(5deg); }
-            40% { transform: rotate(-5deg); }
-            50% { transform: rotate(0); }
-            100% { transform: rotate(0); }
-        }
-        .bell-ring { animation: ring 2s ease-in-out infinite; }
-
-        /* Slide Panel Animation */
-        .slide-in-right { transform: translateX(100%); transition: transform 0.3s ease-out; }
-        .slide-in-right.open { transform: translateX(0); }
-
         /* PDF Page break utility */
         .html2pdf__page-break { page-break-before: always !important; display: block; border: 0; clear: both; }
     </style>
@@ -69,21 +53,20 @@
 
     <!-- Background Buddha Watermark -->
     <div class="fixed inset-0 z-0 flex items-center justify-center pointer-events-none opacity-[0.06] mix-blend-multiply">
-        <img src="https://www.svgrepo.com/show/276067/buddha.svg" alt="" class="w-[80vw] md:w-[45vw] object-contain drop-shadow-2xl" onerror="this.style.display='none'">
+        <svg viewBox="0 0 24 24" class="w-[80vw] md:w-[45vw] object-contain fill-current text-amber-500 drop-shadow-2xl">
+            <path d="M12 2C11.5 2 11 3 11 4C11 4.5 11.2 5 11.5 5.5C10 6.5 9 8 9 10C9 10.5 9.2 11 9.5 11.5C8 12.5 7 14 7 16C7 18 9 20 12 20C15 20 17 18 17 16C17 14 16 12.5 14.5 11.5C14.8 11 15 10.5 15 10C15 8 14 6.5 12.5 5.5C12.8 5 13 4.5 13 4C13 3 12.5 2 12 2M12 7C13.1 7 14 7.9 14 9C14 10.1 13.1 11 12 11C10.9 11 10 10.1 10 9C10 7.9 10.9 7 12 7M12 13C14.2 13 16 14.8 16 17H8C8 14.8 9.8 13 12 13Z"/>
+        </svg>
     </div>
 
     <!-- Sidebar (Collapsible on Mobile & Desktop) -->
     <aside id="sidebar" class="w-72 bg-white shadow-xl border-r border-amber-100 flex-shrink-0 flex flex-col z-20 transition-all duration-300 absolute inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0">
         <div class="p-5 border-b border-amber-100 flex justify-between items-start bg-amber-50 rounded-br-3xl">
             <div class="flex items-start gap-3">
-                <!-- คอลัมน์สัญลักษณ์ฝั่งซ้าย -->
                 <div class="flex flex-col items-center gap-1.5 flex-shrink-0 pt-1">
                     <i class="ph ph-flower-lotus text-4xl text-amber-600 drop-shadow-sm" title="วัดทับคล้อ"></i>
                     <div class="w-8 border-t-2 border-amber-200 my-0.5"></div>
                     <i class="ph ph-hospital text-4xl text-amber-600 drop-shadow-sm" title="โรงพยาบาลทับคล้อ"></i>
                 </div>
-                
-                <!-- ข้อมูลรายละเอียดหน่วยงานและแพทย์ผู้เชี่ยวชาญ -->
                 <div class="flex-1 min-w-0">
                     <h1 class="font-bold text-sm md:text-base leading-tight text-amber-900 break-words">สถานชีวาภิบาลพระภิกษุอาพาธ</h1>
                     <p class="text-xs text-amber-700 font-medium truncate mt-0.5">วัดทับคล้อ (สวนพระโพธิสัตว์)</p>
@@ -93,7 +76,6 @@
                     </div>
                 </div>
             </div>
-            <!-- Close btn for mobile -->
             <button onclick="toggleSidebar()" class="md:hidden text-amber-700 hover:text-amber-900 flex-shrink-0 ml-1">
                 <i class="ph ph-x text-2xl"></i>
             </button>
@@ -115,60 +97,20 @@
                 <i class="ph ph-user-minus text-xl"></i><span>ประวัติ Discharge</span>
             </button>
         </nav>
-        
-        <!-- Warning Message -->
         <div class="p-4 m-3 border border-red-200 rounded-xl bg-red-50 text-center relative z-10">
             <i class="ph-fill ph-warning-circle text-red-600 text-xl mb-1 block"></i>
             <p class="text-[10px] text-red-800 font-medium leading-relaxed">
                 ไม่อนุญาตให้เผยแพร่ Web app นี้และข้อมูลของผู้ป่วย หากไม่ได้รับอนุญาตจากโรงพยาบาลทับคล้อโดยเด็ดขาด
             </p>
         </div>
-        
         <div class="p-3 text-[10px] text-amber-700 font-medium text-center bg-amber-50 border-t border-amber-100 relative z-10">
             <i class="ph ph-cloud-check"></i> Connected to Supabase v2.0
         </div>
     </aside>
 
-    <!-- Overlay for mobile sidebar -->
     <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black bg-opacity-50 z-10 hidden md:hidden"></div>
 
-    <!-- Notification Panel (Slide Over) -->
-    <div id="notif-overlay" onclick="toggleNotifPanel()" class="fixed inset-0 bg-black/30 z-[60] hidden backdrop-blur-sm transition-opacity"></div>
-    <div id="notif-panel" class="fixed inset-y-0 right-0 w-full md:w-96 bg-white shadow-2xl z-[70] slide-in-right flex flex-col border-l border-amber-200">
-        <!-- Header ธีมพระพุทธรูป -->
-        <div class="relative bg-gradient-to-b from-amber-600 to-amber-800 p-6 flex flex-col items-center justify-center text-white overflow-hidden shrink-0">
-            <!-- ลายน้ำออร่าด้านหลัง -->
-            <div class="absolute inset-0 opacity-20 flex justify-center items-center">
-                <svg viewBox="0 0 100 100" class="w-48 h-48 animate-spin-slow" style="animation: spin 20s linear infinite;">
-                    <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>
-                    <circle cx="50" cy="50" r="35" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 6"/>
-                </svg>
-            </div>
-            <!-- พระพุทธรูป -->
-            <img src="https://www.svgrepo.com/show/276067/buddha.svg" alt="Buddha" class="w-16 h-16 object-contain z-10 mb-2 drop-shadow-md brightness-0 invert" onerror="this.style.display='none'">
-            <h2 class="text-lg font-bold z-10 drop-shadow-sm"><i class="ph-fill ph-bell-ringing mr-1"></i> แจ้งเตือนการอัปเดต</h2>
-            <p class="text-xs text-amber-100 z-10 mt-1">รีเซ็ตอัตโนมัติในวันถัดไป</p>
-            
-            <button onclick="toggleNotifPanel()" class="absolute top-4 right-4 text-white/80 hover:text-white bg-black/20 hover:bg-black/40 rounded-full p-1.5 transition">
-                <i class="ph ph-x text-lg"></i>
-            </button>
-        </div>
-        
-        <!-- Action bar -->
-        <div class="px-4 py-2 bg-amber-50 border-b border-amber-100 flex justify-between items-center shrink-0">
-            <span class="text-xs font-bold text-amber-800">รายการวันนี้</span>
-            <button onclick="clearNotifs()" class="text-[10px] text-gray-500 hover:text-amber-700 font-bold px-2 py-1 bg-white border border-gray-200 rounded shadow-sm">ล้างทั้งหมด</button>
-        </div>
-
-        <!-- List -->
-        <div id="notif-list" class="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50/50">
-            <!-- Notifications injected here -->
-        </div>
-    </div>
-
-    <!-- Main Content -->
     <main class="flex-1 flex flex-col h-[100dvh] overflow-hidden bg-transparent relative z-10">
-        <!-- Header -->
         <header class="bg-white/80 backdrop-blur-md shadow-sm px-4 md:px-8 py-3 flex justify-between items-center z-0 border-b border-amber-100">
             <div class="flex items-center gap-3">
                 <button onclick="toggleSidebar()" class="text-amber-700 hover:text-amber-900 focus:outline-none md:hidden">
@@ -176,152 +118,52 @@
                 </button>
                 <h2 id="page-title" class="text-lg md:text-xl font-bold text-amber-900 truncate">แดชบอร์ด</h2>
             </div>
-            <div class="flex items-center gap-3 md:gap-5">
+            <div class="flex items-center gap-3">
+                <button onclick="openAlertModal()" class="relative p-2 rounded-xl bg-amber-100 text-amber-800 hover:bg-amber-200 transition shadow-sm flex items-center justify-center" title="ประวัติแจ้งเตือนการดูแลประจำวัน">
+                    <svg viewBox="0 0 24 24" class="w-6 h-6 fill-current text-amber-600">
+                        <path d="M12 2c-.28 0-.5.22-.5.5c0 .32.18.59.44.72c-.88.24-1.63.85-2.09 1.63c-.15-.1-.35-.15-.55-.15c-.55 0-1 .45-1 1s.45 1 1 1c.14 0 .27-.03.39-.08c.07.69.36 1.34.82 1.86c-.52.54-.83 1.27-.83 2.07c0 1.3 1.15 2.5 2.5 3c.12.05.25.1.38.12c.16.2.39.34.66.4c.14.7.63 1.25 1.28 1.5c-.86.32-1.5.95-1.5 2c0 .41-.05.8-.14 1.18c-1.12-.48-2.14-1.3-2.9-2.38c-.37.12-.66.42-.76.81C7.8 18.27 7 20 7 20h10s-.8-1.73-1.68-2.81c-.1-.39-.39-.69-.76-.81c-.76 1.08-1.78 1.9-2.9 2.38c-.09-.38-.14-.77-.14-1.18c0-1.05-.64-1.68-1.5-2c.65-.25 1.14-.8 1.28-1.5c.27-.06.5-.2.66-.4c.13-.02.26-.07.38-.12c1.35-.5 2.5-1.7 2.5-3c0-.8-.31-1.53-.83-2.07c.46-.52.75-1.17.82-1.86c.12.05.25.08.39.08c.55 0 1-.45 1-1s-.45-1-1-1c-.2 0-.4.05-.55.15c-.46-.78-1.21-1.39-2.09-1.63c.26-.13.44-.4.44-.72c0-.28-.22-.5-.5-.5z"/>
+                    </svg>
+                    <span id="alert-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 bg-red-600 text-white rounded-full text-[9px] font-bold flex items-center justify-center animate-bounce">0</span>
+                </button>
                 <span class="text-xs md:text-sm text-amber-800 font-medium bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-100 flex items-center shadow-sm">
                     <i class="ph ph-clock mr-1.5 md:mr-2 text-base md:text-lg text-amber-600"></i> <span id="current-date"></span>
                 </span>
-                
-                <!-- Notification Bell Button -->
-                <button onclick="toggleNotifPanel()" class="relative p-2 text-amber-700 hover:bg-amber-100 rounded-full transition focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    <i id="bell-icon" class="ph-fill ph-bell text-2xl drop-shadow-sm"></i>
-                    <span id="notif-badge" class="absolute top-0 right-0 bg-red-500 text-white text-[10px] font-bold h-5 w-5 flex items-center justify-center rounded-full border-2 border-white shadow-sm hidden transform scale-100 transition-transform">0</span>
-                </button>
             </div>
         </header>
 
-        <!-- Dynamic Content Area -->
         <div id="app-content" class="flex-1 overflow-y-auto p-4 md:p-8 pb-32 md:pb-24">
             <!-- Content gets injected here -->
         </div>
     </main>
 
-    <script>
-        // --- NOTIFICATION SYSTEM (Local Storage based for daily reset) ---
-        let notifications = [];
-        const NOTIF_KEY = 'smart_pall_notifs';
-        const NOTIF_DATE_KEY = 'smart_pall_notif_date';
-
-        function initNotifications() {
-            const today = new Date().toDateString();
-            const savedDate = localStorage.getItem(NOTIF_DATE_KEY);
-            
-            // เช็คว่าขึ้นวันใหม่หรือยัง ถ่ายวันใหม่ล้างแจ้งเตือน
-            if (savedDate !== today) {
-                notifications = [];
-                localStorage.setItem(NOTIF_DATE_KEY, today);
-                localStorage.setItem(NOTIF_KEY, JSON.stringify(notifications));
-            } else {
-                const savedNotifs = localStorage.getItem(NOTIF_KEY);
-                if (savedNotifs) {
-                    notifications = JSON.parse(savedNotifs);
-                }
-            }
-            updateNotifUI();
-        }
-
-        function triggerNotification(type, patientName, detailStr) {
-            const timeStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-            let icon = type === 'rx' ? '<i class="ph-fill ph-pill text-purple-500 text-2xl"></i>' : '<i class="ph-fill ph-heartbeat text-rose-500 text-2xl"></i>';
-            let title = type === 'rx' ? 'มีการปรับเปลี่ยนยา/สั่งยา' : 'บันทึกอาการรายวัน (ใหม่)';
-            let bgColor = type === 'rx' ? 'bg-purple-50 border-purple-200' : 'bg-rose-50 border-rose-200';
-            
-            const newNotif = {
-                id: Date.now(),
-                type: type,
-                title: title,
-                patientName: patientName,
-                detail: detailStr,
-                time: timeStr,
-                read: false,
-                icon: icon,
-                bgColor: bgColor
-            };
-
-            notifications.unshift(newNotif); // Add to top
-            localStorage.setItem(NOTIF_KEY, JSON.stringify(notifications));
-            
-            updateNotifUI();
-
-            // Auto-open panel on new notification
-            const panel = document.getElementById('notif-panel');
-            if(!panel.classList.contains('open')){
-                toggleNotifPanel();
-            }
-            
-            // Animation for bell
-            const bell = document.getElementById('bell-icon');
-            bell.classList.add('bell-ring');
-            setTimeout(() => bell.classList.remove('bell-ring'), 2000);
-        }
-
-        function updateNotifUI() {
-            const unreadCount = notifications.filter(n => !n.read).length;
-            const badge = document.getElementById('notif-badge');
-            
-            if (unreadCount > 0) {
-                badge.innerText = unreadCount > 99 ? '99+' : unreadCount;
-                badge.classList.remove('hidden');
-                // Pop animation
-                badge.classList.add('scale-125');
-                setTimeout(() => badge.classList.remove('scale-125'), 200);
-            } else {
-                badge.classList.add('hidden');
-            }
-
-            const listContainer = document.getElementById('notif-list');
-            if (notifications.length === 0) {
-                listContainer.innerHTML = `
-                    <div class="flex flex-col items-center justify-center h-full opacity-50 pt-10">
-                        <i class="ph ph-bell-slash text-4xl text-gray-400 mb-2"></i>
-                        <p class="text-sm font-medium text-gray-500">ไม่มีการแจ้งเตือนในวันนี้</p>
-                    </div>`;
-                return;
-            }
-
-            listContainer.innerHTML = notifications.map(n => `
-                <div class="p-3 md:p-4 rounded-xl border shadow-sm relative transition ${n.bgColor} ${!n.read ? 'border-l-4' : 'opacity-75'}">
-                    ${!n.read ? `<span class="absolute top-2 right-2 flex h-2.5 w-2.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span></span>` : ''}
-                    <div class="flex gap-3 items-start">
-                        <div class="bg-white p-2 rounded-full shadow-sm shrink-0 border border-white">${n.icon}</div>
-                        <div class="flex-1 min-w-0">
-                            <h4 class="text-xs md:text-sm font-bold text-gray-800">${n.title}</h4>
-                            <p class="text-xs text-amber-800 font-semibold mt-0.5 truncate">ผู้ป่วย: ${n.patientName}</p>
-                            <p class="text-[10px] md:text-xs text-gray-600 mt-1 line-clamp-2">${n.detail}</p>
-                            <span class="text-[9px] text-gray-400 flex items-center mt-2"><i class="ph ph-clock mr-1"></i> ${n.time}</span>
-                        </div>
-                    </div>
+    <!-- ALERTS MODAL -->
+    <div id="alertModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-lg p-5 md:p-7 max-h-[85vh] overflow-y-auto shadow-2xl border-2 border-amber-300">
+            <div class="text-center pb-4 border-b border-amber-100">
+                <div class="mx-auto w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center text-amber-600 mb-3 border border-amber-300 shadow-inner">
+                    <svg viewBox="0 0 24 24" class="w-12 h-12 fill-current text-amber-500">
+                        <path d="M12 2c-.28 0-.5.22-.5.5c0 .32.18.59.44.72c-.88.24-1.63.85-2.09 1.63c-.15-.1-.35-.15-.55-.15c-.55 0-1 .45-1 1s.45 1 1 1c.14 0 .27-.03.39-.08c.07.69.36 1.34.82 1.86c-.52.54-.83 1.27-.83 2.07c0 1.3 1.15 2.5 2.5 3c.12.05.25.1.38.12c.16.2.39.34.66.4c.14.7.63 1.25 1.28 1.5c-.86.32-1.5.95-1.5 2c0 .41-.05.8-.14 1.18c-1.12-.48-2.14-1.3-2.9-2.38c-.37.12-.66.42-.76.81C7.8 18.27 7 20 7 20h10s-.8-1.73-1.68-2.81c-.1-.39-.39-.69-.76-.81c-.76 1.08-1.78 1.9-2.9 2.38c-.09-.38-.14-.77-.14-1.18c0-1.05-.64-1.68-1.5-2.65-.25 1.14-.8 1.28-1.5c.27-.06.5-.2.66-.4c.13-.02.26-.07.38-.12c1.35-.5 2.5-1.7 2.5-3c0-.8-.31-1.53-.83-2.07c.46-.52.75-1.17.82-1.86c.12.05.25.08.39.08c.55 0 1-.45 1-1s-.45-1-1-1c-.2 0-.4.05-.55.15c-.46-.78-1.21-1.39-2.09-1.63c.26-.13.44-.4.44-.72c0-.28-.22-.5-.5-.5z"/>
+                    </svg>
                 </div>
-            `).join('');
-        }
-
-        function toggleNotifPanel() {
-            const panel = document.getElementById('notif-panel');
-            const overlay = document.getElementById('notif-overlay');
+                <h3 class="text-lg md:text-xl font-bold text-amber-900">การแจ้งเตือนและการอัปเดตระบบการรักษา</h3>
+                <p class="text-xs text-amber-700 mt-1 font-medium">บันทึกความเปลี่ยนแปลงประจำวัน วัดทับคล้อ</p>
+            </div>
             
-            if (panel.classList.contains('open')) {
-                // Closing
-                panel.classList.remove('open');
-                overlay.classList.add('hidden');
-                
-                // Mark all as read when closing
-                notifications.forEach(n => n.read = true);
-                localStorage.setItem(NOTIF_KEY, JSON.stringify(notifications));
-                updateNotifUI();
-            } else {
-                // Opening
-                panel.classList.add('open');
-                overlay.classList.remove('hidden');
-            }
-        }
+            <div class="my-4 bg-amber-50 border border-amber-200 rounded-xl p-3 text-center">
+                <p class="text-xs md:text-sm text-amber-900 font-medium italic">"โย ภิกฺขเว มํ อุปฏฺฐเหยฺย โส คิลานํ อุปฏฺฐเหยฺย"</p>
+                <p class="text-[11px] text-amber-800 mt-1 font-semibold">"ผู้ใดปราถนาจะอุปัฏฐากเราตถาคต ผู้นั้นพึงอุปัฏฐากภิกษุอาพาธเถิด"</p>
+            </div>
 
-        function clearNotifs() {
-            if(confirm('ล้างการแจ้งเตือนของวันนี้ทั้งหมดหรือไม่?')){
-                notifications = [];
-                localStorage.setItem(NOTIF_KEY, JSON.stringify(notifications));
-                updateNotifUI();
-            }
-        }
+            <div class="space-y-3 max-h-[35vh] overflow-y-auto pr-1" id="alert-logs-container"></div>
 
+            <div class="mt-5 pt-3 border-t border-amber-100 flex justify-between items-center text-xs">
+                <span class="text-gray-500 text-[10px]" id="alert-last-reset">รีเซ็ตอัตโนมัติเมื่อสิ้นวัน</span>
+                <button onclick="closeAlertModal()" class="px-5 py-2 bg-amber-600 text-white font-bold rounded-xl hover:bg-amber-700 shadow transition text-xs">รับทราบธรรมะและการรักษา</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
         // --- UI UTILS ---
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');
@@ -330,7 +172,6 @@
             overlay.classList.toggle('hidden');
         }
 
-        // Live Clock Update
         function updateClock() {
             const now = new Date();
             const opts = { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
@@ -352,19 +193,18 @@
             selectedPatientId: null,
             detailTab: 'info', 
             pharmaTab: 'pending_pharmacy',
-            filters: { type: 'all', adl: 'all', search: '' }
+            filters: { type: 'all', adl: 'all', search: '' },
+            alerts: [] 
         };
 
         window.tempMedications = [];
         window.tempBloodTests = [];
         window.editingRecordId = null;
 
-        // Rx Modal State
         window.rxTempList = [];
         window.editingRxIndex = null;
         window.editingRxPatientId = null;
 
-        // ACP Template Labels
         const acpGoals = ['CPR', 'ETT', 'Inotrope', 'Bloodtransfusion', 'Antibiotic', 'NGinsertion', 'IVaccess', 'Palliativesurgery'];
         const acpLabels = ['No CPR', 'No ETT', 'No inotrope', 'No blood transfusion', 'No Antibiotic', 'No NG insertion', 'No IV access', 'No Palliative surgery'];
 
@@ -379,12 +219,87 @@
                 if (err2) throw err2;
                 state.dailyRecords = recordsData || [];
 
+                initAlertSystem();
                 render();
             } catch (error) {
                 console.error('Error fetching data:', error);
-                alert('ไม่สามารถเชื่อมต่อ Supabase ได้ กรุณาตรวจสอบ Internet และ RLS');
+                alert('ไม่สามารถเชื่อมต่อ Supabase ได้ กรุณาตรวจสอบ Internet');
             }
         }
+
+        // --- ALERT SYSTEM ---
+        function initAlertSystem() {
+            const today = new Date().toISOString().split('T')[0];
+            const savedDate = localStorage.getItem('chewat_alert_date');
+            
+            if (savedDate !== today) {
+                localStorage.setItem('chewat_alert_date', today);
+                localStorage.setItem('chewat_alerts', JSON.stringify([]));
+                localStorage.setItem('chewat_unread_count', '0');
+                state.alerts = [];
+            } else {
+                state.alerts = JSON.parse(localStorage.getItem('chewat_alerts') || '[]');
+            }
+            updateAlertBadge();
+        }
+
+        function triggerNotification(title, message, type = 'update') {
+            const timeStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+            const newAlert = { id: 'ALERT_' + Date.now(), title, message, time: timeStr, type };
+
+            state.alerts.unshift(newAlert);
+            localStorage.setItem('chewat_alerts', JSON.stringify(state.alerts));
+            
+            let unread = parseInt(localStorage.getItem('chewat_unread_count') || '0') + 1;
+            localStorage.setItem('chewat_unread_count', unread.toString());
+            
+            updateAlertBadge();
+            renderAlertLogs();
+            
+            setTimeout(() => { openAlertModal(); }, 600);
+        }
+
+        function updateAlertBadge() {
+            const unread = parseInt(localStorage.getItem('chewat_unread_count') || '0');
+            const badge = document.getElementById('alert-badge');
+            if (unread > 0) { badge.innerText = unread; badge.classList.remove('hidden'); } 
+            else { badge.classList.add('hidden'); }
+        }
+
+        function renderAlertLogs() {
+            const container = document.getElementById('alert-logs-container');
+            if (!container) return;
+            if (state.alerts.length === 0) {
+                container.innerHTML = `<div class="text-center text-gray-400 py-8 text-xs">ไม่มีรายการอัปเดตในวันนี้</div>`;
+                return;
+            }
+            container.innerHTML = state.alerts.map(a => {
+                let icon = '<i class="ph-fill ph-bell-ringing text-amber-500 text-lg"></i>';
+                let border = 'border-amber-100 bg-amber-50/50';
+                if (a.type === 'prescription') { icon = '<i class="ph-fill ph-pill text-purple-500 text-lg"></i>'; border = 'border-purple-100 bg-purple-50/50'; } 
+                else if (a.type === 'record') { icon = '<i class="ph-fill ph-activity text-teal-500 text-lg"></i>'; border = 'border-teal-100 bg-teal-50/50'; }
+                return `
+                    <div class="border ${border} rounded-xl p-3 flex gap-2.5 items-start">
+                        <div class="mt-0.5">${icon}</div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-start">
+                                <span class="font-bold text-gray-800 text-xs md:text-sm">${a.title}</span>
+                                <span class="text-[9px] text-gray-400 font-semibold">${a.time} น.</span>
+                            </div>
+                            <p class="text-[11px] text-gray-600 mt-1">${a.message}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.openAlertModal = function() {
+            renderAlertLogs();
+            localStorage.setItem('chewat_unread_count', '0');
+            updateAlertBadge();
+            document.getElementById('alertModal').classList.remove('hidden');
+        };
+        window.closeAlertModal = function() { document.getElementById('alertModal').classList.add('hidden'); };
 
         // --- UTILITIES ---
         const formatDate = (dateStr) => {
@@ -444,19 +359,14 @@
             }
 
             const titles = {
-                'dashboard': 'แดชบอร์ดสรุปผล',
-                'patients': 'ระบบจัดการรายชื่อผู้ป่วยปัจจุบัน',
-                'pharmacy': 'ระบบเภสัชกรรม (Smart Pharmacy)',
-                'discharged': 'ประวัติผู้ป่วยที่จำหน่ายแล้ว (Discharge)',
-                'add-patient': 'ลงทะเบียน/แก้ไขข้อมูลผู้ป่วย',
-                'patient-detail': 'รายละเอียดและบันทึกการรักษา'
+                'dashboard': 'แดชบอร์ดสรุปผล', 'patients': 'ระบบจัดการรายชื่อผู้ป่วยปัจจุบัน',
+                'pharmacy': 'ระบบเภสัชกรรม (Smart Pharmacy)', 'discharged': 'ประวัติผู้ป่วยที่จำหน่ายแล้ว (Discharge)',
+                'add-patient': 'ลงทะเบียน/แก้ไขข้อมูลผู้ป่วย', 'patient-detail': 'รายละเอียดและบันทึกการรักษา'
             };
             document.getElementById('page-title').innerText = titles[view] || 'สถานชีวาภิบาลพระภิกษุอาพาธ วัดทับคล้อ';
 
-            // Close mobile sidebar on navigate
             document.getElementById('sidebar').classList.add('-translate-x-full');
             document.getElementById('sidebar-overlay').classList.add('hidden');
-
             render();
         }
 
@@ -480,13 +390,8 @@
             const pal = activePatients.filter(p => p.patientType && p.patientType.includes('Palliative')).length;
             const imc = activePatients.filter(p => p.patientType && p.patientType.includes('Intermediate')).length;
             const eld = total - pal - imc;
-
             let pendingRx = 0;
-            activePatients.forEach(p => {
-                if(p.prescriptions) {
-                    pendingRx += p.prescriptions.filter(rx => rx.status === 'pending_pharmacy').length;
-                }
-            });
+            activePatients.forEach(p => { if(p.prescriptions) pendingRx += p.prescriptions.filter(rx => rx.status === 'pending_pharmacy').length; });
 
             container.innerHTML = `
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6 relative z-10">
@@ -518,33 +423,11 @@
                     </div>
                 </div>
             `;
-
             setTimeout(() => {
                 if(total > 0) {
-                    new Chart(document.getElementById('dashTypeChart'), {
-                        type: 'doughnut',
-                        data: {
-                            labels: ['Palliative Care', 'Intermediate (IMC)', 'Elderly Care'],
-                            datasets: [{
-                                data: [pal, imc, eld],
-                                backgroundColor: ['#d97706', '#0d9488', '#9ca3af']
-                            }]
-                        },
-                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } } }
-                    });
+                    new Chart(document.getElementById('dashTypeChart'), { type: 'doughnut', data: { labels: ['Palliative Care', 'Intermediate (IMC)', 'Elderly Care'], datasets: [{ data: [pal, imc, eld], backgroundColor: ['#d97706', '#0d9488', '#9ca3af'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } } } });
                 }
-                new Chart(document.getElementById('symptomChart'), {
-                    type: 'bar',
-                    data: {
-                        labels: ['ปวด (Pain)', 'เหนื่อย (Dyspnea)', 'ซึมเศร้า (Depression)', 'ท้องผูก (Constipation)'],
-                        datasets: [{
-                            label: 'คะแนนเฉลี่ย',
-                            data: [3.1, 2.4, 1.8, 3.5],
-                            backgroundColor: ['#ef4444', '#3b82f6', '#64748b', '#d97706']
-                        }]
-                    },
-                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 10 } } }
-                });
+                new Chart(document.getElementById('symptomChart'), { type: 'bar', data: { labels: ['ปวด (Pain)', 'เหนื่อย (Dyspnea)', 'ซึมเศร้า (Depression)', 'ท้องผูก (Constipation)'], datasets: [{ label: 'คะแนนเฉลี่ย', data: [3.1, 2.4, 1.8, 3.5], backgroundColor: ['#ef4444', '#3b82f6', '#64748b', '#d97706'] }] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 10 } } } });
             }, 100);
         }
 
@@ -577,7 +460,7 @@
                             <option value="ตัวเองได้" ${state.filters.adl==='ตัวเองได้'?'selected':''}>ช่วยเหลือตัวเองได้ (12+)</option>
                         </select>
                         <button onclick="exportAllToExcel('${filterType}')" class="col-span-2 md:col-span-1 md:w-auto px-3 py-1.5 bg-green-50 text-green-700 rounded-lg text-xs font-bold border border-green-200 hover:bg-green-100 shadow-sm flex items-center justify-center gap-1">
-                            <i class="ph ph-file-xls text-sm"></i> Export
+                            <i class="ph ph-file-xls text-sm"></i> Export Excel
                         </button>
                     </div>
                     <div class="overflow-x-auto flex-1">
@@ -597,42 +480,29 @@
                     </div>
                 </div>
             `;
-            
             document.getElementById('search_input').addEventListener('input', updateFilter);
             document.getElementById('filter_type').addEventListener('change', updateFilter);
             document.getElementById('filter_adl').addEventListener('change', updateFilter);
-            
             renderPatientTable(filterType);
         }
 
         function renderPatientTable(filterType) {
             const { type, adl, search } = state.filters;
             let list = state.patients.filter(p => filterType === 'discharged' ? p.status === 'Discharged' : p.status !== 'Discharged');
-
             if (type !== 'all') list = list.filter(p => p.patientType && p.patientType.includes(type));
             if (adl !== 'all') list = list.filter(p => p.adlScore && p.adlScore.includes(adl));
             if (search) {
-                list = list.filter(p => 
-                    (p.hn||'').toLowerCase().includes(search) || 
-                    (p.name||'').toLowerCase().includes(search) || 
-                    (p.diagnosis||'').toLowerCase().includes(search)
-                );
+                list = list.filter(p => (p.hn||'').toLowerCase().includes(search) || (p.name||'').toLowerCase().includes(search) || (p.diagnosis||'').toLowerCase().includes(search));
             }
-
             const tbody = document.getElementById('patient-table-body');
             const alertDiv = document.getElementById('no-patients-alert');
 
-            if(list.length === 0) {
-                tbody.innerHTML = '';
-                alertDiv.classList.remove('hidden');
-            } else {
+            if(list.length === 0) { tbody.innerHTML = ''; alertDiv.classList.remove('hidden'); } 
+            else {
                 alertDiv.classList.add('hidden');
                 tbody.innerHTML = list.map(p => {
                     const hasAllergy = p.allergies && p.allergies.trim() !== '' && p.allergies.trim() !== '-';
-                    const allergyBadge = hasAllergy 
-                        ? `<span class="px-2 py-0.5 bg-red-100 text-red-700 text-[10px] rounded-full font-bold allergy-alert cursor-help" title="${p.allergies}">แพ้ยา</span>` 
-                        : `<span class="text-gray-300 text-xs">-</span>`;
-                    
+                    const allergyBadge = hasAllergy ? `<span class="px-2 py-0.5 bg-red-100 text-red-700 text-[10px] rounded-full font-bold allergy-alert cursor-help" title="${p.allergies}">แพ้ยา</span>` : `<span class="text-gray-300 text-xs">-</span>`;
                     return `
                         <tr class="border-b border-amber-50 hover:bg-amber-50 transition-colors">
                             <td class="py-2 px-3 md:px-4">
@@ -655,22 +525,12 @@
         }
 
         // --- 3. SMART PHARMACY VIEW ---
-        window.setPharmaTab = function(tab) {
-            state.pharmaTab = tab;
-            renderPharmacy(document.getElementById('app-content'));
-        };
+        window.setPharmaTab = function(tab) { state.pharmaTab = tab; renderPharmacy(document.getElementById('app-content')); };
 
         function renderPharmacy(container) {
             const activePatients = state.patients.filter(p => p.status !== 'Discharged');
             let allRx = [];
-            activePatients.forEach(p => {
-                if(p.prescriptions) {
-                    p.prescriptions.forEach((rx, idx) => {
-                        allRx.push({ patient: p, rx: rx, rxIndex: idx });
-                    });
-                }
-            });
-
+            activePatients.forEach(p => { if(p.prescriptions) { p.prescriptions.forEach((rx, idx) => { allRx.push({ patient: p, rx: rx, rxIndex: idx }); }); } });
             const filteredRx = allRx.filter(item => item.rx.status === state.pharmaTab);
             filteredRx.sort((a,b) => new Date(b.rx.date) - new Date(a.rx.date));
 
@@ -686,19 +546,14 @@
                             <button onclick="setPharmaTab('received')" class="pb-2 px-1 text-xs md:text-sm whitespace-nowrap transition-colors ${state.pharmaTab==='received' ? 'border-b-2 border-green-500 text-green-700 font-bold' : 'text-gray-500 hover:text-gray-700'}">เจ้าหน้าที่รับยาแล้ว 🟢</button>
                         </div>
                     </div>
-                    
                     <div class="p-3 md:p-4 flex-1 overflow-y-auto space-y-3 md:space-y-4">
                         ${filteredRx.length === 0 ? '<div class="text-center text-gray-400 py-10 text-sm">ไม่มีรายการใบสั่งยาในสถานะนี้</div>' : ''}
                         ${filteredRx.map(item => {
                             const { patient, rx, rxIndex } = item;
                             const hasAllergy = patient.allergies && patient.allergies.trim() !== '' && patient.allergies.trim() !== '-';
-                            
                             let actionBtn = '';
-                            if(rx.status === 'pending_pharmacy') {
-                                actionBtn = `<button onclick="updateRxStatus('${patient.id}', '${rx.id}', 'dispensed')" class="bg-purple-600 text-white px-4 py-1.5 rounded-lg shadow text-xs font-bold hover:bg-purple-700 w-full md:w-auto">รับเรื่องจ่ายยา (เภสัชกร)</button>`;
-                            } else if (rx.status === 'dispensed') {
-                                actionBtn = `<button onclick="updateRxStatus('${patient.id}', '${rx.id}', 'received')" class="bg-emerald-600 text-white px-4 py-1.5 rounded-lg shadow text-xs font-bold hover:bg-emerald-700 w-full md:w-auto">ยืนยันรับยา (เจ้าหน้าที่)</button>`;
-                            }
+                            if(rx.status === 'pending_pharmacy') actionBtn = `<button onclick="updateRxStatus('${patient.id}', '${rx.id}', 'dispensed')" class="bg-purple-600 text-white px-4 py-1.5 rounded-lg shadow text-xs font-bold hover:bg-purple-700 w-full md:w-auto">รับเรื่องจ่ายยา (เภสัชกร)</button>`;
+                            else if (rx.status === 'dispensed') actionBtn = `<button onclick="updateRxStatus('${patient.id}', '${rx.id}', 'received')" class="bg-emerald-600 text-white px-4 py-1.5 rounded-lg shadow text-xs font-bold hover:bg-emerald-700 w-full md:w-auto">ยืนยันรับยา (เจ้าหน้าที่)</button>`;
 
                             return `
                                 <div class="border ${hasAllergy ? 'border-red-300' : 'border-gray-200'} rounded-xl p-4 bg-white shadow-sm flex flex-col md:flex-row gap-3 md:gap-4 relative">
@@ -706,7 +561,6 @@
                                         <button onclick="openRemedicationFromRx('${patient.id}', '${rx.id}')" class="text-teal-600 hover:text-teal-800 text-[10px] md:text-xs font-bold bg-teal-50 px-2 py-1 rounded shadow-sm transition"><i class="ph ph-copy"></i> นำมาสั่งซ้ำ</button>
                                         <button onclick="openEditRxModal('${patient.id}', '${rx.id}')" class="text-gray-400 hover:text-amber-600 text-[10px] md:text-xs font-bold bg-gray-50 px-2 py-1 rounded shadow-sm transition"><i class="ph ph-pencil-simple"></i> แก้ไข</button>
                                     </div>
-
                                     <div class="md:w-1/3 border-b md:border-b-0 md:border-r border-gray-100 pb-3 md:pb-0 md:pr-4">
                                         <div class="flex justify-between items-start mb-1 pr-12 mt-6 md:mt-0">
                                             <h4 class="font-bold text-gray-800 text-xs md:text-sm">${patient.name} (HN: ${patient.hn})</h4>
@@ -718,15 +572,9 @@
                                         <div>
                                             <h5 class="text-[10px] md:text-xs font-bold text-amber-800 mb-1">รายการยา (Rx):</h5>
                                             <ul class="text-[10px] md:text-xs space-y-1 mb-2 text-gray-700">
-                                                ${rx.items.map(m => `<li>• <b>${m.medName}</b> - ${m.dose} (${m.freq})</li>`).join('')}
+                                                ${rx.items.map(m => `<li>• <b>${m.medName}</b> - ${m.dose} (${m.freq}) [จำนวน: ${m.qty || 'ไม่ระบุ'}]</li>`).join('')}
                                             </ul>
                                             ${rx.plan ? `<div class="text-[10px] md:text-[11px] bg-amber-50 p-2 rounded text-amber-900 border border-amber-100 mt-2"><b>แผนการรักษา:</b> ${rx.plan}</div>` : ''}
-                                            ${rx.appointmentDate ? `<div class="text-[10px] md:text-[11px] bg-teal-50 p-2 rounded text-teal-900 border border-teal-100 mt-2"><i class="ph-fill ph-calendar-plus text-teal-600 mr-1"></i><b>นัดหมายครั้งต่อไป:</b> ${formatDateOnly(rx.appointmentDate)} ${rx.appointmentNote ? `(${rx.appointmentNote})` : ''}</div>` : ''}
-                                            
-                                            <div class="mt-2 text-[9px] md:text-[10px] text-gray-400 flex flex-wrap gap-2 md:gap-4">
-                                                ${rx.pharmacist ? `<span><b>ผู้จ่ายยา:</b> ${rx.pharmacist}</span>` : ''}
-                                                ${rx.receiver ? `<span><b>ผู้รับยา:</b> ${rx.receiver}</span>` : ''}
-                                            </div>
                                         </div>
                                         <div class="mt-3 md:mt-4 flex flex-wrap justify-end gap-2">
                                             <button onclick="navigate('patient-detail', {patientId: '${patient.id}', tab: 'pharmacy'})" class="text-amber-700 border border-amber-200 hover:bg-amber-50 rounded-lg text-xs font-bold px-3 py-1.5 w-full md:w-auto text-center">ดูประวัติคนไข้</button>
@@ -752,21 +600,23 @@
             if(name.trim() === '') name = 'ไม่ระบุชื่อ';
 
             p.prescriptions[rxIndex].status = newStatus;
+            let logMsg = "";
             if(newStatus === 'dispensed') {
                 p.prescriptions[rxIndex].pharmacist = name;
                 p.prescriptions[rxIndex].dispensedDate = new Date().toISOString();
+                logMsg = `เภสัชกร ${name} ทำการจัดและจ่ายยาของคนไข้ ${p.name} เรียบร้อยแล้ว`;
             } else {
                 p.prescriptions[rxIndex].receiver = name;
                 p.prescriptions[rxIndex].receivedDate = new Date().toISOString();
+                logMsg = `เจ้าหน้าที่ ${name} ยืนยันการรับมอบยาของคนไข้ ${p.name} เข้าสถานชีวาภิบาลแล้ว`;
             }
 
             try {
                 const { error } = await supabaseClient.from('patients').update({ prescriptions: p.prescriptions }).eq('id', patientId);
                 if(error) throw error;
+                triggerNotification(`อัปเดตสถานะยา: ${p.name}`, logMsg, 'prescription');
                 fetchInitialData(); 
-            } catch (e) {
-                alert('อัปเดตสถานะล้มเหลว: ' + e.message);
-            }
+            } catch (e) { alert('อัปเดตสถานะล้มเหลว: ' + e.message); }
         };
 
         // --- 4. PATIENT FORM (ADD/EDIT) ---
@@ -780,7 +630,6 @@
                         <h3 class="text-base md:text-lg font-bold text-amber-900"><i class="ph-fill ph-user-plus mr-2"></i>${isEdit ? 'แก้ไขข้อมูล: ' + (p.name || '') : 'ลงทะเบียนผู้ป่วยใหม่'}</h3>
                         ${isEdit ? `<button type="button" onclick="navigate('patient-detail', {patientId: '${p.id}'})" class="text-amber-600 font-bold text-xs md:text-sm hover:underline">ยกเลิก/กลับ</button>` : ''}
                     </div>
-
                     <form id="patientForm" onsubmit="handleSavePatient(event)" class="space-y-5">
                         <input type="hidden" id="f_id" value="${p.id || ''}">
                         
@@ -789,6 +638,7 @@
                             <input type="text" id="f_allergies" value="${p.allergies || ''}" class="w-full px-3 py-2 border border-red-300 rounded-lg focus:ring-red-500 focus:border-red-500 text-red-800 text-xs md:text-sm font-medium bg-white" placeholder="เช่น Penicillin (ผื่นขึ้น), Sulfa (หายใจไม่ออก) หรือขีด - หากไม่มีประวัติ">
                         </div>
 
+                        <!-- 1. ข้อมูลทั่วไป -->
                         <section class="p-4 border border-amber-100 rounded-xl bg-amber-50/30">
                             <h4 class="font-bold text-amber-800 mb-3 border-b border-amber-200 pb-2 text-sm">1. ข้อมูลทั่วไป</h4>
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
@@ -897,10 +747,7 @@
             window.renderTempBloodTests();
         };
 
-        window.removeTempBloodTest = function(idx) {
-            window.tempBloodTests.splice(idx, 1);
-            window.renderTempBloodTests();
-        };
+        window.removeTempBloodTest = function(idx) { window.tempBloodTests.splice(idx, 1); window.renderTempBloodTests(); };
 
         window.renderTempBloodTests = function() {
             const c = document.getElementById('temp-blood-list');
@@ -915,47 +762,33 @@
             const oldP = state.patients.find(x => x.id === idInput) || {};
 
             const newData = {
-                id: newId,
-                hn: document.getElementById('f_hn').value,
-                name: document.getElementById('f_name').value,
-                age: parseInt(document.getElementById('f_age').value) || null,
-                gender: document.getElementById('f_gender').value,
-                insurance: document.getElementById('f_insurance').value,
-                admissionDate: document.getElementById('f_admission').value,
-                patientType: document.getElementById('f_type').value,
-                adlScore: document.getElementById('f_adl').value,
-                allergies: document.getElementById('f_allergies').value,
-                hospitalHistory: document.getElementById('f_hospitalHistory').value,
-                relativeName: document.getElementById('f_relativeName').value,
-                relativeRelation: document.getElementById('f_relativeRelation').value,
-                relativePhone: document.getElementById('f_relativePhone').value,
-                diagnosis: document.getElementById('f_dx').value,
-                underlyingDiseases: document.getElementById('f_underlying').value,
-                otherLabs: document.getElementById('f_otherLabs').value,
-                polst: document.getElementById('f_polst').value,
-                acp: document.getElementById('f_acp').value,
-                bloodTestsList: [...window.tempBloodTests],
-                status: oldP.status || 'Active',
-                medicationsList: oldP.medicationsList || [], 
-                prescriptions: oldP.prescriptions || [], 
-                hospitalRecords: oldP.hospitalRecords || [], 
-                acpRecords: oldP.acpRecords || []
+                id: newId, hn: document.getElementById('f_hn').value, name: document.getElementById('f_name').value,
+                age: parseInt(document.getElementById('f_age').value) || null, gender: document.getElementById('f_gender').value,
+                insurance: document.getElementById('f_insurance').value, admissionDate: document.getElementById('f_admission').value,
+                patientType: document.getElementById('f_type').value, adlScore: document.getElementById('f_adl').value,
+                allergies: document.getElementById('f_allergies').value, hospitalHistory: document.getElementById('f_hospitalHistory').value,
+                relativeName: document.getElementById('f_relativeName').value, relativeRelation: document.getElementById('f_relativeRelation').value,
+                relativePhone: document.getElementById('f_relativePhone').value, diagnosis: document.getElementById('f_dx').value,
+                underlyingDiseases: document.getElementById('f_underlying').value, otherLabs: document.getElementById('f_otherLabs').value,
+                polst: document.getElementById('f_polst').value, acp: document.getElementById('f_acp').value,
+                bloodTestsList: [...window.tempBloodTests], status: oldP.status || 'Active',
+                medicationsList: oldP.medicationsList || [], prescriptions: oldP.prescriptions || [], 
+                hospitalRecords: oldP.hospitalRecords || [], acpRecords: oldP.acpRecords || [] 
             };
 
             try {
                 const { error } = await supabaseClient.from('patients').upsert(newData);
                 if (error) {
-                    delete newData.hospitalRecords;
-                    delete newData.acpRecords;
+                    delete newData.hospitalRecords; delete newData.acpRecords;
                     const { error: fallbackError } = await supabaseClient.from('patients').upsert(newData);
                     if (fallbackError) throw fallbackError;
                 }
+                const actName = idInput ? "แก้ไขข้อมูลคนไข้" : "ลงทะเบียนพระภิกษุอาพาธรายใหม่";
+                triggerNotification(actName, `ดำเนินการปรับปรุงแฟ้มประวัติ ${newData.name} (HN: ${newData.hn}) เรียบร้อยแล้ว`, 'update');
                 alert('บันทึกข้อมูลสำเร็จ!');
                 await fetchInitialData();
                 navigate('patient-detail', {patientId: newId});
-            } catch (error) {
-                alert('เกิดข้อผิดพลาดในการบันทึก: ' + error.message);
-            }
+            } catch (error) { alert('เกิดข้อผิดพลาดในการบันทึก: ' + error.message); }
         };
 
         // --- 5. PATIENT DETAIL VIEW ---
@@ -968,12 +801,9 @@
             const rxList = [...(p.prescriptions || [])].sort((a,b) => new Date(b.date) - new Date(a.date));
 
             const tabs = [
-                { id: 'info', label: 'ข้อมูลทั่วไป' },
-                { id: 'hospital', label: 'ประวัติ รพ.' },
-                { id: 'medical', label: 'ผลแลป' },
-                { id: 'acp', label: 'ACP / เป้าหมาย' },
-                { id: 'pharmacy', label: 'สั่งยา/เภสัชกร' },
-                { id: 'records', label: 'บันทึกอาการ' }
+                { id: 'info', label: 'ข้อมูลทั่วไป' }, { id: 'hospital', label: 'ประวัติ รพ.' },
+                { id: 'medical', label: 'ผลแลป' }, { id: 'acp', label: 'ACP / เป้าหมาย' },
+                { id: 'pharmacy', label: 'สั่งยา/เภสัชกร' }, { id: 'records', label: 'บันทึกอาการ' }
             ];
 
             let tabHeader = `<div class="flex overflow-x-auto border-b border-amber-200 mb-4 md:mb-6 gap-2 md:gap-6 hide-scrollbar">`;
@@ -993,6 +823,8 @@
                             <div class="flex justify-between text-gray-500"><span>ประเภท:</span> <span class="text-gray-900 font-medium">${p.patientType||'-'}</span></div>
                             <div class="flex justify-between text-gray-500"><span>ADL:</span> <span class="text-gray-900 font-medium">${p.adlScore||'-'}</span></div>
                             <div class="flex justify-between text-gray-500"><span>วันที่รับดูแล:</span> <span class="text-gray-900 font-medium">${formatDateOnly(p.admissionDate)}</span></div>
+                            <div class="flex justify-between text-gray-500"><span>สิทธิ์รักษา:</span> <span class="text-gray-900 font-medium">${p.insurance||'-'}</span></div>
+                            <div class="flex justify-between text-gray-500"><span>สถานะปัจจุบัน:</span> <span class="font-bold ${p.status==='Discharged'?'text-red-600':'text-green-600'}">${p.status==='Discharged'?'จำหน่ายแล้ว':'กำลังดูแล'}</span></div>
                         </div>
                         <div class="bg-amber-50/50 p-4 md:p-5 rounded-xl space-y-2 border border-amber-100 shadow-sm">
                             <h4 class="font-bold text-amber-800 border-b border-amber-200 pb-1 mb-2">ญาติผู้ดูแลหลัก</h4>
@@ -1045,12 +877,10 @@
                         </div>
                         <button onclick="openAcpModal()" class="px-2 md:px-3 py-1.5 md:py-2 bg-amber-600 text-white text-[10px] md:text-xs rounded-lg hover:bg-amber-700 shadow font-bold whitespace-nowrap"><i class="ph ph-plus"></i> อัปเดต ACP</button>
                     </div>
-
                     <div class="mb-6 p-3 md:p-4 border border-amber-200 rounded-xl bg-white shadow-sm flex items-center">
                         <span class="font-bold text-amber-800 text-xs md:text-sm">POLST (สถานะกู้ชีพหลัก):</span> 
                         <span class="ml-2 font-bold px-2 py-1 text-xs rounded bg-gray-50 border ${p.polst?.includes('DNR') ? 'text-red-600 border-red-200' : 'text-green-600 border-green-200'}">${p.polst || 'ไม่ได้ระบุ'}</span>
                     </div>
-
                     <h5 class="font-bold text-amber-900 mb-3 text-xs md:text-sm"><i class="ph ph-clock-counter-clockwise"></i> ประวัติการอัปเดตเป้าหมาย (Timeline)</h5>
                     <div class="space-y-4">
                         ${acpList.length > 0 ? 
@@ -1064,7 +894,6 @@
                                     </div>
                                     <button onclick="deleteAcpRecord('${acp.id}')" class="text-red-400 hover:text-red-600 text-xs font-bold"><i class="ph ph-trash"></i> ลบ</button>
                                 </div>
-                                
                                 <div class="bg-amber-50/50 rounded-lg p-3 md:p-4 mb-3 border border-amber-100">
                                     <h6 class="text-[11px] md:text-xs font-bold text-amber-800 mb-2 border-b border-amber-200 pb-1">เป้าหมายที่ปฏิเสธการรักษา (Goals of Care Limits):</h6>
                                     <div class="grid grid-cols-2 md:grid-cols-4 gap-y-2 gap-x-4 text-[10px] md:text-xs mt-2">
@@ -1074,7 +903,6 @@
                                         }).join('')}
                                     </div>
                                 </div>
-                                
                                 <div>
                                     <h6 class="text-[11px] md:text-xs font-bold text-amber-800 mb-1">รายละเอียด/บริบทของครอบครัว:</h6>
                                     <p class="text-[10px] md:text-xs text-gray-800 whitespace-pre-wrap leading-relaxed">${acp.note || '-'}</p>
@@ -1131,7 +959,7 @@
                             </div>
                             <div class="p-3 md:p-4 grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-3 text-xs md:text-sm bg-amber-50/30">
                                 ${medsList.length > 0 ? medsList.map(m => `
-                                    <div class="border border-amber-200 rounded p-2 md:p-2.5 flex justify-between bg-white text-gray-800 shadow-sm"><span class="font-bold text-amber-800">${m.name}</span> <span class="text-[10px] md:text-xs text-gray-600">${m.dosage} (${m.frequency})</span></div>
+                                    <div class="border border-amber-200 rounded p-2 md:p-2.5 flex justify-between bg-white text-gray-800 shadow-sm"><span class="font-bold text-amber-800">${m.name}</span> <span class="text-[10px] md:text-xs text-gray-600">${m.dosage} (${m.frequency}) [จำนวน: ${m.qty || 'ไม่ระบุ'}]</span></div>
                                 `).join('') : '<p class="text-amber-700/50 text-xs font-medium">ไม่มียาปัจจุบัน</p>'}
                             </div>
                         </div>
@@ -1169,17 +997,14 @@
                                     sBadge = '<span class="bg-green-100 text-green-800 px-2 py-0.5 rounded text-[10px] md:text-xs font-bold border border-green-200 inline-block">เจ้าหน้าที่รับยาแล้ว 🟢</span>';
                                     statusText = 'received เจ้าหน้าที่รับยาแล้ว';
                                 }
-
                                 const medNames = rx.items.map(i => i.medName).join(' ');
                                 const searchData = `${rx.doctor || ''} ${rx.pharmacist || ''} ${rx.receiver || ''} ${medNames} ${statusText} ${formatDate(rx.date)}`;
-
                                 return `
                                 <div class="rx-item-card border border-amber-200 rounded-xl p-4 md:p-5 bg-white shadow-sm flex flex-col md:flex-row gap-3 md:gap-4 relative transition hover:shadow-md" data-search="${searchData}">
                                     <div class="absolute top-3 right-3 flex gap-2">
                                         <button onclick="openRemedicationFromRx('${p.id}', '${rx.id}')" class="text-teal-600 hover:text-teal-800 text-[10px] md:text-xs font-bold bg-teal-50 px-2 py-1 rounded shadow-sm transition border border-teal-100"><i class="ph ph-copy"></i> นำมาสั่งซ้ำ</button>
                                         <button onclick="openEditRxModal('${p.id}', '${rx.id}')" class="text-gray-500 hover:text-amber-600 text-[10px] md:text-xs font-bold bg-gray-50 px-2 py-1 rounded shadow-sm transition border border-gray-200"><i class="ph ph-pencil-simple"></i> แก้ไข</button>
                                     </div>
-                                    
                                     <div class="md:w-1/4 border-b md:border-b-0 md:border-r border-amber-100 pb-2 md:pb-0 md:pr-4 mt-6 md:mt-0">
                                         <div class="flex justify-between items-center mb-2 pr-10">
                                             <div><span class="font-bold text-xs md:text-sm text-gray-700 block mb-1">สถานะ:</span> ${sBadge}</div>
@@ -1193,7 +1018,7 @@
                                     <div class="md:w-3/4 text-xs md:text-sm mt-1 md:mt-0">
                                         <h5 class="font-bold text-amber-900 mb-2 border-b border-amber-100 pb-1">รายการยา</h5>
                                         <ul class="mb-3 space-y-1">
-                                            ${rx.items.map(i => `<li><span class="text-amber-600 mr-1">•</span><span class="font-bold text-gray-800">${i.medName}</span> <span class="text-[10px] md:text-xs text-gray-600 ml-1 bg-gray-50 px-1 rounded">${i.dose} (${i.freq})</span></li>`).join('')}
+                                            ${rx.items.map(i => `<li><span class="text-amber-600 mr-1">•</span><span class="font-bold text-gray-800">${i.medName}</span> <span class="text-[10px] md:text-xs text-gray-600 ml-1 bg-gray-50 px-1.5 py-0.5 rounded">${i.dose} (${i.freq}) - จำนวน: <b class="text-amber-800">${i.qty || 'ไม่ระบุ'}</b></span></li>`).join('')}
                                         </ul>
                                         ${rx.plan ? `<div class="bg-amber-50 border border-amber-100 p-2 text-[10px] md:text-xs rounded-lg text-amber-900 leading-relaxed mt-2"><b>แผนการรักษา:</b><br>${rx.plan}</div>` : ''}
                                         ${rx.appointmentDate ? `<div class="bg-teal-50 border border-teal-100 p-2 text-[10px] md:text-xs rounded-lg text-teal-900 leading-relaxed mt-2"><i class="ph-fill ph-calendar-plus text-teal-600 mr-1"></i><b>นัดหมายครั้งต่อไป:</b> ${formatDateOnly(rx.appointmentDate)} ${rx.appointmentNote ? `(${rx.appointmentNote})` : ''}</div>` : ''}
@@ -1226,12 +1051,10 @@
                         <h4 class="font-bold text-amber-900 text-sm md:text-lg">บันทึกอาการรายวัน</h4>
                         <button onclick="openDailyRecordFormForAdd()" class="px-2.5 md:px-3 py-1.5 bg-amber-600 text-white text-[10px] md:text-xs rounded-lg hover:bg-amber-700 shadow font-bold flex items-center gap-1"><i class="ph ph-plus"></i> เพิ่มบันทึก</button>
                     </div>
-                    
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
                         <div class="border border-amber-200 rounded-xl p-3 md:p-4 h-48 md:h-56 bg-white shadow-sm"><canvas id="patientTrendChart"></canvas></div>
                         <div class="border border-amber-200 rounded-xl p-3 md:p-4 h-48 md:h-56 bg-white shadow-sm"><canvas id="patientVitalsChart"></canvas></div>
                     </div>
-
                     <div class="overflow-x-auto border border-amber-200 rounded-xl shadow-sm">
                         <table class="w-full text-left bg-white min-w-[600px] whitespace-nowrap">
                             <thead class="bg-amber-50 text-amber-900 text-[9px] md:text-[10px] uppercase border-b border-amber-200">
@@ -1241,7 +1064,6 @@
                         </table>
                     </div>
                 `;
-
                 setTimeout(() => {
                     if(records.length > 0) {
                         const r = [...records].reverse();
@@ -1263,6 +1085,7 @@
                         </div>
                         <div class="flex flex-wrap gap-2 w-full md:w-auto justify-start md:justify-end">
                             <button onclick="navigate('add-patient', {patientId: '${p.id}'})" class="px-3 py-1.5 md:px-4 md:py-2 bg-amber-50 text-amber-800 rounded-lg text-[10px] md:text-xs font-bold border border-amber-200 hover:bg-amber-100 transition shadow-sm flex items-center gap-1"><i class="ph ph-pencil-simple"></i> แก้ไขข้อมูล</button>
+                            <button onclick="exportToWord('${p.id}')" class="px-3 py-1.5 md:px-4 md:py-2 bg-blue-50 text-blue-700 border border-blue-200 rounded-lg text-[10px] md:text-xs font-bold hover:bg-blue-100 transition shadow-sm flex items-center gap-1"><i class="ph ph-file-doc"></i> ดาวน์โหลด Word</button>
                             <button onclick="exportToPDF('${p.id}')" class="px-3 py-1.5 md:px-4 md:py-2 bg-red-50 text-red-700 border border-red-200 rounded-lg text-[10px] md:text-xs font-bold hover:bg-red-100 transition shadow-sm flex items-center gap-1"><i class="ph ph-file-pdf"></i> ดาวน์โหลด PDF</button>
                         </div>
                     </div>
@@ -1271,6 +1094,8 @@
                     <div class="min-h-[300px] mt-4">${tabContent}</div>
                 </div>
 
+                <!-- ALL MODALS INJECTED HERE FOR PATIENT DETAIL -->
+                
                 <!-- Rx Modal -->
                 <div id="rxModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
                     <div class="bg-white rounded-3xl w-full max-w-lg p-5 md:p-7 max-h-[90vh] overflow-y-auto shadow-2xl">
@@ -1284,9 +1109,10 @@
                                 <label class="block text-xs md:text-sm font-bold text-amber-900 mb-2 md:mb-3"><i class="ph-fill ph-pills text-amber-600 mr-1"></i> จัดการรายการยา</label>
                                 <div class="flex flex-col gap-2 mb-3 bg-white p-2 md:p-3 rounded-xl border border-amber-100 shadow-sm">
                                     <input type="text" id="rx_medName" placeholder="ชื่อยา" class="w-full border border-gray-200 p-1.5 md:p-2 rounded-lg text-xs md:text-sm focus:ring-1 focus:ring-amber-500">
-                                    <div class="flex gap-2">
-                                        <input type="text" id="rx_dose" placeholder="ขนาด (Dose)" class="w-1/2 border border-gray-200 p-1.5 md:p-2 rounded-lg text-xs md:text-sm focus:ring-1 focus:ring-amber-500">
-                                        <input type="text" id="rx_freq" placeholder="วิธีใช้ (Freq)" class="w-1/2 border border-gray-200 p-1.5 md:p-2 rounded-lg text-xs md:text-sm focus:ring-1 focus:ring-amber-500">
+                                    <div class="grid grid-cols-3 gap-2">
+                                        <input type="text" id="rx_dose" placeholder="ขนาด (Dose)" class="border border-gray-200 p-1.5 md:p-2 rounded-lg text-xs md:text-sm focus:ring-1 focus:ring-amber-500">
+                                        <input type="text" id="rx_freq" placeholder="วิธีใช้ (Freq)" class="border border-gray-200 p-1.5 md:p-2 rounded-lg text-xs md:text-sm focus:ring-1 focus:ring-amber-500">
+                                        <input type="text" id="rx_qty" placeholder="จำนวน (Qty)" class="border border-gray-200 p-1.5 md:p-2 rounded-lg text-xs md:text-sm focus:ring-1 focus:ring-amber-500" title="ระบุจำนวนยาที่ต้องการสั่งจ่าย เช่น 30 เม็ด, 2 ขวด">
                                     </div>
                                     <button type="button" onclick="addRxItem()" class="w-full bg-amber-100 text-amber-800 py-1.5 md:py-2 rounded-lg text-xs font-bold hover:bg-amber-200 mt-1 transition">เพิ่มลงในใบสั่ง</button>
                                 </div>
@@ -1296,16 +1122,9 @@
                             <div><label class="block text-xs md:text-sm font-bold text-gray-700 mb-1">แผนการรักษา/เหตุผล</label><textarea id="rx_plan" class="w-full border border-amber-200 p-2 md:p-3 rounded-xl h-16 md:h-20 text-xs md:text-sm focus:ring-amber-500 bg-amber-50/30"></textarea></div>
                             
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 border-t border-amber-100 mt-4">
-                                <div>
-                                    <label class="block text-xs md:text-sm font-bold text-gray-700 mb-1">วันนัดหมายครั้งต่อไป (ถ้ามี)</label>
-                                    <input type="date" id="rx_next_appt_date" class="w-full border border-amber-200 p-2 md:p-2.5 rounded-xl text-xs md:text-sm focus:ring-amber-500 bg-amber-50/30">
-                                </div>
-                                <div>
-                                    <label class="block text-xs md:text-sm font-bold text-gray-700 mb-1">หมายเหตุนัดหมาย</label>
-                                    <input type="text" id="rx_next_appt_note" placeholder="เช่น นัดรับยาต่อเนื่อง, เจาะเลือด" class="w-full border border-amber-200 p-2 md:p-2.5 rounded-xl text-xs md:text-sm focus:ring-amber-500 bg-amber-50/30">
-                                </div>
+                                <div><label class="block text-xs md:text-sm font-bold text-gray-700 mb-1">วันนัดหมายครั้งต่อไป (ถ้ามี)</label><input type="date" id="rx_next_appt_date" class="w-full border border-amber-200 p-2 md:p-2.5 rounded-xl text-xs md:text-sm focus:ring-amber-500 bg-amber-50/30"></div>
+                                <div><label class="block text-xs md:text-sm font-bold text-gray-700 mb-1">หมายเหตุนัดหมาย</label><input type="text" id="rx_next_appt_note" placeholder="เช่น นัดรับยาต่อเนื่อง, เจาะเลือด" class="w-full border border-amber-200 p-2 md:p-2.5 rounded-xl text-xs md:text-sm focus:ring-amber-500 bg-amber-50/30"></div>
                             </div>
-
                             <div class="flex justify-end gap-2 md:gap-3 pt-3 md:pt-4 border-t border-amber-100">
                                 <button type="button" onclick="closePrescriptionModal()" class="px-4 md:px-5 py-2 md:py-2.5 bg-gray-100 text-gray-700 rounded-xl text-xs md:text-sm font-bold hover:bg-gray-200 transition">ยกเลิก</button>
                                 <button type="submit" class="px-4 md:px-5 py-2 md:py-2.5 bg-amber-600 text-white rounded-xl text-xs md:text-sm font-bold hover:bg-amber-700 transition shadow-md">บันทึกข้อมูลใบสั่งยา</button>
@@ -1361,218 +1180,6 @@
                     </div>
                 </div>
 
-                <!-- Hospital & ACP & Discharge & PDF Modals ... (คงเดิมตามฉบับเก่าเพื่อความกระชับ) -->
-                ${getAdditionalModals(p)}
-            `;
-        }
-
-        // --- FILTER PHARMACY RX LIST ---
-        window.filterRxList = function() {
-            const term = document.getElementById('rx_search_input').value.toLowerCase();
-            const cards = document.querySelectorAll('.rx-item-card');
-            cards.forEach(card => {
-                const text = card.getAttribute('data-search').toLowerCase();
-                card.style.display = text.includes(term) ? 'flex' : 'none';
-            });
-        };
-
-        // --- PHARMACY RX ACTIONS ---
-        window.openPrescriptionModal = function(patientId) {
-            window.editingRxPatientId = patientId; window.editingRxIndex = null; window.rxTempList = [];
-            document.getElementById('rx_modal_title').innerHTML = '<i class="ph-fill ph-stethoscope text-amber-600 mr-2"></i> สั่งยา / ปรับยาใหม่ (New Prescription)';
-            document.getElementById('rx_doctor').value = ''; document.getElementById('rx_plan').value = '';
-            document.getElementById('rx_next_appt_date').value = ''; document.getElementById('rx_next_appt_note').value = '';
-            renderRxTempList(); document.getElementById('rxModal').classList.remove('hidden');
-        };
-
-        window.openRemedicationModal = function(patientId) {
-            const p = state.patients.find(x => x.id === patientId); if(!p) return;
-            window.editingRxPatientId = patientId; window.editingRxIndex = null; 
-            window.rxTempList = p.medicationsList ? p.medicationsList.map(m => ({medName: m.name, dose: m.dosage, freq: m.frequency})) : [];
-            document.getElementById('rx_modal_title').innerHTML = '<i class="ph-fill ph-arrows-clockwise text-teal-600 mr-2"></i> Remed (สั่งจ่ายจากยาชุดปัจจุบัน)';
-            document.getElementById('rx_doctor').value = ''; document.getElementById('rx_plan').value = 'Remedication (สั่งจ่ายยาเดิมต่อเนื่อง)';
-            document.getElementById('rx_next_appt_date').value = ''; document.getElementById('rx_next_appt_note').value = '';
-            renderRxTempList(); document.getElementById('rxModal').classList.remove('hidden');
-        };
-
-        window.openRemedicationFromRx = function(patientId, rxId) {
-            const p = state.patients.find(x => x.id === patientId); if(!p || !p.prescriptions) return;
-            const rx = p.prescriptions.find(r => r.id === rxId); if(!rx) return;
-            window.editingRxPatientId = patientId; window.editingRxIndex = null; 
-            window.rxTempList = JSON.parse(JSON.stringify(rx.items));
-            document.getElementById('rx_modal_title').innerHTML = '<i class="ph-fill ph-copy text-teal-600 mr-2"></i> Remedication (อิงจากใบสั่งยาวันที่ ' + formatDateOnly(rx.date) + ')';
-            document.getElementById('rx_doctor').value = ''; document.getElementById('rx_plan').value = 'สั่งยาซ้ำ อิงตามใบสั่งยาเดิมวันที่ ' + formatDateOnly(rx.date);
-            document.getElementById('rx_next_appt_date').value = ''; document.getElementById('rx_next_appt_note').value = '';
-            renderRxTempList(); document.getElementById('rxModal').classList.remove('hidden');
-        };
-
-        window.openEditRxModal = function(patientId, rxId) {
-            const p = state.patients.find(x => x.id === patientId); if(!p || !p.prescriptions) return;
-            const rxIndex = p.prescriptions.findIndex(r => r.id === rxId); if(rxIndex === -1) return;
-            const rx = p.prescriptions[rxIndex];
-            window.editingRxPatientId = patientId; window.editingRxIndex = rxIndex;
-            window.rxTempList = JSON.parse(JSON.stringify(rx.items));
-            document.getElementById('rx_modal_title').innerHTML = '<i class="ph-fill ph-pencil-simple text-amber-600 mr-2"></i> แก้ไขใบสั่งยา';
-            document.getElementById('rx_doctor').value = rx.doctor || ''; document.getElementById('rx_plan').value = rx.plan || '';
-            document.getElementById('rx_next_appt_date').value = rx.appointmentDate ? rx.appointmentDate.split('T')[0] : '';
-            document.getElementById('rx_next_appt_note').value = rx.appointmentNote || '';
-            renderRxTempList(); document.getElementById('rxModal').classList.remove('hidden');
-        };
-
-        window.closePrescriptionModal = function() { document.getElementById('rxModal').classList.add('hidden'); };
-
-        window.renderRxTempList = function() {
-            const container = document.getElementById('rx_temp_list'); if(!container) return;
-            container.innerHTML = window.rxTempList.map((i, idx) => `
-                <li class="p-2 md:p-3 border border-amber-100 rounded-lg flex justify-between items-center hover:bg-amber-100/50 bg-white transition shadow-sm">
-                    <span class="font-bold text-amber-900 text-xs md:text-sm">${i.medName} <span class="text-gray-500 font-medium ml-1 md:ml-2 text-[10px] md:text-xs bg-gray-50 px-1 md:px-2 py-0.5 rounded">${i.dose} (${i.freq})</span></span>
-                    <div class="flex gap-1">
-                        <button type="button" onclick="editRxItem(${idx})" class="text-amber-500 hover:text-amber-700 bg-amber-50 p-1 md:p-1.5 rounded-lg" title="แก้ไข"><i class="ph ph-pencil-simple text-sm md:text-base"></i></button>
-                        <button type="button" onclick="removeRxItem(${idx})" class="text-red-500 hover:text-red-700 bg-red-50 p-1 md:p-1.5 rounded-lg" title="ลบ"><i class="ph ph-trash text-sm md:text-base"></i></button>
-                    </div>
-                </li>
-            `).join('') || '<li class="text-center text-amber-700/50 py-4 bg-amber-50/50 rounded-lg border border-dashed border-amber-200 font-medium text-xs">ยังไม่มีรายการยา</li>';
-        }
-
-        window.addRxItem = function() {
-            const mName = document.getElementById('rx_medName').value.trim();
-            const mDose = document.getElementById('rx_dose').value.trim();
-            const mFreq = document.getElementById('rx_freq').value.trim();
-            if(!mName) return;
-            window.rxTempList.push({ medName: mName, dose: mDose, freq: mFreq });
-            document.getElementById('rx_medName').value=''; document.getElementById('rx_dose').value=''; document.getElementById('rx_freq').value='';
-            renderRxTempList();
-        };
-
-        window.editRxItem = function(idx) {
-            const item = window.rxTempList[idx];
-            document.getElementById('rx_medName').value = item.medName;
-            document.getElementById('rx_dose').value = item.dose;
-            document.getElementById('rx_freq').value = item.freq;
-            window.rxTempList.splice(idx, 1); renderRxTempList();
-        };
-
-        window.removeRxItem = function(idx) { window.rxTempList.splice(idx, 1); renderRxTempList(); }
-
-        window.handleSaveRx = async function(e) {
-            e.preventDefault();
-            if(window.rxTempList.length === 0) { alert('กรุณาเพิ่มยาอย่างน้อย 1 รายการ'); return; }
-            
-            const patientId = window.editingRxPatientId;
-            const docName = document.getElementById('rx_doctor').value;
-            const plan = document.getElementById('rx_plan').value;
-            const nextApptDate = document.getElementById('rx_next_appt_date').value;
-            const nextApptNote = document.getElementById('rx_next_appt_note').value;
-            
-            const p = state.patients.find(x=>x.id===patientId);
-            const rxList = p.prescriptions || [];
-            
-            if (window.editingRxIndex !== null) {
-                rxList[window.editingRxIndex].doctor = docName;
-                rxList[window.editingRxIndex].items = window.rxTempList;
-                rxList[window.editingRxIndex].plan = plan;
-                rxList[window.editingRxIndex].appointmentDate = nextApptDate || null;
-                rxList[window.editingRxIndex].appointmentNote = nextApptNote;
-            } else {
-                const rxId = 'RX' + Date.now();
-                rxList.push({
-                    id: rxId, date: new Date().toISOString(), doctor: docName,
-                    items: window.rxTempList, plan: plan,
-                    appointmentDate: nextApptDate || null, appointmentNote: nextApptNote,
-                    status: 'pending_pharmacy', pharmacist: '', receiver: ''
-                });
-            }
-
-            const newMedsList = window.rxTempList.map(i => ({ name: i.medName, dosage: i.dose, frequency: i.freq }));
-
-            try {
-                const { error } = await supabaseClient.from('patients').update({ prescriptions: rxList, medicationsList: newMedsList }).eq('id', patientId);
-                if(error) throw error;
-                
-                // --- TRIGGER NOTIFICATION ---
-                triggerNotification('rx', p.name, `แพทย์ ${docName} ได้ทำการสั่งยาใหม่ / ปรับเปลี่ยนยา จำนวน ${window.rxTempList.length} รายการ`);
-
-                alert('บันทึกข้อมูลใบสั่งยาเรียบร้อย!');
-                closePrescriptionModal();
-                await fetchInitialData();
-            } catch(err) { alert('Error: ' + err.message); }
-        };
-
-        // --- DAILY RECORD ACTIONS (ADD / EDIT / DELETE) ---
-        window.openDailyRecordFormForAdd = function() {
-            window.editingRecordId = null;
-            document.getElementById('dr_modal_title').innerHTML = "<i class='ph-fill ph-note-pencil text-amber-600 mr-2'></i> เพิ่มบันทึก";
-            const now = new Date(); now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-            document.getElementById('dr_date').value = now.toISOString().slice(0,16);
-            document.getElementById('dr_recorder').value = ""; document.getElementById('dr_bp').value = "";
-            document.getElementById('dr_hr').value = ""; document.getElementById('dr_rr').value = ""; document.getElementById('dr_temp').value = ""; document.getElementById('dr_o2').value = "";
-            document.getElementById('dr_pain').value = 0; document.getElementById('dr_dyspnea').value = 0; document.getElementById('dr_dep').value = 0; document.getElementById('dr_cons').value = 0;
-            document.getElementById('dr_note_doctor').value = ""; document.getElementById('dr_note_nurse').value = ""; document.getElementById('dr_note_pt').value = ""; document.getElementById('dr_note_other').value = "";
-            document.getElementById('dailyRecordModal').classList.remove('hidden');
-        };
-
-        window.openDailyRecordFormForEdit = function(recordId) {
-            window.editingRecordId = recordId;
-            const rec = state.dailyRecords.find(x => x.id.toString() === recordId.toString());
-            if(!rec) return;
-            document.getElementById('dr_modal_title').innerHTML = "<i class='ph-fill ph-note-pencil text-amber-600 mr-2'></i> แก้ไขบันทึก";
-            document.getElementById('dr_date').value = rec.date ? rec.date.slice(0,16) : '';
-            document.getElementById('dr_recorder').value = rec.recorderName || '';
-            document.getElementById('dr_bp').value = rec.bp==='-'?'':rec.bp; document.getElementById('dr_hr').value = rec.hr==='-'?'':rec.hr; document.getElementById('dr_rr').value = rec.rr==='-'?'':rec.rr; document.getElementById('dr_temp').value = rec.temp==='-'?'':rec.temp; document.getElementById('dr_o2').value = rec.o2==='-'?'':rec.o2;
-            document.getElementById('dr_pain').value = rec.pain||0; document.getElementById('dr_dyspnea').value = rec.dyspnea||0; document.getElementById('dr_dep').value = rec.depression||0; document.getElementById('dr_cons').value = rec.constipation||0;
-            const mdt = parseCompiledMDTNotes(rec.note);
-            document.getElementById('dr_note_doctor').value = mdt.doctor; document.getElementById('dr_note_nurse').value = mdt.nurse; document.getElementById('dr_note_pt').value = mdt.pt; document.getElementById('dr_note_other').value = mdt.other;
-            document.getElementById('dailyRecordModal').classList.remove('hidden');
-        };
-
-        window.closeDailyRecordForm = function() { document.getElementById('dailyRecordModal').classList.add('hidden'); };
-
-        window.handleSaveDailyRecord = async function(e, patientId) {
-            e.preventDefault();
-            const noteDoc = document.getElementById('dr_note_doctor').value.trim();
-            const noteNurse = document.getElementById('dr_note_nurse').value.trim();
-            const notePt = document.getElementById('dr_note_pt').value.trim();
-            const noteOther = document.getElementById('dr_note_other').value.trim();
-            let compiledNote = '';
-            if (noteDoc) compiledNote += `[แพทย์]: ${noteDoc}\n`;
-            if (noteNurse) compiledNote += `[พยาบาล]: ${noteNurse}\n`;
-            if (notePt) compiledNote += `[นักกายภาพ]: ${notePt}\n`;
-            if (noteOther) compiledNote += `[อื่นๆ]: ${noteOther}\n`;
-            
-            const recordData = {
-                patientId: patientId, date: document.getElementById('dr_date').value,
-                bp: document.getElementById('dr_bp').value || '-', hr: document.getElementById('dr_hr').value || '-', rr: document.getElementById('dr_rr').value || '-', temp: document.getElementById('dr_temp').value || '-', o2: document.getElementById('dr_o2').value || '-',
-                pain: parseInt(document.getElementById('dr_pain').value)||0, dyspnea: parseInt(document.getElementById('dr_dyspnea').value)||0, depression: parseInt(document.getElementById('dr_dep').value)||0, constipation: parseInt(document.getElementById('dr_cons').value)||0,
-                note: compiledNote.trim(), recorderName: document.getElementById('dr_recorder').value
-            };
-
-            try {
-                if(window.editingRecordId) await supabaseClient.from('daily_records').update(recordData).eq('id', window.editingRecordId);
-                else await supabaseClient.from('daily_records').insert(recordData);
-                
-                // --- TRIGGER NOTIFICATION ---
-                if (!window.editingRecordId) { // แจ้งเตือนเฉพาะเคสเพิ่มใหม่
-                    const p = state.patients.find(x=>x.id===patientId);
-                    triggerNotification('record', p.name, `มีการอัปเดตบันทึกอาการและ Vitals sign ใหม่เข้าระบบ`);
-                }
-
-                closeDailyRecordForm();
-                await fetchInitialData();
-            } catch (err) { alert('เกิดข้อผิดพลาด: ' + err.message); }
-        };
-
-        window.handleDeleteDailyRecord = async function(recordId) {
-            if(!confirm('คุณแน่ใจหรือไม่ว่าต้องการลบบันทึกอาการรายวันนี้?')) return;
-            try {
-                const { error } = await supabaseClient.from('daily_records').delete().eq('id', recordId);
-                if(error) throw error;
-                await fetchInitialData();
-            } catch(e) { alert('ลบข้อมูลไม่สำเร็จ: '+e.message); }
-        };
-
-        // --- Other Action Utils (Hospital, ACP, Discharge, PDF) ---
-        function getAdditionalModals(p) {
-            return `
                 <!-- Hospital History Modal -->
                 <div id="hospitalModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
                     <div class="bg-white rounded-3xl w-full max-w-lg p-5 md:p-7 shadow-2xl">
@@ -1600,7 +1207,6 @@
                                 <div><label class="block text-xs md:text-sm font-bold text-gray-700 mb-1">วันที่ประเมิน</label><input type="date" id="acp_date" class="w-full border border-amber-200 p-2 md:p-2.5 rounded-xl text-xs md:text-sm focus:ring-amber-500 bg-amber-50/30" required></div>
                                 <div><label class="block text-xs md:text-sm font-bold text-gray-700 mb-1">ผู้บันทึก</label><input type="text" id="acp_recorder" class="w-full border border-amber-200 p-2 md:p-2.5 rounded-xl text-xs md:text-sm focus:ring-amber-500 bg-amber-50/30" required></div>
                             </div>
-                            
                             <div class="bg-amber-50/80 p-4 md:p-5 rounded-2xl border border-amber-200">
                                 <label class="block text-xs md:text-sm font-bold text-amber-900 mb-3 md:mb-4 border-b border-amber-200 pb-2">เป้าหมายการรักษาล่วงหน้า (ติ๊กเพื่อ <span class="text-red-600">ปฏิเสธ</span>)</label>
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-3 text-xs md:text-sm">
@@ -1612,12 +1218,10 @@
                                     `).join('')}
                                 </div>
                             </div>
-
                             <div>
                                 <label class="block text-xs md:text-sm font-bold text-gray-700 mb-1">รายละเอียดเพิ่มเติม</label>
                                 <textarea id="acp_note" class="w-full border border-amber-200 p-3 md:p-4 rounded-2xl text-xs md:text-sm h-20 md:h-28 focus:ring-amber-500 bg-amber-50/30" placeholder="เช่น บริบทของครอบครัว, ผู้ตัดสินใจหลักคือใคร..."></textarea>
                             </div>
-                            
                             <div class="flex justify-end gap-2 md:gap-3 pt-4 md:pt-5 border-t border-amber-100">
                                 <button type="button" onclick="document.getElementById('acpModal').classList.add('hidden')" class="px-4 md:px-5 py-2 md:py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-xs md:text-sm transition">ยกเลิก</button>
                                 <button type="submit" class="px-5 md:px-7 py-2 md:py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs md:text-sm font-bold shadow-md transition">บันทึก ACP</button>
@@ -1659,36 +1263,357 @@
                     </div>
                 </div>
 
-                <!-- PDF Multi-page Template (COMPREHENSIVE FULL EXPORT) -->
+                <!-- PDF Multi-page Template (COMPREHENSIVE FULL 4-PAGE EXPORT) -->
                 <div id="pdf-report-template" class="hidden">
-                    <div class="bg-white text-gray-900 leading-tight text-[11px]" style="width: 210mm; font-family: 'Prompt', sans-serif;">
+                    <div class="bg-white text-gray-900 leading-relaxed text-[11px]" style="font-family: 'Prompt', sans-serif; width: 794px; padding: 20px;">
+                        
                         <!-- ================= PAGE 1 ================= -->
-                        <div style="padding: 12mm 15mm; min-height: 297mm; box-sizing: border-box;">
-                            <div class="text-center pb-2 border-b-2 border-amber-500 mb-4">
-                                <h1 class="text-base font-bold text-amber-800">เวชระเบียนผู้ป่วย (Medical Summary)</h1>
-                                <p class="text-[9px] text-gray-500">สถานชีวาภิบาลพระภิกษุอาพาธ วัดทับคล้อ (สวนพระโพธิสัตว์) | พิมพ์เมื่อ ${new Date().toLocaleDateString('th-TH')}</p>
+                        <div class="w-full">
+                            <div class="text-center pb-3 border-b-2 border-amber-500 mb-5">
+                                <h1 class="text-xl font-bold text-amber-800">เวชระเบียนผู้ป่วยและรายงานชีวาภิบาล (Medical Summary)</h1>
+                                <p class="text-[10px] text-gray-500 mt-1">สถานชีวาภิบาลพระภิกษุอาพาธ วัดทับคล้อ (สวนพระโพธิสัตว์) | พิมพ์เมื่อ ${new Date().toLocaleDateString('th-TH')}</p>
                             </div>
-                            ${p.allergies && p.allergies !== '-' ? `<div class="bg-red-100 text-red-800 p-2 text-center font-bold mb-4 border border-red-300">⚠️ ประวัติแพ้ยา: ${p.allergies}</div>` : ''}
                             
-                            <h3 class="font-bold bg-amber-100 text-amber-900 p-1.5 mb-2 rounded">1. ข้อมูลทั่วไป</h3>
-                            <div class="grid grid-cols-2 gap-4 mb-4">
-                                <div>
-                                    <p><b>ชื่อ-สกุล:</b> ${p.name||'-'}</p>
-                                    <p><b>HN:</b> ${p.hn||'-'}</p>
-                                    <p><b>อายุ:</b> ${p.age||'-'} ปี <b>เพศ:</b> ${p.gender||'-'}</p>
-                                </div>
-                                <div>
-                                    <p><b>ประเภทผู้ป่วย:</b> ${p.patientType||'-'}</p>
-                                    <p><b>ระดับ ADL:</b> ${p.adlScore||'-'}</p>
-                                    <p><b>สิทธิ์รักษา:</b> ${p.insurance||'-'}</p>
-                                    <p><b>วันที่รับดูแล:</b> ${formatDateOnly(p.admissionDate)}</p>
-                                </div>
+                            ${hasAllergy ? `<div class="bg-red-100 text-red-800 p-2.5 text-center font-bold mb-5 border border-red-300 rounded-lg text-sm">⚠️ ประวัติแพ้ยา: ${p.allergies}</div>` : ''}
+                            
+                            <h3 class="font-bold bg-amber-100 text-amber-900 p-2 mb-3 rounded text-[13px]">1. ข้อมูลทั่วไป (Demographics)</h3>
+                            <table class="w-full mb-5 text-[11px] border-collapse">
+                                <tr>
+                                    <td class="py-1.5 w-1/4 font-semibold text-gray-600">ชื่อ-สกุล:</td>
+                                    <td class="py-1.5 w-1/4 text-gray-900 font-bold">${p.name||'-'}</td>
+                                    <td class="py-1.5 w-1/4 font-semibold text-gray-600">HN / เลขประจำตัว:</td>
+                                    <td class="py-1.5 w-1/4 text-gray-900 font-bold">${p.hn||'-'}</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-1.5 font-semibold text-gray-600">อายุ / เพศ:</td>
+                                    <td>${p.age||'-'} ปี / ${p.gender||'-'}</td>
+                                    <td class="py-1.5 font-semibold text-gray-600">ประเภทผู้ป่วย:</td>
+                                    <td>${p.patientType||'-'}</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-1.5 font-semibold text-gray-600">ระดับ ADL Score:</td>
+                                    <td>${p.adlScore||'-'}</td>
+                                    <td class="py-1.5 font-semibold text-gray-600">สิทธิ์การรักษา:</td>
+                                    <td>${p.insurance||'-'}</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-1.5 font-semibold text-gray-600">วันที่เริ่มเข้าดูแล:</td>
+                                    <td colspan="3">${formatDateOnly(p.admissionDate)}</td>
+                                </tr>
+                            </table>
+                            
+                            <h3 class="font-bold bg-amber-100 text-amber-900 p-2 mb-3 rounded text-[13px]">2. ญาติผู้ดูแลและผู้ติดต่อหลัก</h3>
+                            <table class="w-full mb-5 text-[11px] border-collapse">
+                                <tr>
+                                    <td class="py-1.5 w-1/4 font-semibold text-gray-600">ชื่อ-สกุลญาติ:</td>
+                                    <td class="py-1.5 w-1/4 text-gray-900">${p.relativeName||'-'}</td>
+                                    <td class="py-1.5 w-1/4 font-semibold text-gray-600">ความสัมพันธ์:</td>
+                                    <td class="py-1.5 w-1/4 text-gray-900">${p.relativeRelation||'-'}</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-1.5 font-semibold text-gray-600">เบอร์โทรศัพท์ติดต่อ:</td>
+                                    <td colspan="3" class="text-amber-800 font-bold">${p.relativePhone||'-'}</td>
+                                </tr>
+                            </table>
+                            
+                            <h3 class="font-bold bg-amber-100 text-amber-900 p-2 mb-3 rounded text-[13px]">3. ประวัติการรักษากับโรงพยาบาลทับคล้อ</h3>
+                            <div class="p-3 border border-gray-200 bg-gray-50 rounded-lg mb-3">
+                                <p class="font-bold text-gray-800 mb-1">ประวัติพื้นฐาน / ส่งตัว:</p>
+                                <p class="text-gray-700 whitespace-pre-wrap">${p.hospitalHistory||'ไม่มีประวัติเริ่มต้น'}</p>
                             </div>
+                            <div class="space-y-3 mt-2">
+                                ${(p.hospitalRecords || []).length > 0 ? (p.hospitalRecords || []).map(hr => `
+                                    <div class="border border-gray-200 p-3 rounded-lg bg-white">
+                                        <div class="flex justify-between font-bold text-amber-900 border-b border-amber-100 pb-2 mb-2">
+                                            <span>📅 วันที่เข้ารักษา: ${formatDateOnly(hr.date)}</span>
+                                            <span class="bg-amber-100 px-2 py-0.5 rounded text-[10px]">สถานะจำหน่าย: ${hr.dischargeStatus||'-'}</span>
+                                        </div>
+                                        <p class="text-gray-800 mb-1"><b>อาการ (Dx):</b> ${hr.diagnosis||'-'}</p>
+                                        <p class="text-gray-800 mb-1"><b>การรักษา (Tx):</b> ${hr.treatment||'-'}</p>
+                                        ${hr.note ? `<p class="text-gray-500 italic mt-1 pt-1 border-t border-dashed"><b>หมายเหตุ:</b> ${hr.note}</p>` : ''}
+                                    </div>
+                                `).join('') : '<p class="text-center text-gray-400 py-4 border border-dashed rounded-lg">ไม่มีข้อมูลประวัติผู้ป่วยใน รพ. เพิ่มเติม</p>'}
+                            </div>
+                        </div>
+
+                        <!-- ================= PAGE 2 ================= -->
+                        <div class="html2pdf__page-break"></div>
+                        <div class="w-full">
+                            <div class="text-center pb-3 border-b-2 border-amber-500 mb-5">
+                                <h2 class="font-bold text-amber-800 text-xl">แผนการดูแลล่วงหน้า และ ผลตรวจแลปสะสม</h2>
+                                <p class="text-[10px] text-gray-500 mt-1">ชื่อคนไข้: ${p.name||'-'} (HN: ${p.hn||'-'})</p>
+                            </div>
+
+                            <h3 class="font-bold bg-amber-100 text-amber-900 p-2 mb-3 rounded text-[13px]">4. Advance Care Plan (ACP) & POLST (สถานะกู้ชีพ)</h3>
+                            <div class="border border-red-200 p-4 rounded-xl bg-red-50 mb-4">
+                                <span class="font-bold text-red-800 block">สถานะ POLST ล่าสุด:</span> 
+                                <p class="text-red-600 font-bold text-sm mt-1">${p.polst || 'ไม่ได้ระบุ DNR/Full Code'}</p>
+                                <p class="text-gray-700 mt-2 pt-2 border-t border-red-100"><b>เป้าหมายหลักล่วงหน้า:</b> ${p.acp||'-'}</p>
+                            </div>
+
+                            <div class="space-y-3 mb-5">
+                                ${(p.acpRecords || []).length > 0 ? (p.acpRecords || []).sort((a,b)=>new Date(b.date)-new Date(a.date)).map((a, i) => {
+                                    let rejects = [];
+                                    acpGoals.forEach((id, idx) => { if(a['no'+id]) rejects.push(acpLabels[idx]); });
+                                    return `
+                                        <div class="border border-gray-200 p-3 rounded-lg bg-white relative">
+                                            ${i===0?'<span class="absolute top-3 right-3 bg-amber-500 text-white px-2 py-0.5 rounded text-[10px] font-bold">เป้าหมายล่าสุด</span>':''}
+                                            <p class="font-bold text-gray-800 mb-2">ประเมินเมื่อ: ${formatDateOnly(a.date)} | ผู้บันทึก: ${a.recordedBy||'-'}</p>
+                                            <p class="text-red-600 font-semibold mb-1"><b>ปฏิเสธหัตถการ:</b> ${rejects.length>0 ? rejects.join(', ') : 'ไม่มี (ยินยอมทั้งหมด)'}</p>
+                                            <p class="text-gray-700 mt-2 bg-gray-50 p-2 rounded"><b>รายละเอียด/บริบทของครอบครัว:</b><br>${a.note||'-'}</p>
+                                        </div>
+                                    `;
+                                }).join('') : '<p class="text-center text-gray-400 py-4 border border-dashed rounded-lg">ไม่มีข้อมูลประวัติการปรับเป้าหมาย ACP</p>'}
+                            </div>
+
+                            <h3 class="font-bold bg-amber-100 text-amber-900 p-2 mb-3 rounded text-[13px]">5. การวินิจฉัยและโรคประจำตัวสะสม</h3>
+                            <div class="grid grid-cols-2 gap-4 mb-5">
+                                <div class="p-3 border border-gray-200 rounded-lg bg-white"><b>การวินิจฉัยหลัก (Diagnosis):</b><p class="text-gray-700 mt-2 whitespace-pre-wrap">${p.diagnosis||'-'}</p></div>
+                                <div class="p-3 border border-gray-200 rounded-lg bg-white"><b>โรคประจำตัว (Underlying Diseases):</b><p class="text-gray-700 mt-2 whitespace-pre-wrap">${p.underlyingDiseases||'-'}</p></div>
+                            </div>
+
+                            <h3 class="font-bold bg-amber-100 text-amber-900 p-2 mb-3 rounded text-[13px]">6. ผลตรวจทางห้องแลปและแลปประจำปี</h3>
+                            <div class="p-3 border border-gray-200 rounded-lg bg-gray-50 mb-4">
+                                <b class="text-gray-800">ผลแลปพิเศษและผลสแกนอื่นๆ:</b>
+                                <p class="text-gray-700 mt-2 whitespace-pre-wrap leading-relaxed">${p.otherLabs||'-'}</p>
+                            </div>
+                            <table class="w-full text-[11px] text-left border-collapse border border-gray-300">
+                                <tr class="bg-gray-100 text-gray-800">
+                                    <th class="border border-gray-300 p-2">ปี พ.ศ.</th>
+                                    <th class="border border-gray-300 p-2">FBS</th>
+                                    <th class="border border-gray-300 p-2">HbA1C</th>
+                                    <th class="border border-gray-300 p-2">eGFR</th>
+                                    <th class="border border-gray-300 p-2">Chol</th>
+                                    <th class="border border-gray-300 p-2">HDL</th>
+                                    <th class="border border-gray-300 p-2">LDL</th>
+                                    <th class="border border-gray-300 p-2">TG</th>
+                                </tr>
+                                ${p.bloodTestsList && p.bloodTestsList.length>0 ? p.bloodTestsList.map(b=>`
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="border border-gray-300 p-2 font-bold text-center">${b.year}</td>
+                                        <td class="border border-gray-300 p-2 text-center">${b.fbs||'-'}</td>
+                                        <td class="border border-gray-300 p-2 text-center">${b.hba1c||'-'}</td>
+                                        <td class="border border-gray-300 p-2 text-center">${b.egfr||'-'}</td>
+                                        <td class="border border-gray-300 p-2 text-center">${b.chol||'-'}</td>
+                                        <td class="border border-gray-300 p-2 text-center">${b.hdl||'-'}</td>
+                                        <td class="border border-gray-300 p-2 text-center text-red-600 font-medium">${b.ldl||'-'}</td>
+                                        <td class="border border-gray-300 p-2 text-center">${b.tg||'-'}</td>
+                                    </tr>
+                                `).join('') : '<tr><td colspan="8" class="text-center border border-gray-300 p-4 text-gray-400">ไม่มีตารางประวัติผลเลือดประจำปี</td></tr>'}
+                            </table>
+                        </div>
+
+                        <!-- ================= PAGE 3 ================= -->
+                        <div class="html2pdf__page-break"></div>
+                        <div class="w-full">
+                            <div class="text-center pb-3 border-b-2 border-amber-500 mb-5">
+                                <h2 class="font-bold text-amber-800 text-xl">รายการยาและการบริหารยาอัจฉริยะ</h2>
+                                <p class="text-[10px] text-gray-500 mt-1">ชื่อคนไข้: ${p.name||'-'} (HN: ${p.hn||'-'})</p>
+                            </div>
+
+                            <h3 class="font-bold bg-amber-100 text-amber-900 p-2 mb-3 rounded text-[13px]">7. รายการยาปัจจุบันในสถานชีวาภิบาล (Current Medications)</h3>
+                            <div class="p-4 border border-amber-200 bg-amber-50/50 rounded-xl mb-5">
+                                <ul class="space-y-2">
+                                    ${p.medicationsList && p.medicationsList.length>0 ? p.medicationsList.map(m=>`
+                                        <li class="border-b border-gray-200 pb-2 flex justify-between items-center">
+                                            <span class="text-gray-800"><span class="text-amber-600 mr-2">•</span> <b class="text-[13px]">${m.name}</b> : ${m.dosage} (${m.frequency})</span>
+                                            <span class="text-amber-900 font-bold bg-white px-3 py-1 rounded border border-amber-100 shadow-sm">จำนวน: ${m.qty || 'ไม่ระบุ'}</span>
+                                        </li>
+                                    `).join('') : '<li class="text-gray-400 italic text-center py-4">ไม่มีข้อมูลยาปัจจุบัน</li>'}
+                                </ul>
+                            </div>
+
+                            <h3 class="font-bold bg-amber-100 text-amber-900 p-2 mb-3 rounded text-[13px]">8. ประวัติใบสั่งยาและการตรวจสอบจากเภสัชกร (Prescription Logs)</h3>
+                            <div class="space-y-4">
+                                ${rxList.length > 0 ? rxList.map(rx => `
+                                    <div class="border border-gray-300 p-4 rounded-xl bg-white shadow-sm">
+                                        <div class="bg-gray-50 p-2.5 flex justify-between font-bold text-gray-800 mb-3 rounded border border-gray-200">
+                                            <span>💊 สั่งยาเมื่อ: ${formatDate(rx.date)}</span>
+                                            <span class="${rx.status === 'received' ? 'text-green-700' : (rx.status==='dispensed' ? 'text-blue-700' : 'text-amber-600')}">สถานะ: ${rx.status === 'received' ? 'เจ้าหน้าที่ได้รับยาแล้ว 🟢' : (rx.status==='dispensed' ? 'เภสัชกรตรวจสอบแล้ว 🔵' : 'รอจ่ายยา 🟡')}</span>
+                                        </div>
+                                        <div class="grid grid-cols-3 gap-3 text-gray-700 mb-3 bg-gray-50 p-2 rounded">
+                                            <span><b>แพทย์ผู้สั่ง:</b> ${rx.doctor||'-'}</span>
+                                            <span><b>ผู้ตรวจสอบจ่าย:</b> ${rx.pharmacist||'-'}</span>
+                                            <span><b>ผู้ตรวจสอบรับ:</b> ${rx.receiver||'-'}</span>
+                                        </div>
+                                        <ul class="space-y-1 text-gray-800 mb-3">
+                                            ${rx.items.map(i => `<li class="flex items-start"><span class="text-amber-500 mr-2">•</span><span class="flex-1"><b>${i.medName}</b> - ${i.dose} (${i.freq})</span> <span class="text-amber-800 font-semibold text-right">จำนวนสั่ง: ${i.qty || 'ไม่ระบุ'}</span></li>`).join('')}
+                                        </ul>
+                                        ${rx.plan ? `<div class="mt-2 bg-yellow-50 p-2.5 border border-yellow-200 rounded text-gray-800"><b>แผนการรักษาของแพทย์:</b><br>${rx.plan}</div>` : ''}
+                                        ${rx.appointmentDate ? `<div class="mt-3 text-teal-800 font-bold flex items-center"><span class="text-lg mr-1">📅</span> วันนัดหมายรอบถัดไป: ${formatDateOnly(rx.appointmentDate)} ${rx.appointmentNote ? `<span class="font-normal ml-2">(${rx.appointmentNote})</span>` : ''}</div>` : ''}
+                                    </div>
+                                `).join('') : '<p class="text-center text-gray-400 py-6 border border-dashed rounded-xl">ไม่มีประวัติการส่งใบสั่งยาเข้าระบบ</p>'}
+                            </div>
+                        </div>
+
+                        <!-- ================= PAGE 4 ================= -->
+                        <div class="html2pdf__page-break"></div>
+                        <div class="w-full">
+                            <div class="text-center pb-3 border-b-2 border-amber-500 mb-5">
+                                <h2 class="font-bold text-amber-800 text-xl">ตารางบันทึกอาการและสัญญาณชีพรายวัน (MDT Daily Logs)</h2>
+                                <p class="text-[10px] text-gray-500 mt-1">ชื่อคนไข้: ${p.name||'-'} (HN: ${p.hn||'-'})</p>
+                            </div>
+
+                            <h3 class="font-bold bg-amber-100 text-amber-900 p-2 mb-3 rounded text-[13px]">9. บันทึกสัญญาณชีพรายวันย้อนหลัง</h3>
+                            <table class="w-full text-[10px] text-left border-collapse border border-gray-300">
+                                <thead>
+                                    <tr class="bg-gray-100 text-gray-800">
+                                        <th class="border border-gray-300 p-2 w-24">วัน-เวลา</th>
+                                        <th class="border border-gray-300 p-2 w-32">Vital Signs</th>
+                                        <th class="border border-gray-300 p-2 text-center">Pain</th>
+                                        <th class="border border-gray-300 p-2 text-center">Dyspnea</th>
+                                        <th class="border border-gray-300 p-2 text-center">Depress</th>
+                                        <th class="border border-gray-300 p-2 text-center">Bowel</th>
+                                        <th class="border border-gray-300 p-2">บันทึกสหวิชาชีพ (MDT Notes)</th>
+                                        <th class="border border-gray-300 p-2 w-20">ผู้ตรวจ</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${state.dailyRecords.filter(r=>r.patientId===p.id).sort((a,b)=>new Date(b.date)-new Date(a.date)).map(r=>`
+                                        <tr class="hover:bg-gray-50">
+                                            <td class="border border-gray-300 p-2">${formatDate(r.date).replace(' ', '<br>')}</td>
+                                            <td class="border border-gray-300 p-2 leading-relaxed">BP: ${r.bp||'-'}<br>HR: ${r.hr||'-'} T: ${r.temp||'-'}<br>O2: ${r.o2 ? r.o2+'%':'-'}</td>
+                                            <td class="border border-gray-300 p-2 text-center font-bold text-red-600 text-[12px]">${r.pain}</td>
+                                            <td class="border border-gray-300 p-2 text-center font-bold text-blue-600 text-[12px]">${r.dyspnea}</td>
+                                            <td class="border border-gray-300 p-2 text-center font-bold text-gray-700 text-[12px]">${r.depression}</td>
+                                            <td class="border border-gray-300 p-2 text-center font-bold text-amber-700 text-[12px]">${r.constipation}</td>
+                                            <td class="border border-gray-300 p-2 whitespace-pre-wrap leading-relaxed text-[10px]">${r.note ? r.note : '-'}</td>
+                                            <td class="border border-gray-300 p-2 text-center">${r.recorderName||'-'}</td>
+                                        </tr>
+                                    `).join('') || '<tr><td colspan="8" class="text-center border border-gray-300 p-6 text-gray-400">ไม่มีข้อมูลบันทึกอาการประจำวัน</td></tr>'}
+                                </tbody>
+                            </table>
+                            <p class="text-[9px] text-gray-500 mt-3">* หมายเหตุสเกลอาการ: Pain(ปวด), Dyspnea(เหนื่อยหอบ), Depress(ซึมเศร้า), Bowel(ท้องผูก) อิงตาม ESAS Score 0-10</p>
                         </div>
                     </div>
                 </div>
             `;
         }
+
+        window.filterRxList = function() {
+            const term = document.getElementById('rx_search_input').value.toLowerCase();
+            const cards = document.querySelectorAll('.rx-item-card');
+            cards.forEach(card => {
+                const text = card.getAttribute('data-search').toLowerCase();
+                if(text.includes(term)) { card.style.display = 'flex'; } 
+                else { card.style.display = 'none'; }
+            });
+        };
+
+        window.openPrescriptionModal = function(patientId) {
+            window.editingRxPatientId = patientId; window.editingRxIndex = null; window.rxTempList = [];
+            document.getElementById('rx_modal_title').innerHTML = '<i class="ph-fill ph-stethoscope text-amber-600 mr-2"></i> สั่งยา / ปรับยาใหม่ (New Prescription)';
+            document.getElementById('rx_doctor').value = ''; document.getElementById('rx_plan').value = '';
+            document.getElementById('rx_next_appt_date').value = ''; document.getElementById('rx_next_appt_note').value = '';
+            renderRxTempList(); document.getElementById('rxModal').classList.remove('hidden');
+        };
+
+        window.openRemedicationModal = function(patientId) {
+            const p = state.patients.find(x => x.id === patientId); if(!p) return;
+            window.editingRxPatientId = patientId; window.editingRxIndex = null; 
+            window.rxTempList = p.medicationsList ? p.medicationsList.map(m => ({medName: m.name, dose: m.dosage, freq: m.frequency, qty: m.qty || '-'})) : [];
+            document.getElementById('rx_modal_title').innerHTML = '<i class="ph-fill ph-arrows-clockwise text-teal-600 mr-2"></i> Remed (สั่งจ่ายจากยาชุดปัจจุบัน)';
+            document.getElementById('rx_doctor').value = ''; document.getElementById('rx_plan').value = 'Remedication (สั่งจ่ายยาเดิมต่อเนื่อง)';
+            document.getElementById('rx_next_appt_date').value = ''; document.getElementById('rx_next_appt_note').value = '';
+            renderRxTempList(); document.getElementById('rxModal').classList.remove('hidden');
+        };
+
+        window.openRemedicationFromRx = function(patientId, rxId) {
+            const p = state.patients.find(x => x.id === patientId);
+            if(!p || !p.prescriptions) return;
+            const rx = p.prescriptions.find(r => r.id === rxId); if(!rx) return;
+            window.editingRxPatientId = patientId; window.editingRxIndex = null; 
+            window.rxTempList = JSON.parse(JSON.stringify(rx.items)); 
+            document.getElementById('rx_modal_title').innerHTML = '<i class="ph-fill ph-copy text-teal-600 mr-2"></i> Remedication (อิงจากใบสั่งยาวันที่ ' + formatDateOnly(rx.date) + ')';
+            document.getElementById('rx_doctor').value = ''; document.getElementById('rx_plan').value = 'สั่งยาซ้ำ อิงตามใบสั่งยาเดิมวันที่ ' + formatDateOnly(rx.date);
+            document.getElementById('rx_next_appt_date').value = ''; document.getElementById('rx_next_appt_note').value = '';
+            renderRxTempList(); document.getElementById('rxModal').classList.remove('hidden');
+        };
+
+        window.openEditRxModal = function(patientId, rxId) {
+            const p = state.patients.find(x => x.id === patientId); if(!p || !p.prescriptions) return;
+            const rxIndex = p.prescriptions.findIndex(r => r.id === rxId); if(rxIndex === -1) return;
+            const rx = p.prescriptions[rxIndex];
+            window.editingRxPatientId = patientId; window.editingRxIndex = rxIndex;
+            window.rxTempList = JSON.parse(JSON.stringify(rx.items));
+            document.getElementById('rx_modal_title').innerHTML = '<i class="ph-fill ph-pencil-simple text-amber-600 mr-2"></i> แก้ไขใบสั่งยา';
+            document.getElementById('rx_doctor').value = rx.doctor || ''; document.getElementById('rx_plan').value = rx.plan || '';
+            document.getElementById('rx_next_appt_date').value = rx.appointmentDate ? rx.appointmentDate.split('T')[0] : '';
+            document.getElementById('rx_next_appt_note').value = rx.appointmentNote || '';
+            renderRxTempList(); document.getElementById('rxModal').classList.remove('hidden');
+        };
+
+        window.closePrescriptionModal = function() { document.getElementById('rxModal').classList.add('hidden'); };
+
+        window.renderRxTempList = function() {
+            const container = document.getElementById('rx_temp_list'); if(!container) return;
+            container.innerHTML = window.rxTempList.map((i, idx) => `
+                <li class="p-2 md:p-3 border border-amber-100 rounded-lg flex justify-between items-center hover:bg-amber-100/50 bg-white transition shadow-sm">
+                    <span class="font-bold text-amber-900 text-xs md:text-sm">${i.medName} 
+                        <span class="text-gray-500 font-medium ml-1 md:ml-2 text-[10px] md:text-xs bg-gray-50 px-1 md:px-2 py-0.5 rounded">${i.dose} (${i.freq})</span>
+                        <span class="text-amber-800 font-bold ml-1 md:ml-2 text-[10px] md:text-xs bg-amber-50 px-1.5 py-0.5 rounded">จำนวน: ${i.qty || '-'}</span>
+                    </span>
+                    <div class="flex gap-1">
+                        <button type="button" onclick="editRxItem(${idx})" class="text-amber-500 hover:text-amber-700 bg-amber-50 p-1 md:p-1.5 rounded-lg" title="แก้ไข"><i class="ph ph-pencil-simple text-sm md:text-base"></i></button>
+                        <button type="button" onclick="removeRxItem(${idx})" class="text-red-500 hover:text-red-700 bg-red-50 p-1 md:p-1.5 rounded-lg" title="ลบ"><i class="ph ph-trash text-sm md:text-base"></i></button>
+                    </div>
+                </li>
+            `).join('') || '<li class="text-center text-amber-700/50 py-4 bg-amber-50/50 rounded-lg border border-dashed border-amber-200 font-medium text-xs">ยังไม่มีรายการยา</li>';
+        }
+
+        window.addRxItem = function() {
+            const mName = document.getElementById('rx_medName').value.trim(); const mDose = document.getElementById('rx_dose').value.trim();
+            const mFreq = document.getElementById('rx_freq').value.trim(); const mQty = document.getElementById('rx_qty').value.trim();
+            if(!mName) return;
+            window.rxTempList.push({ medName: mName, dose: mDose, freq: mFreq, qty: mQty || '-' });
+            document.getElementById('rx_medName').value=''; document.getElementById('rx_dose').value=''; document.getElementById('rx_freq').value=''; document.getElementById('rx_qty').value='';
+            renderRxTempList();
+        };
+
+        window.editRxItem = function(idx) {
+            const item = window.rxTempList[idx];
+            document.getElementById('rx_medName').value = item.medName; document.getElementById('rx_dose').value = item.dose;
+            document.getElementById('rx_freq').value = item.freq; document.getElementById('rx_qty').value = item.qty || '';
+            window.rxTempList.splice(idx, 1); renderRxTempList();
+        };
+
+        window.removeRxItem = function(idx) { window.rxTempList.splice(idx, 1); renderRxTempList(); }
+
+        window.handleSaveRx = async function(e) {
+            e.preventDefault();
+            if(window.rxTempList.length === 0) { alert('กรุณาเพิ่มยาอย่างน้อย 1 รายการ'); return; }
+            
+            const patientId = window.editingRxPatientId;
+            const docName = document.getElementById('rx_doctor').value;
+            const plan = document.getElementById('rx_plan').value;
+            const nextApptDate = document.getElementById('rx_next_appt_date').value;
+            const nextApptNote = document.getElementById('rx_next_appt_note').value;
+            
+            const p = state.patients.find(x=>x.id===patientId);
+            const rxList = p.prescriptions || [];
+            
+            if (window.editingRxIndex !== null) {
+                rxList[window.editingRxIndex].doctor = docName;
+                rxList[window.editingRxIndex].items = window.rxTempList;
+                rxList[window.editingRxIndex].plan = plan;
+                rxList[window.editingRxIndex].appointmentDate = nextApptDate || null;
+                rxList[window.editingRxIndex].appointmentNote = nextApptNote;
+            } else {
+                const rxId = 'RX' + Date.now();
+                rxList.push({ id: rxId, date: new Date().toISOString(), doctor: docName, items: window.rxTempList, plan: plan, appointmentDate: nextApptDate || null, appointmentNote: nextApptNote, status: 'pending_pharmacy', pharmacist: '', receiver: '' });
+            }
+
+            const newMedsList = window.rxTempList.map(i => ({ name: i.medName, dosage: i.dose, frequency: i.freq, qty: i.qty }));
+
+            try {
+                const { error } = await supabaseClient.from('patients').update({ prescriptions: rxList, medicationsList: newMedsList }).eq('id', patientId);
+                if(error) throw error;
+                const numMeds = window.rxTempList.length;
+                triggerNotification(`แก้ไข/ออกใบสั่งยา: ${p.name}`, `แพทย์ ${docName} ได้ทำการสั่งยาใหม่จำนวน ${numMeds} รายการ พร้อมระบุจำนวนจ่ายครบถ้วน กำลังรอตรวจสอบจากเภสัชกร`, 'prescription');
+                alert('บันทึกข้อมูลใบสั่งยาเรียบร้อย!');
+                closePrescriptionModal(); await fetchInitialData();
+            } catch(err) { alert('Error: ' + err.message); }
+        };
 
         window.openHospitalModal = function() {
             document.getElementById('hosp_date').value = new Date().toISOString().split('T')[0];
@@ -1701,29 +1626,34 @@
             e.preventDefault();
             const patientId = state.selectedPatientId; const p = state.patients.find(x => x.id === patientId);
             let records = p.hospitalRecords || [];
-            records.push({ id: 'HOSP' + Date.now(), date: document.getElementById('hosp_date').value, diagnosis: document.getElementById('hosp_dx').value, treatment: document.getElementById('hosp_tx').value, dischargeStatus: document.getElementById('hosp_status').value, note: document.getElementById('hosp_note').value });
+            
+            const newHosp = {
+                id: 'HOSP' + Date.now(), date: document.getElementById('hosp_date').value, diagnosis: document.getElementById('hosp_dx').value,
+                treatment: document.getElementById('hosp_tx').value, dischargeStatus: document.getElementById('hosp_status').value, note: document.getElementById('hosp_note').value
+            };
+            records.push(newHosp);
+
             try {
                 const { error } = await supabaseClient.from('patients').update({ hospitalRecords: records }).eq('id', patientId);
                 if (error) throw error;
-                document.getElementById('hospitalModal').classList.add('hidden');
-                await fetchInitialData();
-            } catch (err) { alert('ล้มเหลว: ' + err.message); }
+                triggerNotification(`อัปเดตประวัติ รพ.: ${p.name}`, `เพิ่มบันทึกประวัติการรับเข้าและจำหน่ายจากโรงพยาบาลทับคล้อ เมื่อวันที่ ${formatDateOnly(newHosp.date)}`, 'update');
+                document.getElementById('hospitalModal').classList.add('hidden'); await fetchInitialData();
+            } catch (err) { alert('Error: ' + err.message); }
         };
 
         window.deleteHospitalRecord = async function(recordId) {
             if(!confirm('คุณต้องการลบประวัติการรักษานี้ใช่หรือไม่?')) return;
-            const p = state.patients.find(x => x.id === state.selectedPatientId);
+            const patientId = state.selectedPatientId; const p = state.patients.find(x => x.id === patientId);
             let records = p.hospitalRecords.filter(x => x.id !== recordId);
             try {
-                const { error } = await supabaseClient.from('patients').update({ hospitalRecords: records }).eq('id', state.selectedPatientId);
+                const { error } = await supabaseClient.from('patients').update({ hospitalRecords: records }).eq('id', patientId);
                 if (error) throw error; await fetchInitialData();
             } catch (err) { alert('Error: ' + err.message); }
         };
 
         window.openAcpModal = function() {
-            document.getElementById('acp_date').value = new Date().toISOString().split('T')[0];
-            document.getElementById('acp_recorder').value = '';
-            acpGoals.forEach(id => document.getElementById('acp_No' + id).checked = false );
+            document.getElementById('acp_date').value = new Date().toISOString().split('T')[0]; document.getElementById('acp_recorder').value = '';
+            acpGoals.forEach(id => { document.getElementById('acp_No' + id).checked = false; });
             document.getElementById('acp_note').value = ''; document.getElementById('acpModal').classList.remove('hidden');
         };
 
@@ -1732,30 +1662,242 @@
             const patientId = state.selectedPatientId; const p = state.patients.find(x => x.id === patientId);
             let records = p.acpRecords || [];
             const newAcp = { id: 'ACP' + Date.now(), date: document.getElementById('acp_date').value, recordedBy: document.getElementById('acp_recorder').value, note: document.getElementById('acp_note').value };
-            acpGoals.forEach(id => newAcp['no' + id] = document.getElementById('acp_No' + id).checked);
+            acpGoals.forEach(id => { newAcp['no' + id] = document.getElementById('acp_No' + id).checked; });
             records.push(newAcp);
+
             try {
                 const { error } = await supabaseClient.from('patients').update({ acpRecords: records }).eq('id', patientId);
                 if (error) throw error;
+                triggerNotification(`อัปเดต ACP / เป้าหมายชีวิต: ${p.name}`, `เจ้าหน้าที่ ${newAcp.recordedBy} ทำการปรับแผนการประเมินสิทธิ์ล่วงหน้าและระบุข้อจำกัดกู้ชีพ POLST รอบใหม่`, 'update');
                 document.getElementById('acpModal').classList.add('hidden'); await fetchInitialData();
-            } catch (err) { alert('ล้มเหลว: ' + err.message); }
+            } catch (err) { alert('Error: ' + err.message); }
         };
 
         window.deleteAcpRecord = async function(recordId) {
-            if(!confirm('ลบแบบบันทึกเป้าหมาย ACP นี้?')) return;
-            const p = state.patients.find(x => x.id === state.selectedPatientId);
+            if(!confirm('คุณต้องการลบแบบบันทึกเป้าหมาย ACP นี้ใช่หรือไม่?')) return;
+            const patientId = state.selectedPatientId; const p = state.patients.find(x => x.id === patientId);
             let records = p.acpRecords.filter(x => x.id !== recordId);
             try {
-                const { error } = await supabaseClient.from('patients').update({ acpRecords: records }).eq('id', state.selectedPatientId);
+                const { error } = await supabaseClient.from('patients').update({ acpRecords: records }).eq('id', patientId);
                 if (error) throw error; await fetchInitialData();
             } catch (err) { alert('Error: ' + err.message); }
         };
 
+        window.openDailyRecordFormForAdd = function() {
+            window.editingRecordId = null; document.getElementById('dr_modal_title').innerHTML = "<i class='ph-fill ph-note-pencil text-amber-600 mr-2'></i> เพิ่มบันทึก";
+            const now = new Date(); now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('dr_date').value = now.toISOString().slice(0,16);
+            document.getElementById('dr_recorder').value = ""; document.getElementById('dr_bp').value = ""; document.getElementById('dr_hr').value = ""; document.getElementById('dr_rr').value = ""; document.getElementById('dr_temp').value = ""; document.getElementById('dr_o2').value = "";
+            document.getElementById('dr_pain').value = 0; document.getElementById('dr_dyspnea').value = 0; document.getElementById('dr_dep').value = 0; document.getElementById('dr_cons').value = 0;
+            document.getElementById('dr_note_doctor').value = ""; document.getElementById('dr_note_nurse').value = ""; document.getElementById('dr_note_pt').value = ""; document.getElementById('dr_note_other').value = "";
+            document.getElementById('dailyRecordModal').classList.remove('hidden');
+        };
+
+        window.openDailyRecordFormForEdit = function(recordId) {
+            window.editingRecordId = recordId; const rec = state.dailyRecords.find(x => x.id.toString() === recordId.toString()); if(!rec) return;
+            document.getElementById('dr_modal_title').innerHTML = "<i class='ph-fill ph-note-pencil text-amber-600 mr-2'></i> แก้ไขบันทึก";
+            document.getElementById('dr_date').value = rec.date ? rec.date.slice(0,16) : '';
+            document.getElementById('dr_recorder').value = rec.recorderName || '';
+            document.getElementById('dr_bp').value = rec.bp==='-'?'':rec.bp; document.getElementById('dr_hr').value = rec.hr==='-'?'':rec.hr; document.getElementById('dr_rr').value = rec.rr==='-'?'':rec.rr; document.getElementById('dr_temp').value = rec.temp==='-'?'':rec.temp; document.getElementById('dr_o2').value = rec.o2==='-'?'':rec.o2;
+            document.getElementById('dr_pain').value = rec.pain||0; document.getElementById('dr_dyspnea').value = rec.dyspnea||0; document.getElementById('dr_dep').value = rec.depression||0; document.getElementById('dr_cons').value = rec.constipation||0;
+            const mdt = parseCompiledMDTNotes(rec.note);
+            document.getElementById('dr_note_doctor').value = mdt.doctor; document.getElementById('dr_note_nurse').value = mdt.nurse; document.getElementById('dr_note_pt').value = mdt.pt; document.getElementById('dr_note_other').value = mdt.other;
+            document.getElementById('dailyRecordModal').classList.remove('hidden');
+        };
+
+        window.closeDailyRecordForm = function() { document.getElementById('dailyRecordModal').classList.add('hidden'); };
+
+        window.handleSaveDailyRecord = async function(e, patientId) {
+            e.preventDefault();
+            const noteDoc = document.getElementById('dr_note_doctor').value.trim(); const noteNurse = document.getElementById('dr_note_nurse').value.trim(); const notePt = document.getElementById('dr_note_pt').value.trim(); const noteOther = document.getElementById('dr_note_other').value.trim();
+            let compiledNote = '';
+            if (noteDoc) compiledNote += `[แพทย์]: ${noteDoc}\n`; if (noteNurse) compiledNote += `[พยาบาล]: ${noteNurse}\n`; if (notePt) compiledNote += `[นักกายภาพ]: ${notePt}\n`; if (noteOther) compiledNote += `[อื่นๆ]: ${noteOther}\n`;
+            
+            const p = state.patients.find(x => x.id === patientId); const recorder = document.getElementById('dr_recorder').value;
+            const pScore = parseInt(document.getElementById('dr_pain').value)||0; const dScore = parseInt(document.getElementById('dr_dyspnea').value)||0;
+            const recordData = {
+                patientId: patientId, date: document.getElementById('dr_date').value, bp: document.getElementById('dr_bp').value || '-', hr: document.getElementById('dr_hr').value || '-', rr: document.getElementById('dr_rr').value || '-', temp: document.getElementById('dr_temp').value || '-', o2: document.getElementById('dr_o2').value || '-',
+                pain: pScore, dyspnea: dScore, depression: parseInt(document.getElementById('dr_dep').value)||0, constipation: parseInt(document.getElementById('dr_cons').value)||0, note: compiledNote.trim(), recorderName: recorder
+            };
+
+            try {
+                if(window.editingRecordId) {
+                    await supabaseClient.from('daily_records').update(recordData).eq('id', window.editingRecordId);
+                    triggerNotification(`แก้ไขบันทึกอาการ: ${p.name}`, `เจ้าหน้าที่ ${recorder} ปรับปรุงสัญญาณชีพและรายละเอียดบันทึกรอบของวันนี้`, 'record');
+                } else {
+                    await supabaseClient.from('daily_records').insert(recordData);
+                    triggerNotification(`อัปเดตอาการพระภิกษุอาพาธ: ${p.name}`, `ผู้ดูแล ${recorder} บันทึกอาการและ Vital Signs: Pain Score: ${pScore}/10, Dyspnea Score: ${dScore}/10 อุณหภูมิ: ${recordData.temp}°C และระดับออกซิเจน: ${recordData.o2}%`, 'record');
+                }
+                closeDailyRecordForm(); await fetchInitialData();
+            } catch (err) { alert('เกิดข้อผิดพลาด: ' + err.message); }
+        };
+
+        window.handleDeleteDailyRecord = async function(recordId) {
+            if(!confirm('คุณแน่ใจหรือไม่ว่าต้องการลบบันทึกอาการรายวันนี้?')) return;
+            try { const { error } = await supabaseClient.from('daily_records').delete().eq('id', recordId); if(error) throw error; await fetchInitialData(); } catch(e) { alert('ลบข้อมูลไม่สำเร็จ: '+e.message); }
+        };
+
+        // --- NEW EXPORT ACTIONS (WORD, ADVANCED EXCEL, ENHANCED PDF) ---
+        
+        window.exportToWord = function(patientId) {
+            const p = state.patients.find(x => x.id === patientId);
+            if (!p) return;
+
+            const ptRecords = state.dailyRecords.filter(r => r.patientId === p.id).sort((a,b) => new Date(b.date) - new Date(a.date));
+
+            // Generate clean HTML format intended for MS Word
+            let content = `
+                <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+                <head>
+                    <meta charset="utf-8">
+                    <style>
+                        body { font-family: 'Sarabun', 'TH Sarabun New', Tahoma, sans-serif; font-size: 14pt; line-height: 1.5; color: #000; }
+                        h1 { font-size: 18pt; font-weight: bold; text-align: center; margin-bottom: 5px; color: #8B4513; }
+                        h2 { font-size: 16pt; font-weight: bold; margin-top: 20px; border-bottom: 1px solid #000; padding-bottom: 5px; color: #A0522D; }
+                        h3 { font-size: 14pt; font-weight: bold; background-color: #FFF8DC; padding: 5px; border-left: 4px solid #DAA520; }
+                        table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+                        th, td { border: 1px solid #000; padding: 5px; text-align: left; vertical-align: top; }
+                        th { background-color: #F5F5DC; font-weight: bold; }
+                        .text-center { text-align: center; }
+                        .text-red { color: #DC143C; font-weight: bold; }
+                        .text-green { color: #228B22; font-weight: bold; }
+                        .text-muted { color: #666; font-size: 12pt; }
+                        .alert { border: 1px solid #DC143C; background-color: #FFE4E1; padding: 10px; text-align: center; font-weight: bold; color: #DC143C; }
+                    </style>
+                </head>
+                <body>
+            `;
+
+            // --- Word PAGE 1 ---
+            content += `
+                <h1>เวชระเบียนผู้ป่วยและรายงานชีวาภิบาล (Medical Summary)</h1>
+                <div class="text-center text-muted">สถานชีวาภิบาลพระภิกษุอาพาธ วัดทับคล้อ | พิมพ์เมื่อ ${new Date().toLocaleDateString('th-TH')}</div>
+                <br>
+                ${(p.allergies && p.allergies !== '-') ? `<div class="alert">⚠️ ประวัติแพ้ยา: ${p.allergies}</div>` : ''}
+                
+                <h3>1. ข้อมูลทั่วไป (Demographics)</h3>
+                <table>
+                    <tr><th width="25%">ชื่อ-สกุล</th><td width="25%"><strong>${p.name||'-'}</strong></td><th width="25%">HN</th><td width="25%"><strong>${p.hn||'-'}</strong></td></tr>
+                    <tr><th>อายุ / เพศ</th><td>${p.age||'-'} ปี / ${p.gender||'-'}</td><th>ประเภทผู้ป่วย</th><td>${p.patientType||'-'}</td></tr>
+                    <tr><th>ระดับ ADL Score</th><td>${p.adlScore||'-'}</td><th>สิทธิ์การรักษา</th><td>${p.insurance||'-'}</td></tr>
+                    <tr><th>วันที่รับดูแล</th><td>${formatDateOnly(p.admissionDate)}</td><th>สถานะปัจจุบัน</th><td class="${p.status==='Discharged'?'text-red':'text-green'}">${p.status==='Discharged'?'จำหน่ายแล้ว':'กำลังดูแล'}</td></tr>
+                </table>
+
+                <h3>2. ข้อมูลติดต่อญาติ</h3>
+                <table>
+                    <tr><th width="25%">ชื่อ-สกุลญาติ</th><td width="25%">${p.relativeName||'-'}</td><th width="25%">ความสัมพันธ์</th><td width="25%">${p.relativeRelation||'-'}</td></tr>
+                    <tr><th>เบอร์โทรศัพท์</th><td colspan="3"><strong>${p.relativePhone||'-'}</strong></td></tr>
+                </table>
+
+                <h3>3. ประวัติการรักษา (Hospital History)</h3>
+                <p><strong>ประวัติพื้นฐาน / สรุปจาก รพ.:</strong> ${p.hospitalHistory||'-'}</p>
+                <table>
+                    <tr><th width="15%">วันที่เข้ารักษา</th><th width="35%">อาการ (Dx)</th><th width="35%">การรักษา (Tx)</th><th width="15%">สถานะจำหน่าย</th></tr>
+                    ${(p.hospitalRecords||[]).sort((a,b)=>new Date(b.date)-new Date(a.date)).map(h => `<tr><td>${formatDateOnly(h.date)}</td><td>${h.diagnosis||'-'}</td><td>${h.treatment||'-'}<br><span class="text-muted">${h.note ? 'หมายเหตุ: '+h.note : ''}</span></td><td>${h.dischargeStatus||'-'}</td></tr>`).join('') || '<tr><td colspan="4" class="text-center">ไม่มีข้อมูล</td></tr>'}
+                </table>
+            `;
+
+            // --- Word PAGE 2 ---
+            content += `<br clear="all" style="page-break-before:always" />`;
+            content += `<h2>แผนการดูแลล่วงหน้า และ ผลตรวจแลปสะสม</h2>`;
+            content += `<h3>4. Advance Care Plan (ACP) & POLST</h3>`;
+            content += `<p><strong>สถานะ POLST ปัจจุบัน:</strong> <span class="${p.polst?.includes('DNR')?'text-red':''}">${p.polst||'-'}</span></p>`;
+            content += `<table>
+                <tr><th width="15%">วันที่ประเมิน</th><th width="15%">ผู้บันทึก</th><th width="35%">เป้าหมายปฏิเสธหัตถการ</th><th width="35%">รายละเอียดบริบท</th></tr>
+                ${(p.acpRecords||[]).sort((a,b)=>new Date(b.date)-new Date(a.date)).map(a => {
+                    let rejects = [];
+                    acpGoals.forEach((id, idx) => { if(a['no'+id]) rejects.push(acpLabels[idx]); });
+                    return `<tr><td>${formatDateOnly(a.date)}</td><td>${a.recordedBy||'-'}</td><td class="text-red">${rejects.join(', ')||'ไม่มี (ยินยอมทั้งหมด)'}</td><td>${a.note||'-'}</td></tr>`;
+                }).join('') || '<tr><td colspan="4" class="text-center">ไม่มีข้อมูล</td></tr>'}
+            </table>`;
+
+            content += `<h3>5. ผลเลือดและห้องปฏิบัติการ</h3>`;
+            content += `<p><strong>การวินิจฉัยหลัก (Diagnosis):</strong> ${p.diagnosis||'-'}</p>`;
+            content += `<p><strong>โรคประจำตัว (Underlying):</strong> ${p.underlyingDiseases||'-'}</p>`;
+            content += `<p><strong>ผลแลปพิเศษ:</strong> ${p.otherLabs||'-'}</p>`;
+            content += `<table>
+                <tr><th>ปี พ.ศ.</th><th>FBS</th><th>HbA1C</th><th>eGFR</th><th>Chol</th><th>HDL</th><th>LDL</th><th>TG</th></tr>
+                ${(p.bloodTestsList||[]).sort((a,b)=>a.year-b.year).map(b => `<tr><td class="text-center"><strong>${b.year}</strong></td><td class="text-center">${b.fbs||'-'}</td><td class="text-center">${b.hba1c||'-'}</td><td class="text-center">${b.egfr||'-'}</td><td class="text-center">${b.chol||'-'}</td><td class="text-center">${b.hdl||'-'}</td><td class="text-center text-red">${b.ldl||'-'}</td><td class="text-center">${b.tg||'-'}</td></tr>`).join('') || '<tr><td colspan="8" class="text-center">ไม่มีข้อมูล</td></tr>'}
+            </table>`;
+
+            // --- Word PAGE 3 ---
+            content += `<br clear="all" style="page-break-before:always" />`;
+            content += `<h2>รายการยาและการบริหารยาอัจฉริยะ</h2>`;
+            content += `<h3>6. รายการยาปัจจุบัน (Current Medications)</h3>`;
+            content += `<ul>
+                ${(p.medicationsList||[]).map(m => `<li><strong>${m.name}</strong> : ${m.dosage} (${m.frequency}) [จำนวนสต๊อก: ${m.qty||'-'}]</li>`).join('') || '<li>ไม่มีข้อมูล</li>'}
+            </ul>`;
+            content += `<h3>7. ประวัติใบสั่งยาและการตรวจสอบ (Prescription Logs)</h3>`;
+            const rxList = [...(p.prescriptions || [])].sort((a,b) => new Date(b.date) - new Date(a.date));
+            content += `${rxList.map(rx => `
+                <div style="border:1px solid #999; padding:10px; margin-bottom:10px; background-color:#FAFAFA;">
+                    <p><strong>วันที่สั่งยา:</strong> ${formatDate(rx.date)} | <strong>แพทย์ผู้สั่ง:</strong> ${rx.doctor||'-'} | <strong>สถานะ:</strong> ${rx.status==='received'?'เจ้าหน้าที่รับยาแล้ว':(rx.status==='dispensed'?'เภสัชกรจ่ายแล้ว':'รอจ่ายยา')}</p>
+                    <ul>${rx.items.map(i => `<li>${i.medName} - ${i.dose} (${i.freq}) [จำนวนสั่ง: ${i.qty||'-'}]</li>`).join('')}</ul>
+                    <p><strong>แผนการรักษา:</strong> ${rx.plan||'-'}</p>
+                    ${rx.appointmentDate ? `<p><strong>วันนัดหมายรอบถัดไป:</strong> ${formatDateOnly(rx.appointmentDate)} ${rx.appointmentNote ? `(${rx.appointmentNote})` : ''}</p>` : ''}
+                </div>
+            `).join('') || '<p>ไม่มีประวัติใบสั่งยา</p>'}`;
+
+            // --- Word PAGE 4 ---
+            content += `<br clear="all" style="page-break-before:always" />`;
+            content += `<h2>บันทึกอาการและสัญญาณชีพรายวัน (MDT Daily Logs)</h2>`;
+            content += `<h3>8. ประวัติการตรวจเยี่ยมประจำวัน</h3>`;
+            content += `<table>
+                <tr><th width="10%">วัน-เวลา</th><th width="20%">Vital Signs</th><th>Pain</th><th>Dys</th><th>Dep</th><th>Bowel</th><th width="35%">MDT Notes (บันทึกทีมผู้ดูแล)</th><th width="10%">ผู้บันทึก</th></tr>
+                ${ptRecords.map(r => `
+                    <tr>
+                        <td>${formatDate(r.date)}</td>
+                        <td>BP: ${r.bp||'-'}<br>HR: ${r.hr||'-'}<br>T: ${r.temp||'-'}<br>O2: ${r.o2 ? r.o2+'%':'-'}</td>
+                        <td class="text-center text-red">${r.pain}</td>
+                        <td class="text-center">${r.dyspnea}</td>
+                        <td class="text-center">${r.depression}</td>
+                        <td class="text-center">${r.constipation}</td>
+                        <td>${r.note ? r.note.replace(/\n/g, '<br>') : '-'}</td>
+                        <td class="text-center">${r.recorderName||'-'}</td>
+                    </tr>
+                `).join('') || '<tr><td colspan="8" class="text-center">ไม่มีข้อมูล</td></tr>'}
+            </table>`;
+            content += `<p class="text-muted">* หมายเหตุสเกลอาการ: Pain(ปวด), Dyspnea(เหนื่อยหอบ), Depress(ซึมเศร้า), Bowel(ท้องผูก) อิงตาม ESAS Score 0-10</p>`;
+
+            content += `
+                </body>
+                </html>
+            `;
+
+            // Create Blob and trigger download
+            const blob = new Blob(['\ufeff', content], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Medical_Report_${p.hn||p.name}.doc`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        };
+
         window.exportToPDF = function(patientId) {
-            const element = document.getElementById('pdf-report-template'); element.classList.remove('hidden');
+            const element = document.getElementById('pdf-report-template');
+            
+            // ทำให้ชั่วคราว visible เพื่อให้ html2pdf วัดขนาดได้ถูกต้อง
+            element.classList.remove('hidden');
+            element.style.position = 'absolute';
+            element.style.left = '-9999px';
+            element.style.top = '0';
+            element.style.width = '794px'; // ความกว้างมาตรฐาน A4
+
             const p = state.patients.find(x=>x.id===patientId);
-            const opt = { margin: 0, filename: `Summary_Report_${p.hn||p.name}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true, logging: false }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } };
-            html2pdf().set(opt).from(element).save().then(() => element.classList.add('hidden'));
+            const opt = {
+                margin:       [12, 12, 12, 12], 
+                filename:     `Medical_Report_${p.hn||p.name}.pdf`,
+                image:        { type: 'jpeg', quality: 1.0 },
+                html2canvas:  { scale: 2, useCORS: true, windowWidth: 794 },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            
+            html2pdf().set(opt).from(element).save().then(() => {
+                element.classList.add('hidden');
+                element.style.position = ''; element.style.left = ''; element.style.top = ''; element.style.width = '';
+            });
         };
 
         window.exportAllToExcel = function(filterType) {
@@ -1764,38 +1906,84 @@
             if (type !== 'all') list = list.filter(p => p.patientType && p.patientType.includes(type));
             if (adl !== 'all') list = list.filter(p => p.adlScore && p.adlScore.includes(adl));
             if(list.length === 0) { alert('ไม่มีข้อมูล'); return; }
-            const ws = XLSX.utils.json_to_sheet(list.map(p => ({ 'HN': p.hn, 'ชื่อ': p.name, 'อายุ': p.age, 'แพ้ยา': p.allergies, 'ประเภท': p.patientType })));
-            XLSX.writeFile(XLSX.utils.book_append_sheet(XLSX.utils.book_new(), ws, "Patients"), "Patients.xlsx");
+            
+            // ข้อมูลผู้ป่วยแบบสมบูรณ์ ครบทุกดีเทล
+            const exportData = list.map(p => {
+                const ptRecords = state.dailyRecords.filter(r => r.patientId === p.id).sort((a,b) => new Date(b.date) - new Date(a.date));
+                const latestRec = ptRecords[0] || {};
+                
+                return {
+                    'HN': p.hn || '-',
+                    'ชื่อ-สกุล': p.name || '-',
+                    'อายุ (ปี)': p.age || '-',
+                    'เพศ': p.gender || '-',
+                    'วันที่รับดูแล': p.admissionDate ? formatDateOnly(p.admissionDate) : '-',
+                    'ประเภทผู้ป่วย': p.patientType || '-',
+                    'ระดับ ADL': p.adlScore || '-',
+                    'สิทธิ์รักษา': p.insurance || '-',
+                    'ประวัติ รพ. พื้นฐาน': p.hospitalHistory || '-',
+                    'การวินิจฉัย (Dx)': p.diagnosis || '-',
+                    'โรคประจำตัว': p.underlyingDiseases || '-',
+                    'ประวัติแพ้ยา': p.allergies || '-',
+                    'สถานะกู้ชีพ (POLST)': p.polst || '-',
+                    'ACP เบื้องต้น': p.acp || '-',
+                    'จำนวนยาปัจจุบัน (รายการ)': (p.medicationsList || []).length,
+                    'ชื่อญาติผู้ดูแล': p.relativeName || '-',
+                    'เกี่ยวข้องเป็น': p.relativeRelation || '-',
+                    'เบอร์โทรญาติ': p.relativePhone || '-',
+                    'อัปเดตอาการล่าสุด': latestRec.date ? formatDate(latestRec.date) : 'ไม่มีบันทึก',
+                    'BP ล่าสุด': latestRec.bp || '-',
+                    'HR ล่าสุด': latestRec.hr || '-',
+                    'SpO2 ล่าสุด (%)': latestRec.o2 || '-',
+                    'Pain Score ล่าสุด': latestRec.pain !== undefined ? latestRec.pain : '-',
+                    'Dyspnea Score ล่าสุด': latestRec.dyspnea !== undefined ? latestRec.dyspnea : '-',
+                    'สถานะ': p.status === 'Discharged' ? 'จำหน่ายแล้ว' : 'กำลังดูแล',
+                    'วันที่จำหน่าย': p.dischargeDate ? formatDateOnly(p.dischargeDate) : '-',
+                    'เหตุผลจำหน่าย': p.dischargeReason || '-'
+                };
+            });
+            
+            const ws = XLSX.utils.json_to_sheet(exportData);
+            
+            // ปรับความกว้างคอลัมน์อัตโนมัติ (Autofit)
+            const wscols = Object.keys(exportData[0]).map(w => ({wch: Math.max(w.length + 2, 12)}));
+            ws['!cols'] = wscols;
+
+            const fileNameDate = new Date().toISOString().split('T')[0];
+            XLSX.writeFile(XLSX.utils.book_append_sheet(XLSX.utils.book_new(), ws, "Patients_Data"), `Patients_FullExport_${fileNameDate}.xlsx`);
         };
 
         window.openDischargeModal = function() { document.getElementById('dischargeModal').classList.remove('hidden'); };
         window.closeDischargeModal = function() { document.getElementById('dischargeModal').classList.add('hidden'); };
+        
         window.handleDischarge = async function(e, patientId) {
             e.preventDefault();
+            const date = document.getElementById('dis_date').value; const reason = document.getElementById('dis_reason').value; const note = document.getElementById('dis_note').value;
+            const p = state.patients.find(x => x.id === patientId);
+
             try {
-                const { error } = await supabaseClient.from('patients').update({ status: 'Discharged', dischargeDate: document.getElementById('dis_date').value, dischargeReason: document.getElementById('dis_reason').value, dischargeNote: document.getElementById('dis_note').value }).eq('id', patientId);
+                const { error } = await supabaseClient.from('patients').update({ status: 'Discharged', dischargeDate: date, dischargeReason: reason, dischargeNote: note }).eq('id', patientId);
                 if (error) throw error;
+                triggerNotification(`จำหน่ายคนไข้กลับ: ${p.name}`, `ทำรายการจำหน่ายพระภิกษุอาพาธกลับพื้นที่หรือส่งต่อ รพ. เนื่องจากสถานะ: ${reason} เมื่อวันที่ ${formatDateOnly(date)}`, 'update');
                 alert('จำหน่ายผู้ป่วยออกจากสถานชีวาภิบาลเรียบร้อยแล้ว');
                 closeDischargeModal(); await fetchInitialData(); navigate('discharged');
-            } catch (error) { alert('เกิดข้อผิดพลาด: ' + error.message); }
+            } catch (error) { alert('เกิดข้อผิดพลาดในการจำหน่ายผู้ป่วย: ' + error.message); }
         };
 
         window.handleReAdmit = async function(patientId) {
             if(!confirm('คุณต้องการรับผู้ป่วยรายนี้กลับเข้ามาดูแลรักษารอบใหม่ใช่หรือไม่?')) return;
+            const p = state.patients.find(x => x.id === patientId);
             try {
                 const { error } = await supabaseClient.from('patients').update({ status: 'Active', dischargeDate: null, dischargeReason: null, dischargeNote: null }).eq('id', patientId);
                 if (error) throw error;
+                triggerNotification(`รับดูแลใหม่อีกครั้ง: ${p.name}`, `รับพระภิกษุอาพาธกลับเข้ามาพักรักษาดูแลแบบประคับประคองรอบใหม่สำเร็จ`, 'update');
                 alert('รับผู้ป่วยรายเดิมกลับเข้ามาดูแลอีกครั้งเรียบร้อย');
                 await fetchInitialData(); navigate('patients');
-            } catch (error) { alert('เกิดข้อผิดพลาด: ' + error.message); }
+            } catch (error) { alert('เกิดข้อผิดพลาดในการรับดูแลใหม่: ' + error.message); }
         };
 
         // --- INIT ---
-        window.onload = () => { 
-            initNotifications();
-            navigate('dashboard'); 
-            fetchInitialData(); 
-        };
+        window.onload = () => { navigate('dashboard'); fetchInitialData(); };
     </script>
 </body>
 </html>
