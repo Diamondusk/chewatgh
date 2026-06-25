@@ -163,6 +163,9 @@
         </div>
     </div>
 
+    <!-- HIDDEN PDF REPORT CONTAINER -->
+    <div id="pdf-export-container" class="hidden"></div>
+
     <script>
         // --- UI UTILS ---
         function toggleSidebar() {
@@ -459,8 +462,8 @@
                             <option value="บางส่วน" ${state.filters.adl==='บางส่วน'?'selected':''}>พึ่งพิงบางส่วน (5-11)</option>
                             <option value="ตัวเองได้" ${state.filters.adl==='ตัวเองได้'?'selected':''}>ช่วยเหลือตัวเองได้ (12+)</option>
                         </select>
-                        <button onclick="exportAllToExcel('${filterType}')" class="col-span-2 md:col-span-1 md:w-auto px-3 py-1.5 bg-green-50 text-green-700 rounded-lg text-xs font-bold border border-green-200 hover:bg-green-100 shadow-sm flex items-center justify-center gap-1">
-                            <i class="ph ph-file-xls text-sm"></i> Export Excel
+                        <button onclick="exportAllToExcel('${filterType}')" class="col-span-2 md:col-span-1 md:w-auto px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-bold border border-emerald-200 hover:bg-emerald-100 shadow-sm flex items-center justify-center gap-1">
+                            <i class="ph ph-file-xls text-sm"></i> ส่งออก Excel ทั้งหมด
                         </button>
                     </div>
                     <div class="overflow-x-auto flex-1">
@@ -1262,231 +1265,6 @@
                         </form>
                     </div>
                 </div>
-
-                <!-- PDF Multi-page Template (COMPREHENSIVE FULL 4-PAGE EXPORT) -->
-                <div id="pdf-report-template" class="hidden">
-                    <div class="bg-white text-gray-900 leading-relaxed text-[11px]" style="font-family: 'Prompt', sans-serif; width: 794px; padding: 20px;">
-                        
-                        <!-- ================= PAGE 1 ================= -->
-                        <div class="w-full">
-                            <div class="text-center pb-3 border-b-2 border-amber-500 mb-5">
-                                <h1 class="text-xl font-bold text-amber-800">เวชระเบียนผู้ป่วยและรายงานชีวาภิบาล (Medical Summary)</h1>
-                                <p class="text-[10px] text-gray-500 mt-1">สถานชีวาภิบาลพระภิกษุอาพาธ วัดทับคล้อ (สวนพระโพธิสัตว์) | พิมพ์เมื่อ ${new Date().toLocaleDateString('th-TH')}</p>
-                            </div>
-                            
-                            ${hasAllergy ? `<div class="bg-red-100 text-red-800 p-2.5 text-center font-bold mb-5 border border-red-300 rounded-lg text-sm">⚠️ ประวัติแพ้ยา: ${p.allergies}</div>` : ''}
-                            
-                            <h3 class="font-bold bg-amber-100 text-amber-900 p-2 mb-3 rounded text-[13px]">1. ข้อมูลทั่วไป (Demographics)</h3>
-                            <table class="w-full mb-5 text-[11px] border-collapse">
-                                <tr>
-                                    <td class="py-1.5 w-1/4 font-semibold text-gray-600">ชื่อ-สกุล:</td>
-                                    <td class="py-1.5 w-1/4 text-gray-900 font-bold">${p.name||'-'}</td>
-                                    <td class="py-1.5 w-1/4 font-semibold text-gray-600">HN / เลขประจำตัว:</td>
-                                    <td class="py-1.5 w-1/4 text-gray-900 font-bold">${p.hn||'-'}</td>
-                                </tr>
-                                <tr>
-                                    <td class="py-1.5 font-semibold text-gray-600">อายุ / เพศ:</td>
-                                    <td>${p.age||'-'} ปี / ${p.gender||'-'}</td>
-                                    <td class="py-1.5 font-semibold text-gray-600">ประเภทผู้ป่วย:</td>
-                                    <td>${p.patientType||'-'}</td>
-                                </tr>
-                                <tr>
-                                    <td class="py-1.5 font-semibold text-gray-600">ระดับ ADL Score:</td>
-                                    <td>${p.adlScore||'-'}</td>
-                                    <td class="py-1.5 font-semibold text-gray-600">สิทธิ์การรักษา:</td>
-                                    <td>${p.insurance||'-'}</td>
-                                </tr>
-                                <tr>
-                                    <td class="py-1.5 font-semibold text-gray-600">วันที่เริ่มเข้าดูแล:</td>
-                                    <td colspan="3">${formatDateOnly(p.admissionDate)}</td>
-                                </tr>
-                            </table>
-                            
-                            <h3 class="font-bold bg-amber-100 text-amber-900 p-2 mb-3 rounded text-[13px]">2. ญาติผู้ดูแลและผู้ติดต่อหลัก</h3>
-                            <table class="w-full mb-5 text-[11px] border-collapse">
-                                <tr>
-                                    <td class="py-1.5 w-1/4 font-semibold text-gray-600">ชื่อ-สกุลญาติ:</td>
-                                    <td class="py-1.5 w-1/4 text-gray-900">${p.relativeName||'-'}</td>
-                                    <td class="py-1.5 w-1/4 font-semibold text-gray-600">ความสัมพันธ์:</td>
-                                    <td class="py-1.5 w-1/4 text-gray-900">${p.relativeRelation||'-'}</td>
-                                </tr>
-                                <tr>
-                                    <td class="py-1.5 font-semibold text-gray-600">เบอร์โทรศัพท์ติดต่อ:</td>
-                                    <td colspan="3" class="text-amber-800 font-bold">${p.relativePhone||'-'}</td>
-                                </tr>
-                            </table>
-                            
-                            <h3 class="font-bold bg-amber-100 text-amber-900 p-2 mb-3 rounded text-[13px]">3. ประวัติการรักษากับโรงพยาบาลทับคล้อ</h3>
-                            <div class="p-3 border border-gray-200 bg-gray-50 rounded-lg mb-3">
-                                <p class="font-bold text-gray-800 mb-1">ประวัติพื้นฐาน / ส่งตัว:</p>
-                                <p class="text-gray-700 whitespace-pre-wrap">${p.hospitalHistory||'ไม่มีประวัติเริ่มต้น'}</p>
-                            </div>
-                            <div class="space-y-3 mt-2">
-                                ${(p.hospitalRecords || []).length > 0 ? (p.hospitalRecords || []).map(hr => `
-                                    <div class="border border-gray-200 p-3 rounded-lg bg-white">
-                                        <div class="flex justify-between font-bold text-amber-900 border-b border-amber-100 pb-2 mb-2">
-                                            <span>📅 วันที่เข้ารักษา: ${formatDateOnly(hr.date)}</span>
-                                            <span class="bg-amber-100 px-2 py-0.5 rounded text-[10px]">สถานะจำหน่าย: ${hr.dischargeStatus||'-'}</span>
-                                        </div>
-                                        <p class="text-gray-800 mb-1"><b>อาการ (Dx):</b> ${hr.diagnosis||'-'}</p>
-                                        <p class="text-gray-800 mb-1"><b>การรักษา (Tx):</b> ${hr.treatment||'-'}</p>
-                                        ${hr.note ? `<p class="text-gray-500 italic mt-1 pt-1 border-t border-dashed"><b>หมายเหตุ:</b> ${hr.note}</p>` : ''}
-                                    </div>
-                                `).join('') : '<p class="text-center text-gray-400 py-4 border border-dashed rounded-lg">ไม่มีข้อมูลประวัติผู้ป่วยใน รพ. เพิ่มเติม</p>'}
-                            </div>
-                        </div>
-
-                        <!-- ================= PAGE 2 ================= -->
-                        <div class="html2pdf__page-break"></div>
-                        <div class="w-full">
-                            <div class="text-center pb-3 border-b-2 border-amber-500 mb-5">
-                                <h2 class="font-bold text-amber-800 text-xl">แผนการดูแลล่วงหน้า และ ผลตรวจแลปสะสม</h2>
-                                <p class="text-[10px] text-gray-500 mt-1">ชื่อคนไข้: ${p.name||'-'} (HN: ${p.hn||'-'})</p>
-                            </div>
-
-                            <h3 class="font-bold bg-amber-100 text-amber-900 p-2 mb-3 rounded text-[13px]">4. Advance Care Plan (ACP) & POLST (สถานะกู้ชีพ)</h3>
-                            <div class="border border-red-200 p-4 rounded-xl bg-red-50 mb-4">
-                                <span class="font-bold text-red-800 block">สถานะ POLST ล่าสุด:</span> 
-                                <p class="text-red-600 font-bold text-sm mt-1">${p.polst || 'ไม่ได้ระบุ DNR/Full Code'}</p>
-                                <p class="text-gray-700 mt-2 pt-2 border-t border-red-100"><b>เป้าหมายหลักล่วงหน้า:</b> ${p.acp||'-'}</p>
-                            </div>
-
-                            <div class="space-y-3 mb-5">
-                                ${(p.acpRecords || []).length > 0 ? (p.acpRecords || []).sort((a,b)=>new Date(b.date)-new Date(a.date)).map((a, i) => {
-                                    let rejects = [];
-                                    acpGoals.forEach((id, idx) => { if(a['no'+id]) rejects.push(acpLabels[idx]); });
-                                    return `
-                                        <div class="border border-gray-200 p-3 rounded-lg bg-white relative">
-                                            ${i===0?'<span class="absolute top-3 right-3 bg-amber-500 text-white px-2 py-0.5 rounded text-[10px] font-bold">เป้าหมายล่าสุด</span>':''}
-                                            <p class="font-bold text-gray-800 mb-2">ประเมินเมื่อ: ${formatDateOnly(a.date)} | ผู้บันทึก: ${a.recordedBy||'-'}</p>
-                                            <p class="text-red-600 font-semibold mb-1"><b>ปฏิเสธหัตถการ:</b> ${rejects.length>0 ? rejects.join(', ') : 'ไม่มี (ยินยอมทั้งหมด)'}</p>
-                                            <p class="text-gray-700 mt-2 bg-gray-50 p-2 rounded"><b>รายละเอียด/บริบทของครอบครัว:</b><br>${a.note||'-'}</p>
-                                        </div>
-                                    `;
-                                }).join('') : '<p class="text-center text-gray-400 py-4 border border-dashed rounded-lg">ไม่มีข้อมูลประวัติการปรับเป้าหมาย ACP</p>'}
-                            </div>
-
-                            <h3 class="font-bold bg-amber-100 text-amber-900 p-2 mb-3 rounded text-[13px]">5. การวินิจฉัยและโรคประจำตัวสะสม</h3>
-                            <div class="grid grid-cols-2 gap-4 mb-5">
-                                <div class="p-3 border border-gray-200 rounded-lg bg-white"><b>การวินิจฉัยหลัก (Diagnosis):</b><p class="text-gray-700 mt-2 whitespace-pre-wrap">${p.diagnosis||'-'}</p></div>
-                                <div class="p-3 border border-gray-200 rounded-lg bg-white"><b>โรคประจำตัว (Underlying Diseases):</b><p class="text-gray-700 mt-2 whitespace-pre-wrap">${p.underlyingDiseases||'-'}</p></div>
-                            </div>
-
-                            <h3 class="font-bold bg-amber-100 text-amber-900 p-2 mb-3 rounded text-[13px]">6. ผลตรวจทางห้องแลปและแลปประจำปี</h3>
-                            <div class="p-3 border border-gray-200 rounded-lg bg-gray-50 mb-4">
-                                <b class="text-gray-800">ผลแลปพิเศษและผลสแกนอื่นๆ:</b>
-                                <p class="text-gray-700 mt-2 whitespace-pre-wrap leading-relaxed">${p.otherLabs||'-'}</p>
-                            </div>
-                            <table class="w-full text-[11px] text-left border-collapse border border-gray-300">
-                                <tr class="bg-gray-100 text-gray-800">
-                                    <th class="border border-gray-300 p-2">ปี พ.ศ.</th>
-                                    <th class="border border-gray-300 p-2">FBS</th>
-                                    <th class="border border-gray-300 p-2">HbA1C</th>
-                                    <th class="border border-gray-300 p-2">eGFR</th>
-                                    <th class="border border-gray-300 p-2">Chol</th>
-                                    <th class="border border-gray-300 p-2">HDL</th>
-                                    <th class="border border-gray-300 p-2">LDL</th>
-                                    <th class="border border-gray-300 p-2">TG</th>
-                                </tr>
-                                ${p.bloodTestsList && p.bloodTestsList.length>0 ? p.bloodTestsList.map(b=>`
-                                    <tr class="hover:bg-gray-50">
-                                        <td class="border border-gray-300 p-2 font-bold text-center">${b.year}</td>
-                                        <td class="border border-gray-300 p-2 text-center">${b.fbs||'-'}</td>
-                                        <td class="border border-gray-300 p-2 text-center">${b.hba1c||'-'}</td>
-                                        <td class="border border-gray-300 p-2 text-center">${b.egfr||'-'}</td>
-                                        <td class="border border-gray-300 p-2 text-center">${b.chol||'-'}</td>
-                                        <td class="border border-gray-300 p-2 text-center">${b.hdl||'-'}</td>
-                                        <td class="border border-gray-300 p-2 text-center text-red-600 font-medium">${b.ldl||'-'}</td>
-                                        <td class="border border-gray-300 p-2 text-center">${b.tg||'-'}</td>
-                                    </tr>
-                                `).join('') : '<tr><td colspan="8" class="text-center border border-gray-300 p-4 text-gray-400">ไม่มีตารางประวัติผลเลือดประจำปี</td></tr>'}
-                            </table>
-                        </div>
-
-                        <!-- ================= PAGE 3 ================= -->
-                        <div class="html2pdf__page-break"></div>
-                        <div class="w-full">
-                            <div class="text-center pb-3 border-b-2 border-amber-500 mb-5">
-                                <h2 class="font-bold text-amber-800 text-xl">รายการยาและการบริหารยาอัจฉริยะ</h2>
-                                <p class="text-[10px] text-gray-500 mt-1">ชื่อคนไข้: ${p.name||'-'} (HN: ${p.hn||'-'})</p>
-                            </div>
-
-                            <h3 class="font-bold bg-amber-100 text-amber-900 p-2 mb-3 rounded text-[13px]">7. รายการยาปัจจุบันในสถานชีวาภิบาล (Current Medications)</h3>
-                            <div class="p-4 border border-amber-200 bg-amber-50/50 rounded-xl mb-5">
-                                <ul class="space-y-2">
-                                    ${p.medicationsList && p.medicationsList.length>0 ? p.medicationsList.map(m=>`
-                                        <li class="border-b border-gray-200 pb-2 flex justify-between items-center">
-                                            <span class="text-gray-800"><span class="text-amber-600 mr-2">•</span> <b class="text-[13px]">${m.name}</b> : ${m.dosage} (${m.frequency})</span>
-                                            <span class="text-amber-900 font-bold bg-white px-3 py-1 rounded border border-amber-100 shadow-sm">จำนวน: ${m.qty || 'ไม่ระบุ'}</span>
-                                        </li>
-                                    `).join('') : '<li class="text-gray-400 italic text-center py-4">ไม่มีข้อมูลยาปัจจุบัน</li>'}
-                                </ul>
-                            </div>
-
-                            <h3 class="font-bold bg-amber-100 text-amber-900 p-2 mb-3 rounded text-[13px]">8. ประวัติใบสั่งยาและการตรวจสอบจากเภสัชกร (Prescription Logs)</h3>
-                            <div class="space-y-4">
-                                ${rxList.length > 0 ? rxList.map(rx => `
-                                    <div class="border border-gray-300 p-4 rounded-xl bg-white shadow-sm">
-                                        <div class="bg-gray-50 p-2.5 flex justify-between font-bold text-gray-800 mb-3 rounded border border-gray-200">
-                                            <span>💊 สั่งยาเมื่อ: ${formatDate(rx.date)}</span>
-                                            <span class="${rx.status === 'received' ? 'text-green-700' : (rx.status==='dispensed' ? 'text-blue-700' : 'text-amber-600')}">สถานะ: ${rx.status === 'received' ? 'เจ้าหน้าที่ได้รับยาแล้ว 🟢' : (rx.status==='dispensed' ? 'เภสัชกรตรวจสอบแล้ว 🔵' : 'รอจ่ายยา 🟡')}</span>
-                                        </div>
-                                        <div class="grid grid-cols-3 gap-3 text-gray-700 mb-3 bg-gray-50 p-2 rounded">
-                                            <span><b>แพทย์ผู้สั่ง:</b> ${rx.doctor||'-'}</span>
-                                            <span><b>ผู้ตรวจสอบจ่าย:</b> ${rx.pharmacist||'-'}</span>
-                                            <span><b>ผู้ตรวจสอบรับ:</b> ${rx.receiver||'-'}</span>
-                                        </div>
-                                        <ul class="space-y-1 text-gray-800 mb-3">
-                                            ${rx.items.map(i => `<li class="flex items-start"><span class="text-amber-500 mr-2">•</span><span class="flex-1"><b>${i.medName}</b> - ${i.dose} (${i.freq})</span> <span class="text-amber-800 font-semibold text-right">จำนวนสั่ง: ${i.qty || 'ไม่ระบุ'}</span></li>`).join('')}
-                                        </ul>
-                                        ${rx.plan ? `<div class="mt-2 bg-yellow-50 p-2.5 border border-yellow-200 rounded text-gray-800"><b>แผนการรักษาของแพทย์:</b><br>${rx.plan}</div>` : ''}
-                                        ${rx.appointmentDate ? `<div class="mt-3 text-teal-800 font-bold flex items-center"><span class="text-lg mr-1">📅</span> วันนัดหมายรอบถัดไป: ${formatDateOnly(rx.appointmentDate)} ${rx.appointmentNote ? `<span class="font-normal ml-2">(${rx.appointmentNote})</span>` : ''}</div>` : ''}
-                                    </div>
-                                `).join('') : '<p class="text-center text-gray-400 py-6 border border-dashed rounded-xl">ไม่มีประวัติการส่งใบสั่งยาเข้าระบบ</p>'}
-                            </div>
-                        </div>
-
-                        <!-- ================= PAGE 4 ================= -->
-                        <div class="html2pdf__page-break"></div>
-                        <div class="w-full">
-                            <div class="text-center pb-3 border-b-2 border-amber-500 mb-5">
-                                <h2 class="font-bold text-amber-800 text-xl">ตารางบันทึกอาการและสัญญาณชีพรายวัน (MDT Daily Logs)</h2>
-                                <p class="text-[10px] text-gray-500 mt-1">ชื่อคนไข้: ${p.name||'-'} (HN: ${p.hn||'-'})</p>
-                            </div>
-
-                            <h3 class="font-bold bg-amber-100 text-amber-900 p-2 mb-3 rounded text-[13px]">9. บันทึกสัญญาณชีพรายวันย้อนหลัง</h3>
-                            <table class="w-full text-[10px] text-left border-collapse border border-gray-300">
-                                <thead>
-                                    <tr class="bg-gray-100 text-gray-800">
-                                        <th class="border border-gray-300 p-2 w-24">วัน-เวลา</th>
-                                        <th class="border border-gray-300 p-2 w-32">Vital Signs</th>
-                                        <th class="border border-gray-300 p-2 text-center">Pain</th>
-                                        <th class="border border-gray-300 p-2 text-center">Dyspnea</th>
-                                        <th class="border border-gray-300 p-2 text-center">Depress</th>
-                                        <th class="border border-gray-300 p-2 text-center">Bowel</th>
-                                        <th class="border border-gray-300 p-2">บันทึกสหวิชาชีพ (MDT Notes)</th>
-                                        <th class="border border-gray-300 p-2 w-20">ผู้ตรวจ</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    ${state.dailyRecords.filter(r=>r.patientId===p.id).sort((a,b)=>new Date(b.date)-new Date(a.date)).map(r=>`
-                                        <tr class="hover:bg-gray-50">
-                                            <td class="border border-gray-300 p-2">${formatDate(r.date).replace(' ', '<br>')}</td>
-                                            <td class="border border-gray-300 p-2 leading-relaxed">BP: ${r.bp||'-'}<br>HR: ${r.hr||'-'} T: ${r.temp||'-'}<br>O2: ${r.o2 ? r.o2+'%':'-'}</td>
-                                            <td class="border border-gray-300 p-2 text-center font-bold text-red-600 text-[12px]">${r.pain}</td>
-                                            <td class="border border-gray-300 p-2 text-center font-bold text-blue-600 text-[12px]">${r.dyspnea}</td>
-                                            <td class="border border-gray-300 p-2 text-center font-bold text-gray-700 text-[12px]">${r.depression}</td>
-                                            <td class="border border-gray-300 p-2 text-center font-bold text-amber-700 text-[12px]">${r.constipation}</td>
-                                            <td class="border border-gray-300 p-2 whitespace-pre-wrap leading-relaxed text-[10px]">${r.note ? r.note : '-'}</td>
-                                            <td class="border border-gray-300 p-2 text-center">${r.recorderName||'-'}</td>
-                                        </tr>
-                                    `).join('') || '<tr><td colspan="8" class="text-center border border-gray-300 p-6 text-gray-400">ไม่มีข้อมูลบันทึกอาการประจำวัน</td></tr>'}
-                                </tbody>
-                            </table>
-                            <p class="text-[9px] text-gray-500 mt-3">* หมายเหตุสเกลอาการ: Pain(ปวด), Dyspnea(เหนื่อยหอบ), Depress(ซึมเศร้า), Bowel(ท้องผูก) อิงตาม ESAS Score 0-10</p>
-                        </div>
-                    </div>
-                </div>
             `;
         }
 
@@ -1737,220 +1515,543 @@
             try { const { error } = await supabaseClient.from('daily_records').delete().eq('id', recordId); if(error) throw error; await fetchInitialData(); } catch(e) { alert('ลบข้อมูลไม่สำเร็จ: '+e.message); }
         };
 
-        // --- NEW EXPORT ACTIONS (WORD, ADVANCED EXCEL, ENHANCED PDF) ---
+        window.openDischargeModal = function() { document.getElementById('dischargeModal').classList.remove('hidden'); };
+        window.closeDischargeModal = function() { document.getElementById('dischargeModal').classList.add('hidden'); };
         
+        window.handleDischarge = async function(e, patientId) {
+            e.preventDefault();
+            const date = document.getElementById('dis_date').value; const reason = document.getElementById('dis_reason').value; const note = document.getElementById('dis_note').value;
+            const p = state.patients.find(x => x.id === patientId);
+
+            try {
+                const { error } = await supabaseClient.from('patients').update({ status: 'Discharged', dischargeDate: date, dischargeReason: reason, dischargeNote: note }).eq('id', patientId);
+                if (error) throw error;
+                triggerNotification(`จำหน่ายคนไข้กลับ: ${p.name}`, `ทำรายการจำหน่ายพระภิกษุอาพาธกลับพื้นที่หรือส่งต่อ รพ. เนื่องจากสถานะ: ${reason} เมื่อวันที่ ${formatDateOnly(date)}`, 'update');
+                alert('จำหน่ายผู้ป่วยออกจากสถานชีวาภิบาลเรียบร้อยแล้ว');
+                closeDischargeModal(); await fetchInitialData(); navigate('discharged');
+            } catch (error) { alert('เกิดข้อผิดพลาดในการจำหน่ายผู้ป่วย: ' + error.message); }
+        };
+
+        window.handleReAdmit = async function(patientId) {
+            if(!confirm('คุณต้องการรับผู้ป่วยรายนี้กลับเข้ามาดูแลรักษารอบใหม่ใช่หรือไม่?')) return;
+            const p = state.patients.find(x => x.id === patientId);
+            try {
+                const { error } = await supabaseClient.from('patients').update({ status: 'Active', dischargeDate: null, dischargeReason: null, dischargeNote: null }).eq('id', patientId);
+                if (error) throw error;
+                triggerNotification(`รับดูแลใหม่อีกครั้ง: ${p.name}`, `รับพระภิกษุอาพาธกลับเข้ามาพักรักษาดูแลแบบประคับประคองรอบใหม่สำเร็จ`, 'update');
+                alert('รับผู้ป่วยรายเดิมกลับเข้ามาดูแลอีกครั้งเรียบร้อย');
+                await fetchInitialData(); navigate('patients');
+            } catch (error) { alert('เกิดข้อผิดพลาดในการรับดูแลใหม่: ' + error.message); }
+        };
+
+        // --- EXPORT ENGINES (EXCEL, PDF, WORD) ---
+
+        // Helper to generate the standardized, highly-detailed HTML report structure (A4 Pagination optimized)
+        function generatePatientReportHTML(p) {
+            const hasAllergy = p.allergies && p.allergies.trim() !== '' && p.allergies.trim() !== '-';
+            const medsList = p.medicationsList || [];
+            const rxList = [...(p.prescriptions || [])].sort((a,b) => new Date(b.date) - new Date(a.date));
+            const ptRecords = state.dailyRecords.filter(r => r.patientId === p.id).sort((a,b) => new Date(b.date) - new Date(a.date));
+            const acpList = p.acpRecords || [];
+            const hospRecords = p.hospitalRecords || [];
+
+            return `
+            <div style="font-family: 'Prompt', sans-serif; color: #1f2937; padding: 20px; width: 730px; background: white; margin: auto; box-sizing: border-box;">
+                
+                <!-- PAGE 1: DEMOGRAPHICS, CARE MAIN CONTACT & CLINICAL HISTORY SUMMARY -->
+                <div style="min-height: 960px; position: relative;">
+                    <div style="text-align: center; border-bottom: 3px solid #d97706; padding-bottom: 12px; margin-bottom: 25px;">
+                        <h1 style="font-size: 22px; font-weight: bold; color: #78350f; margin: 0; line-height: 1.3;">เวชระเบียนผู้ป่วยและรายงานชีวาภิบาลพระภิกษุอาพาธ</h1>
+                        <p style="font-size: 12px; color: #4b5563; margin: 5px 0 0 0; font-weight: 500;">สถานชีวาภิบาล วัดทับคล้อ (สวนพระโพธิสัตว์) ร่วมกับ โรงพยาบาลทับคล้อ</p>
+                        <p style="font-size: 10px; color: #6b7280; margin: 3px 0 0 0;">พิมพ์เอกสารเมื่อ: ${new Date().toLocaleDateString('th-TH', {year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'})} | HN: ${p.hn || '-'}</p>
+                    </div>
+
+                    ${hasAllergy ? `
+                    <div style="background-color: #fef2f2; border: 1.5px solid #fca5a5; border-radius: 8px; padding: 10px; margin-bottom: 20px; text-align: center;">
+                        <strong style="color: #dc2626; font-size: 13px;">⚠️ แจ้งเตือนแพ้ยา: ${p.allergies}</strong>
+                    </div>
+                    ` : ''}
+
+                    <div style="background-color: #fffbeb; border: 1px solid #fef3c7; border-radius: 12px; padding: 18px; margin-bottom: 25px;">
+                        <h3 style="font-size: 14px; font-weight: bold; color: #78350f; border-bottom: 2px solid #fcd34d; padding-bottom: 8px; margin: 0 0 15px 0;">1. ข้อมูลทั่วไป (General Demographics)</h3>
+                        <table style="width: 100%; font-size: 12px; border-collapse: collapse;">
+                            <tr>
+                                <td style="padding: 6px 0; color: #6b7280; width: 20%;">ชื่อ-สกุล:</td>
+                                <td style="padding: 6px 0; color: #111827; font-weight: bold; width: 30%;">${p.name || '-'}</td>
+                                <td style="padding: 6px 0; color: #6b7280; width: 20%;">เลขบัตรคนไข้ (HN):</td>
+                                <td style="padding: 6px 0; color: #111827; font-weight: bold; width: 30%;">${p.hn || '-'}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 6px 0; color: #6b7280;">อายุ:</td>
+                                <td style="padding: 6px 0; color: #111827;">${p.age || '-'} ปี</td>
+                                <td style="padding: 6px 0; color: #6b7280;">เพศ:</td>
+                                <td style="padding: 6px 0; color: #111827;">${p.gender || '-'}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 6px 0; color: #6b7280;">ประเภทคนไข้:</td>
+                                <td style="padding: 6px 0; color: #111827;"><span style="background: #fef3c7; color: #78350f; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 11px;">${p.patientType || '-'}</span></td>
+                                <td style="padding: 6px 0; color: #6b7280;">ADL Score:</td>
+                                <td style="padding: 6px 0; color: #111827;">${p.adlScore || '-'}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 6px 0; color: #6b7280;">สิทธิ์รักษาพยาบาล:</td>
+                                <td style="padding: 6px 0; color: #111827;">${p.insurance || '-'}</td>
+                                <td style="padding: 6px 0; color: #6b7280;">วันที่เข้ารับดูแล:</td>
+                                <td style="padding: 6px 0; color: #111827;">${formatDateOnly(p.admissionDate)}</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div style="background-color: #fafaf9; border: 1px solid #e7e5e4; border-radius: 12px; padding: 18px; margin-bottom: 25px;">
+                        <h3 style="font-size: 14px; font-weight: bold; color: #44403c; border-bottom: 2px solid #e7e5e4; padding-bottom: 8px; margin: 0 0 15px 0;">2. ข้อมูลติดต่อญาติ/ผู้ประสานงานหลัก (Contact Caregiver)</h3>
+                        <table style="width: 100%; font-size: 12px; border-collapse: collapse;">
+                            <tr>
+                                <td style="padding: 6px 0; color: #6b7280; width: 20%;">ชื่อผู้ติดต่อ:</td>
+                                <td style="padding: 6px 0; color: #111827; font-weight: bold; width: 30%;">${p.relativeName || '-'}</td>
+                                <td style="padding: 6px 0; color: #6b7280; width: 20%;">ความสัมพันธ์:</td>
+                                <td style="padding: 6px 0; color: #111827; width: 30%;">${p.relativeRelation || '-'}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 6px 0; color: #6b7280;">เบอร์โทรศัพท์มือถือ:</td>
+                                <td colspan="3" style="padding: 6px 0; color: #b45309; font-weight: bold; font-size: 13px;">${p.relativePhone || '-'}</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div style="background-color: #fafaf9; border: 1px solid #e7e5e4; border-radius: 12px; padding: 18px;">
+                        <h3 style="font-size: 14px; font-weight: bold; color: #44403c; border-bottom: 2px solid #e7e5e4; padding-bottom: 8px; margin: 0 0 15px 0;">3. สรุปประวัติส่งตัว / ข้อมูลการรักษาในโรงพยาบาลทับคล้อ</h3>
+                        <div style="font-size: 12px; margin-bottom: 15px; line-height: 1.6; color: #374151;">
+                            <strong>ประวัติการส่งตัว / อาการเริ่มแรก:</strong><br>
+                            <span style="white-space: pre-wrap;">${p.hospitalHistory || 'ไม่มีประวัติเริ่มต้น'}</span>
+                        </div>
+                        
+                        <div style="margin-top: 15px;">
+                            ${hospRecords.length > 0 ? hospRecords.sort((a,b) => new Date(b.date) - new Date(a.date)).map(hr => `
+                                <div style="border-left: 3px solid #d97706; padding-left: 12px; margin-bottom: 14px; font-size: 11px; line-height: 1.5;">
+                                    <div style="font-weight: bold; color: #78350f; font-size: 12px;">📅 วันที่ส่งตัวรักษา: ${formatDateOnly(hr.date)} | <span style="font-weight: normal; color: #4b5563;">สถานะจำหน่าย: ${hr.dischargeStatus || '-'}</span></div>
+                                    <div style="margin-top: 4px; color: #111827;"><strong>การวินิจฉัย (Diagnosis):</strong> ${hr.diagnosis || '-'}</div>
+                                    <div style="color: #374151; margin-top: 2px;"><strong>การดูแลรักษาที่ได้รับ:</strong> ${hr.treatment || '-'}</div>
+                                    ${hr.note ? `<div style="color: #6b7280; font-style: italic; margin-top: 2px;">หมายเหตุเพิ่มเติม: ${hr.note}</div>` : ''}
+                                </div>
+                            `).join('') : '<div style="text-align: center; color: #9ca3af; font-size: 12px; padding: 15px 0;">ยังไม่มีประวัติการบันทึกการส่งโรงพยาบาลเพิ่มเติม</div>'}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="html2pdf__page-break" style="page-break-before: always;"></div>
+
+                <!-- PAGE 2: ADVANCED CARE PLAN & LAB TESTS -->
+                <div style="min-height: 960px; position: relative; padding-top: 10px;">
+                    <div style="text-align: center; border-bottom: 3px solid #d97706; padding-bottom: 12px; margin-bottom: 25px;">
+                        <h2 style="font-size: 18px; font-weight: bold; color: #78350f; margin: 0;">แผนการดูแลล่วงหน้า (ACP) และผลตรวจทางห้องปฏิบัติการ</h2>
+                        <p style="font-size: 10px; color: #6b7280; margin: 4px 0 0 0;">คนไข้: ${p.name || '-'} | HN: ${p.hn || '-'}</p>
+                    </div>
+
+                    <h3 style="font-size: 14px; font-weight: bold; color: #78350f; background-color: #fffbeb; padding: 6px 10px; border-left: 4px solid #d97706; margin: 0 0 15px 0;">4. Advanced Care Plan (ACP) & POLST Status</h3>
+                    <div style="background-color: #fef2f2; border: 1.5px solid #fee2e2; border-radius: 8px; padding: 15px; margin-bottom: 20px;">
+                        <span style="font-weight: bold; color: #991b1b; font-size: 12px; display: block;">สถานะการกู้ชีพหลัก (POLST Status):</span>
+                        <p style="font-size: 14px; font-weight: bold; color: #b91c1c; margin: 5px 0 10px 0;">${p.polst || 'ไม่ได้ระบุอย่างเป็นทางการ'}</p>
+                        <p style="font-size: 12px; color: #374151; margin: 0; border-top: 1px dashed #fee2e2; padding-top: 8px;"><strong>ข้อกำหนดการดูแลรักษาล่วงหน้า (ACP):</strong> ${p.acp || '-'}</p>
+                    </div>
+
+                    <div style="margin-bottom: 25px;">
+                        <span style="font-weight: bold; font-size: 11px; color: #4b5563; display: block; margin-bottom: 8px;">ประวัติสรุปแผนเป้าหมายชีวิตและการรักษาของคนไข้ล่วงหน้า:</span>
+                        ${acpList.length > 0 ? acpList.sort((a,b) => new Date(b.date) - new Date(a.date)).map((a, i) => {
+                            let rejects = [];
+                            acpGoals.forEach((id, idx) => { if(a['no'+id]) rejects.push(acpLabels[idx]); });
+                            return `
+                                <div style="border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; background-color: #fafafa; margin-bottom: 10px; position: relative;">
+                                    <span style="font-weight: bold; color: #111827; font-size: 11px;">ประเมินวันที่: ${formatDateOnly(a.date)} | เจ้าหน้าที่: ${a.recordedBy || '-'}</span>
+                                    <p style="color: #b91c1c; font-weight: bold; font-size: 11px; margin: 4px 0 0 0;">ปฏิเสธหัตถการ: ${rejects.length > 0 ? rejects.join(', ') : 'ยินยอมรักษาทุกประเภท'}</p>
+                                    <p style="font-size: 11px; color: #4b5563; margin-top: 5px; line-height: 1.4;"><b>ข้อคิดเห็น/ข้อมูลญาติ:</b> ${a.note || '-'}</p>
+                                </div>
+                            `;
+                        }).join('') : '<p style="text-align: center; color: #9ca3af; font-size: 11px; padding: 10px 0; border: 1px dashed #e5e7eb; border-radius: 8px;">ไม่มีประวัติบันทึกเป้าหมายการดูแลเพิ่มเติม</p>'}
+                    </div>
+
+                    <h3 style="font-size: 14px; font-weight: bold; color: #78350f; background-color: #fffbeb; padding: 6px 10px; border-left: 4px solid #d97706; margin: 0 0 15px 0;">5. ผลตรวจสะสมประจำปี (Labs History)</h3>
+                    <div style="background-color: #fafaf9; border: 1px solid #e7e5e4; border-radius: 12px; padding: 15px; margin-bottom: 20px; font-size: 11px; line-height: 1.5; color: #374151;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                <td style="vertical-align: top; width: 50%; padding-right: 15px;"><strong>การวินิจฉัยโรคทางการแพทย์ (Dx):</strong><br><span style="white-space: pre-wrap;">${p.diagnosis || '-'}</span></td>
+                                <td style="vertical-align: top; width: 50%; border-left: 1px solid #e7e5e4; padding-left: 15px;"><strong>โรคประจำตัวหลัก (Underlying):</strong><br><span style="white-space: pre-wrap;">${p.underlyingDiseases || '-'}</span></td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div style="background-color: #f5f5f4; border: 1px solid #e7e5e4; border-radius: 8px; padding: 12px; margin-bottom: 20px; font-size: 11px; line-height: 1.5; color: #4b5563;">
+                        <strong>สรุปผลตรวจพิเศษอื่น ๆ (เช่น ฟิล์มเอ็กซเรย์, Ultrasound):</strong><br>
+                        <span style="white-space: pre-wrap;">${p.otherLabs || 'ไม่มีการระบุผลแลปพิเศษ'}</span>
+                    </div>
+
+                    <table style="width: 100%; font-size: 11px; text-align: left; border-collapse: collapse; border: 1px solid #d1d5db;">
+                        <thead>
+                            <tr style="background-color: #f3f4f6; color: #374151; font-weight: bold;">
+                                <th style="border: 1px solid #d1d5db; padding: 8px; text-align: center;">ปี พ.ศ.</th>
+                                <th style="border: 1px solid #d1d5db; padding: 8px; text-align: center;">FBS</th>
+                                <th style="border: 1px solid #d1d5db; padding: 8px; text-align: center;">HbA1C</th>
+                                <th style="border: 1px solid #d1d5db; padding: 8px; text-align: center;">eGFR</th>
+                                <th style="border: 1px solid #d1d5db; padding: 8px; text-align: center;">Cholesterol</th>
+                                <th style="border: 1px solid #d1d5db; padding: 8px; text-align: center;">HDL</th>
+                                <th style="border: 1px solid #d1d5db; padding: 8px; text-align: center;">LDL</th>
+                                <th style="border: 1px solid #d1d5db; padding: 8px; text-align: center;">TG</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${p.bloodTestsList && p.bloodTestsList.length > 0 ? p.bloodTestsList.map(b => `
+                                <tr>
+                                    <td style="border: 1px solid #d1d5db; padding: 8px; text-align: center; font-weight: bold; color: #78350f;">${b.year}</td>
+                                    <td style="border: 1px solid #d1d5db; padding: 8px; text-align: center;">${b.fbs || '-'}</td>
+                                    <td style="border: 1px solid #d1d5db; padding: 8px; text-align: center;">${b.hba1c || '-'}</td>
+                                    <td style="border: 1px solid #d1d5db; padding: 8px; text-align: center; font-weight: bold; color: #059669;">${b.egfr || '-'}</td>
+                                    <td style="border: 1px solid #d1d5db; padding: 8px; text-align: center;">${b.chol || '-'}</td>
+                                    <td style="border: 1px solid #d1d5db; padding: 8px; text-align: center;">${b.hdl || '-'}</td>
+                                    <td style="border: 1px solid #d1d5db; padding: 8px; text-align: center; font-weight: bold; color: #dc2626;">${b.ldl || '-'}</td>
+                                    <td style="border: 1px solid #d1d5db; padding: 8px; text-align: center; color: #7c3aed; font-weight: bold;">${b.tg || '-'}</td>
+                                </tr>
+                            `).join('') : '<tr><td colspan="8" style="text-align: center; border: 1px solid #d1d5db; padding: 15px; color: #9ca3af;">ไม่มีตารางข้อมูลผลเลือดประจำปี</td></tr>'}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="html2pdf__page-break" style="page-break-before: always;"></div>
+
+                <!-- PAGE 3: CURRENT MEDS & HISTORICAL PRESCRIPTIONS -->
+                <div style="min-height: 960px; position: relative; padding-top: 10px;">
+                    <div style="text-align: center; border-bottom: 3px solid #d97706; padding-bottom: 12px; margin-bottom: 25px;">
+                        <h2 style="font-size: 18px; font-weight: bold; color: #78350f; margin: 0;">รายการยาหลักและบันทึกใบสั่งยากลาง</h2>
+                        <p style="font-size: 10px; color: #6b7280; margin: 4px 0 0 0;">คนไข้: ${p.name || '-'} | HN: ${p.hn || '-'}</p>
+                    </div>
+
+                    <h3 style="font-size: 14px; font-weight: bold; color: #78350f; background-color: #fffbeb; padding: 6px 10px; border-left: 4px solid #d97706; margin: 0 0 15px 0;">6. รายการยารักษาชุดปัจจุบันในชีวาภิบาล (Current Medications)</h3>
+                    <div style="background-color: #fbfbfb; border: 1px solid #e7e5e4; border-radius: 12px; padding: 15px; margin-bottom: 25px;">
+                        <ul style="margin: 0; padding-left: 18px; font-size: 11px; line-height: 1.7; color: #1f2937;">
+                            ${medsList.length > 0 ? medsList.map(m => `
+                                <li style="margin-bottom: 8px;">
+                                    <strong style="color: #78350f; font-size: 13px;">${m.name}</strong> — ปริมาณใช้: ${m.dosage} | ความถี่การกินยา: ${m.frequency} <span style="background: #e5e7eb; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: bold; margin-left: 12px; color: #374151;">จำนวนสต๊อก: ${m.qty || 'ไม่ระบุ'}</span>
+                                </li>
+                            `).join('') : '<li style="list-style: none; text-align: center; color: #9ca3af;">ไม่มีข้อมูลประวัติยาปัจจุบันในระบบ</li>'}
+                        </ul>
+                    </div>
+
+                    <h3 style="font-size: 14px; font-weight: bold; color: #78350f; background-color: #fffbeb; padding: 6px 10px; border-left: 4px solid #d97706; margin: 0 0 15px 0;">7. บันทึกใบสั่งยาและการจัดส่งมอบยา (Pharmacy Logs)</h3>
+                    <div style="space-y-4;">
+                        ${rxList.length > 0 ? rxList.map(rx => `
+                            <div style="border: 1px solid #d1d5db; border-radius: 8px; padding: 12px; margin-bottom: 15px; background-color: white;">
+                                <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 11px; color: #111827; border-bottom: 1px dashed #e5e7eb; padding-bottom: 8px; margin-bottom: 10px;">
+                                    <span>💊 สั่งเมื่อ: ${formatDate(rx.date)}</span>
+                                    <span style="color: ${rx.status === 'received' ? '#059669' : rx.status === 'dispensed' ? '#2563eb' : '#d97706'}; font-weight: bold;">
+                                        สถานะ: ${rx.status === 'received' ? 'เจ้าหน้าที่ได้รับยาแล้ว 🟢' : rx.status === 'dispensed' ? 'เภสัชกรตรวจสอบแล้ว 🔵' : 'รอจ่ายยา 🟡'}
+                                    </span>
+                                </div>
+                                <table style="width: 100%; font-size: 10px; margin-bottom: 8px; color: #4b5563;">
+                                    <tr>
+                                        <td><b>แพทย์ผู้สั่ง:</b> ${rx.doctor || '-'}</td>
+                                        <td><b>เภสัชกรตรวจสอบ:</b> ${rx.pharmacist || '-'}</td>
+                                        <td><b>เจ้าหน้าที่ผู้ตรวจสอบรับ:</b> ${rx.receiver || '-'}</td>
+                                    </tr>
+                                </table>
+                                <ul style="margin: 0; padding-left: 15px; font-size: 10px; color: #374151; line-height: 1.5;">
+                                    ${rx.items.map(i => `<li><b>${i.medName}</b> — ${i.dose} (${i.freq}) [จำนวนระบุ: ${i.qty || 'ไม่ระบุ'}]</li>`).join('')}
+                                </ul>
+                                ${rx.plan ? `<div style="background: #fafaf9; border-radius: 4px; padding: 6px; margin-top: 8px; font-size: 10px; color: #4b5563; border: 1px solid #f3f4f6;"><b>แผนการรักษาและเหตุผลเพิ่มเติม:</b><br>${rx.plan}</div>` : ''}
+                                ${rx.appointmentDate ? `<div style="margin-top: 8px; font-size: 10px; color: #0d9488; font-weight: bold;">📅 นัดหมายครั้งถัดไป: ${formatDateOnly(rx.appointmentDate)} ${rx.appointmentNote ? `(${rx.appointmentNote})` : ''}</div>` : ''}
+                            </div>
+                        `).join('') : '<p style="text-align: center; color: #9ca3af; font-size: 12px; padding: 15px 0;">ไม่มีข้อมูลบันทึกใบสั่งยาเพิ่มเติม</p>'}
+                    </div>
+                </div>
+
+                <div class="html2pdf__page-break" style="page-break-before: always;"></div>
+
+                <!-- PAGE 4: DAILY VITAL SIGNS & PROGRESS CLINICAL NOTES -->
+                <div style="min-height: 960px; position: relative; padding-top: 10px;">
+                    <div style="text-align: center; border-bottom: 3px solid #d97706; padding-bottom: 12px; margin-bottom: 25px;">
+                        <h2 style="font-size: 18px; font-weight: bold; color: #78350f; margin: 0;">ตารางบันทึกอาการรายวันและสัญญาณชีพ (MDT Logs)</h2>
+                        <p style="font-size: 10px; color: #6b7280; margin: 4px 0 0 0;">คนไข้: ${p.name || '-'} | HN: ${p.hn || '-'}</p>
+                    </div>
+
+                    <h3 style="font-size: 14px; font-weight: bold; color: #78350f; background-color: #fffbeb; padding: 6px 10px; border-left: 4px solid #d97706; margin: 0 0 15px 0;">8. ตารางสัญญาณชีพและประเมินอาการย้อนหลัง (Symptom Monitoring Table)</h3>
+                    <table style="width: 100%; font-size: 10px; text-align: left; border-collapse: collapse; border: 1px solid #d1d5db;">
+                        <thead>
+                            <tr style="background-color: #f3f4f6; color: #374151; font-weight: bold; border-bottom: 2px solid #d1d5db;">
+                                <th style="border: 1px solid #d1d5db; padding: 8px;">วัน-เวลาตรวจ</th>
+                                <th style="border: 1px solid #d1d5db; padding: 8px;">สัญญาณชีพ (Vitals)</th>
+                                <th style="border: 1px solid #d1d5db; padding: 8px; text-align: center; color: #dc2626;">ปวด</th>
+                                <th style="border: 1px solid #d1d5db; padding: 8px; text-align: center; color: #2563eb;">เหนื่อย</th>
+                                <th style="border: 1px solid #d1d5db; padding: 8px; text-align: center; color: #4b5563;">ซึมเศร้า</th>
+                                <th style="border: 1px solid #d1d5db; padding: 8px; text-align: center; color: #d97706;">ท้องผูก</th>
+                                <th style="border: 1px solid #d1d5db; padding: 8px; width: 40%;">บันทึกความก้าวหน้าทีม (MDT Notes)</th>
+                                <th style="border: 1px solid #d1d5db; padding: 8px; text-align: center;">ผู้ประเมิน</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${ptRecords.length > 0 ? ptRecords.map(r => `
+                                <tr style="border-bottom: 1px solid #e5e7eb;">
+                                    <td style="border: 1px solid #d1d5db; padding: 8px; line-height: 1.3; font-weight: bold;">${formatDate(r.date).replace(' ', '<br>')}</td>
+                                    <td style="border: 1px solid #d1d5db; padding: 8px; line-height: 1.4;">
+                                        BP: ${r.bp || '-'}<br>
+                                        HR: ${r.hr || '-'}<br>
+                                        T: ${r.temp || '-'}<br>
+                                        O2: ${r.o2 ? r.o2 + '%' : '-'}
+                                    </td>
+                                    <td style="border: 1px solid #d1d5db; padding: 8px; text-align: center; font-weight: bold; color: #dc2626; font-size: 12px;">${r.pain}</td>
+                                    <td style="border: 1px solid #d1d5db; padding: 8px; text-align: center; font-weight: bold; color: #2563eb; font-size: 12px;">${r.dyspnea}</td>
+                                    <td style="border: 1px solid #d1d5db; padding: 8px; text-align: center; font-weight: bold; color: #4b5563; font-size: 12px;">${r.depression}</td>
+                                    <td style="border: 1px solid #d1d5db; padding: 8px; text-align: center; font-weight: bold; color: #d97706; font-size: 12px;">${r.constipation}</td>
+                                    <td style="border: 1px solid #d1d5db; padding: 8px; white-space: pre-wrap; font-size: 10px; line-height: 1.4; color: #374151;">${r.note || '-'}</td>
+                                    <td style="border: 1px solid #d1d5db; padding: 8px; text-align: center; font-weight: 500;">${r.recorderName || '-'}</td>
+                                </tr>
+                            `).join('') : '<tr><td colspan="8" style="text-align: center; padding: 20px; color: #9ca3af; border: 1px solid #d1d5db;">ไม่มีข้อมูลประวัติบันทึกอาการรายวัน</td></tr>'}
+                        </tbody>
+                    </table>
+                    <div style="font-size: 9px; color: #6b7280; margin-top: 15px; font-style: italic; line-height: 1.3;">
+                        * หมายเหตุสเกลวัด: ปวด (Pain), เหนื่อย (Dyspnea), ซึมเศร้า (Depression), ท้องผูก (Constipation) อ้างอิงตาม ESAS Score ของแพทย์ประคับประคองล่วงหน้า มีระดับคะแนนตั้งแต่ 0 ถึง 10 (10 หมายถึงอาการรุนแรงมากที่สุด)
+                    </div>
+                </div>
+            </div>
+            `;
+        }
+
+        // Action 1: Export individual patient report as beautifully structured PDF
+        window.exportToPDF = function(patientId) {
+            const p = state.patients.find(x => x.id === patientId);
+            if (!p) return;
+
+            const element = document.getElementById('pdf-export-container');
+            element.innerHTML = generatePatientReportHTML(p);
+            element.classList.remove('hidden');
+
+            const opt = {
+                margin:       [10, 10, 10, 10],
+                filename:     `SmartPalliative_Report_${p.hn || p.id}.pdf`,
+                image:        { type: 'jpeg', quality: 1.0 },
+                html2canvas:  { scale: 2, useCORS: true, windowWidth: 730 },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                element.innerHTML = '';
+                element.classList.add('hidden');
+            });
+        };
+
+        // Action 2: Export individual patient report as formatted MS Word (.doc) with page breaks
         window.exportToWord = function(patientId) {
             const p = state.patients.find(x => x.id === patientId);
             if (!p) return;
 
-            const ptRecords = state.dailyRecords.filter(r => r.patientId === p.id).sort((a,b) => new Date(b.date) - new Date(a.date));
+            const reportHTML = generatePatientReportHTML(p);
 
-            // Generate clean HTML format intended for MS Word
-            let content = `
+            // Wrap inside full HTML document containing proper Word formatting headers
+            let wordContent = `
                 <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
                 <head>
                     <meta charset="utf-8">
+                    <title>เวชระเบียนผู้ป่วยและรายงานชีวาภิบาล</title>
                     <style>
-                        body { font-family: 'Sarabun', 'TH Sarabun New', Tahoma, sans-serif; font-size: 14pt; line-height: 1.5; color: #000; }
-                        h1 { font-size: 18pt; font-weight: bold; text-align: center; margin-bottom: 5px; color: #8B4513; }
-                        h2 { font-size: 16pt; font-weight: bold; margin-top: 20px; border-bottom: 1px solid #000; padding-bottom: 5px; color: #A0522D; }
-                        h3 { font-size: 14pt; font-weight: bold; background-color: #FFF8DC; padding: 5px; border-left: 4px solid #DAA520; }
+                        body { font-family: 'Sarabun', 'TH Sarabun New', Tahoma, Arial, sans-serif; font-size: 14px; line-height: 1.5; color: #000; }
+                        h1, h2, h3, h4 { font-family: 'Sarabun', 'TH Sarabun New', Arial, sans-serif; font-weight: bold; }
                         table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
-                        th, td { border: 1px solid #000; padding: 5px; text-align: left; vertical-align: top; }
-                        th { background-color: #F5F5DC; font-weight: bold; }
-                        .text-center { text-align: center; }
-                        .text-red { color: #DC143C; font-weight: bold; }
-                        .text-green { color: #228B22; font-weight: bold; }
-                        .text-muted { color: #666; font-size: 12pt; }
-                        .alert { border: 1px solid #DC143C; background-color: #FFE4E1; padding: 10px; text-align: center; font-weight: bold; color: #DC143C; }
+                        th, td { border: 1px solid #cbd5e1; padding: 6px; text-align: left; vertical-align: top; }
+                        th { background-color: #f1f5f9; font-weight: bold; }
+                        .html2pdf__page-break { page-break-before: always; clear: both; }
                     </style>
                 </head>
                 <body>
-            `;
-
-            // --- Word PAGE 1 ---
-            content += `
-                <h1>เวชระเบียนผู้ป่วยและรายงานชีวาภิบาล (Medical Summary)</h1>
-                <div class="text-center text-muted">สถานชีวาภิบาลพระภิกษุอาพาธ วัดทับคล้อ | พิมพ์เมื่อ ${new Date().toLocaleDateString('th-TH')}</div>
-                <br>
-                ${(p.allergies && p.allergies !== '-') ? `<div class="alert">⚠️ ประวัติแพ้ยา: ${p.allergies}</div>` : ''}
-                
-                <h3>1. ข้อมูลทั่วไป (Demographics)</h3>
-                <table>
-                    <tr><th width="25%">ชื่อ-สกุล</th><td width="25%"><strong>${p.name||'-'}</strong></td><th width="25%">HN</th><td width="25%"><strong>${p.hn||'-'}</strong></td></tr>
-                    <tr><th>อายุ / เพศ</th><td>${p.age||'-'} ปี / ${p.gender||'-'}</td><th>ประเภทผู้ป่วย</th><td>${p.patientType||'-'}</td></tr>
-                    <tr><th>ระดับ ADL Score</th><td>${p.adlScore||'-'}</td><th>สิทธิ์การรักษา</th><td>${p.insurance||'-'}</td></tr>
-                    <tr><th>วันที่รับดูแล</th><td>${formatDateOnly(p.admissionDate)}</td><th>สถานะปัจจุบัน</th><td class="${p.status==='Discharged'?'text-red':'text-green'}">${p.status==='Discharged'?'จำหน่ายแล้ว':'กำลังดูแล'}</td></tr>
-                </table>
-
-                <h3>2. ข้อมูลติดต่อญาติ</h3>
-                <table>
-                    <tr><th width="25%">ชื่อ-สกุลญาติ</th><td width="25%">${p.relativeName||'-'}</td><th width="25%">ความสัมพันธ์</th><td width="25%">${p.relativeRelation||'-'}</td></tr>
-                    <tr><th>เบอร์โทรศัพท์</th><td colspan="3"><strong>${p.relativePhone||'-'}</strong></td></tr>
-                </table>
-
-                <h3>3. ประวัติการรักษา (Hospital History)</h3>
-                <p><strong>ประวัติพื้นฐาน / สรุปจาก รพ.:</strong> ${p.hospitalHistory||'-'}</p>
-                <table>
-                    <tr><th width="15%">วันที่เข้ารักษา</th><th width="35%">อาการ (Dx)</th><th width="35%">การรักษา (Tx)</th><th width="15%">สถานะจำหน่าย</th></tr>
-                    ${(p.hospitalRecords||[]).sort((a,b)=>new Date(b.date)-new Date(a.date)).map(h => `<tr><td>${formatDateOnly(h.date)}</td><td>${h.diagnosis||'-'}</td><td>${h.treatment||'-'}<br><span class="text-muted">${h.note ? 'หมายเหตุ: '+h.note : ''}</span></td><td>${h.dischargeStatus||'-'}</td></tr>`).join('') || '<tr><td colspan="4" class="text-center">ไม่มีข้อมูล</td></tr>'}
-                </table>
-            `;
-
-            // --- Word PAGE 2 ---
-            content += `<br clear="all" style="page-break-before:always" />`;
-            content += `<h2>แผนการดูแลล่วงหน้า และ ผลตรวจแลปสะสม</h2>`;
-            content += `<h3>4. Advance Care Plan (ACP) & POLST</h3>`;
-            content += `<p><strong>สถานะ POLST ปัจจุบัน:</strong> <span class="${p.polst?.includes('DNR')?'text-red':''}">${p.polst||'-'}</span></p>`;
-            content += `<table>
-                <tr><th width="15%">วันที่ประเมิน</th><th width="15%">ผู้บันทึก</th><th width="35%">เป้าหมายปฏิเสธหัตถการ</th><th width="35%">รายละเอียดบริบท</th></tr>
-                ${(p.acpRecords||[]).sort((a,b)=>new Date(b.date)-new Date(a.date)).map(a => {
-                    let rejects = [];
-                    acpGoals.forEach((id, idx) => { if(a['no'+id]) rejects.push(acpLabels[idx]); });
-                    return `<tr><td>${formatDateOnly(a.date)}</td><td>${a.recordedBy||'-'}</td><td class="text-red">${rejects.join(', ')||'ไม่มี (ยินยอมทั้งหมด)'}</td><td>${a.note||'-'}</td></tr>`;
-                }).join('') || '<tr><td colspan="4" class="text-center">ไม่มีข้อมูล</td></tr>'}
-            </table>`;
-
-            content += `<h3>5. ผลเลือดและห้องปฏิบัติการ</h3>`;
-            content += `<p><strong>การวินิจฉัยหลัก (Diagnosis):</strong> ${p.diagnosis||'-'}</p>`;
-            content += `<p><strong>โรคประจำตัว (Underlying):</strong> ${p.underlyingDiseases||'-'}</p>`;
-            content += `<p><strong>ผลแลปพิเศษ:</strong> ${p.otherLabs||'-'}</p>`;
-            content += `<table>
-                <tr><th>ปี พ.ศ.</th><th>FBS</th><th>HbA1C</th><th>eGFR</th><th>Chol</th><th>HDL</th><th>LDL</th><th>TG</th></tr>
-                ${(p.bloodTestsList||[]).sort((a,b)=>a.year-b.year).map(b => `<tr><td class="text-center"><strong>${b.year}</strong></td><td class="text-center">${b.fbs||'-'}</td><td class="text-center">${b.hba1c||'-'}</td><td class="text-center">${b.egfr||'-'}</td><td class="text-center">${b.chol||'-'}</td><td class="text-center">${b.hdl||'-'}</td><td class="text-center text-red">${b.ldl||'-'}</td><td class="text-center">${b.tg||'-'}</td></tr>`).join('') || '<tr><td colspan="8" class="text-center">ไม่มีข้อมูล</td></tr>'}
-            </table>`;
-
-            // --- Word PAGE 3 ---
-            content += `<br clear="all" style="page-break-before:always" />`;
-            content += `<h2>รายการยาและการบริหารยาอัจฉริยะ</h2>`;
-            content += `<h3>6. รายการยาปัจจุบัน (Current Medications)</h3>`;
-            content += `<ul>
-                ${(p.medicationsList||[]).map(m => `<li><strong>${m.name}</strong> : ${m.dosage} (${m.frequency}) [จำนวนสต๊อก: ${m.qty||'-'}]</li>`).join('') || '<li>ไม่มีข้อมูล</li>'}
-            </ul>`;
-            content += `<h3>7. ประวัติใบสั่งยาและการตรวจสอบ (Prescription Logs)</h3>`;
-            const rxList = [...(p.prescriptions || [])].sort((a,b) => new Date(b.date) - new Date(a.date));
-            content += `${rxList.map(rx => `
-                <div style="border:1px solid #999; padding:10px; margin-bottom:10px; background-color:#FAFAFA;">
-                    <p><strong>วันที่สั่งยา:</strong> ${formatDate(rx.date)} | <strong>แพทย์ผู้สั่ง:</strong> ${rx.doctor||'-'} | <strong>สถานะ:</strong> ${rx.status==='received'?'เจ้าหน้าที่รับยาแล้ว':(rx.status==='dispensed'?'เภสัชกรจ่ายแล้ว':'รอจ่ายยา')}</p>
-                    <ul>${rx.items.map(i => `<li>${i.medName} - ${i.dose} (${i.freq}) [จำนวนสั่ง: ${i.qty||'-'}]</li>`).join('')}</ul>
-                    <p><strong>แผนการรักษา:</strong> ${rx.plan||'-'}</p>
-                    ${rx.appointmentDate ? `<p><strong>วันนัดหมายรอบถัดไป:</strong> ${formatDateOnly(rx.appointmentDate)} ${rx.appointmentNote ? `(${rx.appointmentNote})` : ''}</p>` : ''}
-                </div>
-            `).join('') || '<p>ไม่มีประวัติใบสั่งยา</p>'}`;
-
-            // --- Word PAGE 4 ---
-            content += `<br clear="all" style="page-break-before:always" />`;
-            content += `<h2>บันทึกอาการและสัญญาณชีพรายวัน (MDT Daily Logs)</h2>`;
-            content += `<h3>8. ประวัติการตรวจเยี่ยมประจำวัน</h3>`;
-            content += `<table>
-                <tr><th width="10%">วัน-เวลา</th><th width="20%">Vital Signs</th><th>Pain</th><th>Dys</th><th>Dep</th><th>Bowel</th><th width="35%">MDT Notes (บันทึกทีมผู้ดูแล)</th><th width="10%">ผู้บันทึก</th></tr>
-                ${ptRecords.map(r => `
-                    <tr>
-                        <td>${formatDate(r.date)}</td>
-                        <td>BP: ${r.bp||'-'}<br>HR: ${r.hr||'-'}<br>T: ${r.temp||'-'}<br>O2: ${r.o2 ? r.o2+'%':'-'}</td>
-                        <td class="text-center text-red">${r.pain}</td>
-                        <td class="text-center">${r.dyspnea}</td>
-                        <td class="text-center">${r.depression}</td>
-                        <td class="text-center">${r.constipation}</td>
-                        <td>${r.note ? r.note.replace(/\n/g, '<br>') : '-'}</td>
-                        <td class="text-center">${r.recorderName||'-'}</td>
-                    </tr>
-                `).join('') || '<tr><td colspan="8" class="text-center">ไม่มีข้อมูล</td></tr>'}
-            </table>`;
-            content += `<p class="text-muted">* หมายเหตุสเกลอาการ: Pain(ปวด), Dyspnea(เหนื่อยหอบ), Depress(ซึมเศร้า), Bowel(ท้องผูก) อิงตาม ESAS Score 0-10</p>`;
-
-            content += `
+                    ${reportHTML}
                 </body>
                 </html>
             `;
 
-            // Create Blob and trigger download
-            const blob = new Blob(['\ufeff', content], { type: 'application/msword' });
+            // Download file utilizing Blob wrapper
+            const blob = new Blob(['\ufeff' + wordContent], { type: 'application/msword;charset=utf-8' });
             const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = `Medical_Report_${p.hn||p.name}.doc`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `SmartPalliative_Report_${p.hn || p.id}.doc`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
         };
 
-        window.exportToPDF = function(patientId) {
-            const element = document.getElementById('pdf-report-template');
-            
-            // ทำให้ชั่วคราว visible เพื่อให้ html2pdf วัดขนาดได้ถูกต้อง
-            element.classList.remove('hidden');
-            element.style.position = 'absolute';
-            element.style.left = '-9999px';
-            element.style.top = '0';
-            element.style.width = '794px'; // ความกว้างมาตรฐาน A4
-
-            const p = state.patients.find(x=>x.id===patientId);
-            const opt = {
-                margin:       [12, 12, 12, 12], 
-                filename:     `Medical_Report_${p.hn||p.name}.pdf`,
-                image:        { type: 'jpeg', quality: 1.0 },
-                html2canvas:  { scale: 2, useCORS: true, windowWidth: 794 },
-                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            };
-            
-            html2pdf().set(opt).from(element).save().then(() => {
-                element.classList.add('hidden');
-                element.style.position = ''; element.style.left = ''; element.style.top = ''; element.style.width = '';
-            });
-        };
-
+        // Action 3: Export overall active or discharged patient registry in an advanced Excel Worksheet
         window.exportAllToExcel = function(filterType) {
             const { type, adl, search } = state.filters;
             let list = state.patients.filter(p => filterType === 'discharged' ? p.status === 'Discharged' : p.status !== 'Discharged');
             if (type !== 'all') list = list.filter(p => p.patientType && p.patientType.includes(type));
             if (adl !== 'all') list = list.filter(p => p.adlScore && p.adlScore.includes(adl));
-            if(list.length === 0) { alert('ไม่มีข้อมูล'); return; }
-            
-            // ข้อมูลผู้ป่วยแบบสมบูรณ์ ครบทุกดีเทล
+            if(list.length === 0) { alert('ไม่มีข้อมูลสำหรับออกรายงาน Excel ในช่วงการกรองนี้'); return; }
+
             const exportData = list.map(p => {
                 const ptRecords = state.dailyRecords.filter(r => r.patientId === p.id).sort((a,b) => new Date(b.date) - new Date(a.date));
                 const latestRec = ptRecords[0] || {};
                 
                 return {
-                    'HN': p.hn || '-',
+                    'เลขทะเบียนคนไข้ (HN)': p.hn || '-',
                     'ชื่อ-สกุล': p.name || '-',
                     'อายุ (ปี)': p.age || '-',
                     'เพศ': p.gender || '-',
-                    'วันที่รับดูแล': p.admissionDate ? formatDateOnly(p.admissionDate) : '-',
-                    'ประเภทผู้ป่วย': p.patientType || '-',
-                    'ระดับ ADL': p.adlScore || '-',
-                    'สิทธิ์รักษา': p.insurance || '-',
-                    'ประวัติ รพ. พื้นฐาน': p.hospitalHistory || '-',
-                    'การวินิจฉัย (Dx)': p.diagnosis || '-',
-                    'โรคประจำตัว': p.underlyingDiseases || '-',
-                    'ประวัติแพ้ยา': p.allergies || '-',
+                    'วันที่เริ่มต้นรับเข้าดูแล': p.admissionDate ? formatDateOnly(p.admissionDate) : '-',
+                    'ประเภทผู้ป่วยชีวาภิบาล': p.patientType || '-',
+                    'ระดับประเมิน ADL': p.adlScore || '-',
+                    'สิทธิ์การรักษาพยาบาล': p.insurance || '-',
+                    'การวินิจฉัยโรคเบื้องต้น (Dx)': p.diagnosis || '-',
+                    'โรคประจำตัวหลัก': p.underlyingDiseases || '-',
+                    'ประวัติสารแพ้ยา': p.allergies || '-',
                     'สถานะกู้ชีพ (POLST)': p.polst || '-',
-                    'ACP เบื้องต้น': p.acp || '-',
+                    'ข้อกำหนด ACP ล่วงหน้า': p.acp || '-',
                     'จำนวนยาปัจจุบัน (รายการ)': (p.medicationsList || []).length,
-                    'ชื่อญาติผู้ดูแล': p.relativeName || '-',
-                    'เกี่ยวข้องเป็น': p.relativeRelation || '-',
-                    'เบอร์โทรญาติ': p.relativePhone || '-',
-                    'อัปเดตอาการล่าสุด': latestRec.date ? formatDate(latestRec.date) : 'ไม่มีบันทึก',
+                    'ชื่อผู้ติดต่อหลัก (ญาติ)': p.relativeName || '-',
+                    'ความสัมพันธ์กับคนไข้': p.relativeRelation || '-',
+                    'เบอร์ติดต่อญาติ': p.relativePhone || '-',
+                    'บันทึกอาการล่าสุดเมื่อ': latestRec.date ? formatDate(latestRec.date) : 'ไม่มีการประเมิน',
                     'BP ล่าสุด': latestRec.bp || '-',
                     'HR ล่าสุด': latestRec.hr || '-',
                     'SpO2 ล่าสุด (%)': latestRec.o2 || '-',
                     'Pain Score ล่าสุด': latestRec.pain !== undefined ? latestRec.pain : '-',
                     'Dyspnea Score ล่าสุด': latestRec.dyspnea !== undefined ? latestRec.dyspnea : '-',
-                    'สถานะ': p.status === 'Discharged' ? 'จำหน่ายแล้ว' : 'กำลังดูแล',
-                    'วันที่จำหน่าย': p.dischargeDate ? formatDateOnly(p.dischargeDate) : '-',
-                    'เหตุผลจำหน่าย': p.dischargeReason || '-'
+                    'สถานะดูแลการจำหน่าย': p.status === 'Discharged' ? 'จำหน่ายแล้ว' : 'กำลังดูแล',
+                    'วันที่จำหน่ายออก (Discharged Date)': p.dischargeDate ? formatDateOnly(p.dischargeDate) : '-',
+                    'ประเภทเหตุผลการจำหน่าย': p.dischargeReason || '-',
+                    'บันทึกสรุปจำหน่ายเพิ่มเติม': p.dischargeNote || '-'
                 };
             });
-            
+
             const ws = XLSX.utils.json_to_sheet(exportData);
             
-            // ปรับความกว้างคอลัมน์อัตโนมัติ (Autofit)
-            const wscols = Object.keys(exportData[0]).map(w => ({wch: Math.max(w.length + 2, 12)}));
+            // Auto fit column widths dynamically
+            const wscols = Object.keys(exportData[0]).map(w => ({wch: Math.max(w.length * 1.5 + 4, 15)}));
             ws['!cols'] = wscols;
 
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Patient Registry");
+
             const fileNameDate = new Date().toISOString().split('T')[0];
-            XLSX.writeFile(XLSX.utils.book_append_sheet(XLSX.utils.book_new(), ws, "Patients_Data"), `Patients_FullExport_${fileNameDate}.xlsx`);
+            XLSX.writeFile(wb, `SmartPalliative_Registry_${fileNameDate}.xlsx`);
+        };
+
+        // --- HOSPITAL HISTORY ACTIONS ---
+        window.openHospitalModal = function() {
+            document.getElementById('hosp_date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('hosp_dx').value = ''; document.getElementById('hosp_tx').value = '';
+            document.getElementById('hosp_status').value = ''; document.getElementById('hosp_note').value = '';
+            document.getElementById('hospitalModal').classList.remove('hidden');
+        };
+
+        window.handleSaveHospital = async function(e) {
+            e.preventDefault();
+            const patientId = state.selectedPatientId; const p = state.patients.find(x => x.id === patientId);
+            let records = p.hospitalRecords || [];
+            
+            const newHosp = {
+                id: 'HOSP' + Date.now(), date: document.getElementById('hosp_date').value, diagnosis: document.getElementById('hosp_dx').value,
+                treatment: document.getElementById('hosp_tx').value, dischargeStatus: document.getElementById('hosp_status').value, note: document.getElementById('hosp_note').value
+            };
+            records.push(newHosp);
+
+            try {
+                const { error } = await supabaseClient.from('patients').update({ hospitalRecords: records }).eq('id', patientId);
+                if (error) throw error;
+                triggerNotification(`อัปเดตประวัติ รพ.: ${p.name}`, `เพิ่มบันทึกประวัติการรับเข้าและจำหน่ายจากโรงพยาบาลทับคล้อ เมื่อวันที่ ${formatDateOnly(newHosp.date)}`, 'update');
+                document.getElementById('hospitalModal').classList.add('hidden'); await fetchInitialData();
+            } catch (err) { alert('Error: ' + err.message); }
+        };
+
+        window.deleteHospitalRecord = async function(recordId) {
+            if(!confirm('คุณต้องการลบประวัติการรักษานี้ใช่หรือไม่?')) return;
+            const patientId = state.selectedPatientId; const p = state.patients.find(x => x.id === patientId);
+            let records = p.hospitalRecords.filter(x => x.id !== recordId);
+            try {
+                const { error } = await supabaseClient.from('patients').update({ hospitalRecords: records }).eq('id', patientId);
+                if (error) throw error; await fetchInitialData();
+            } catch (err) { alert('Error: ' + err.message); }
+        };
+
+        window.openAcpModal = function() {
+            document.getElementById('acp_date').value = new Date().toISOString().split('T')[0]; document.getElementById('acp_recorder').value = '';
+            acpGoals.forEach(id => { document.getElementById('acp_No' + id).checked = false; });
+            document.getElementById('acp_note').value = ''; document.getElementById('acpModal').classList.remove('hidden');
+        };
+
+        window.handleSaveAcp = async function(e) {
+            e.preventDefault();
+            const patientId = state.selectedPatientId; const p = state.patients.find(x => x.id === patientId);
+            let records = p.acpRecords || [];
+            const newAcp = { id: 'ACP' + Date.now(), date: document.getElementById('acp_date').value, recordedBy: document.getElementById('acp_recorder').value, note: document.getElementById('acp_note').value };
+            acpGoals.forEach(id => { newAcp['no' + id] = document.getElementById('acp_No' + id).checked; });
+            records.push(newAcp);
+
+            try {
+                const { error } = await supabaseClient.from('patients').update({ acpRecords: records }).eq('id', patientId);
+                if (error) throw error;
+                triggerNotification(`อัปเดต ACP / เป้าหมายชีวิต: ${p.name}`, `เจ้าหน้าที่ ${newAcp.recordedBy} ทำการปรับแผนการประเมินสิทธิ์ล่วงหน้าและระบุข้อจำกัดกู้ชีพ POLST รอบใหม่`, 'update');
+                document.getElementById('acpModal').classList.add('hidden'); await fetchInitialData();
+            } catch (err) { alert('Error: ' + err.message); }
+        };
+
+        window.deleteAcpRecord = async function(recordId) {
+            if(!confirm('คุณต้องการลบแบบบันทึกเป้าหมาย ACP นี้ใช่หรือไม่?')) return;
+            const patientId = state.selectedPatientId; const p = state.patients.find(x => x.id === patientId);
+            let records = p.acpRecords.filter(x => x.id !== recordId);
+            try {
+                const { error } = await supabaseClient.from('patients').update({ acpRecords: records }).eq('id', patientId);
+                if (error) throw error; await fetchInitialData();
+            } catch (err) { alert('Error: ' + err.message); }
+        };
+
+        window.openDailyRecordFormForAdd = function() {
+            window.editingRecordId = null; document.getElementById('dr_modal_title').innerHTML = "<i class='ph-fill ph-note-pencil text-amber-600 mr-2'></i> เพิ่มบันทึก";
+            const now = new Date(); now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('dr_date').value = now.toISOString().slice(0,16);
+            document.getElementById('dr_recorder').value = ""; document.getElementById('dr_bp').value = ""; document.getElementById('dr_hr').value = ""; document.getElementById('dr_rr').value = ""; document.getElementById('dr_temp').value = ""; document.getElementById('dr_o2').value = "";
+            document.getElementById('dr_pain').value = 0; document.getElementById('dr_dyspnea').value = 0; document.getElementById('dr_dep').value = 0; document.getElementById('dr_cons').value = 0;
+            document.getElementById('dr_note_doctor').value = ""; document.getElementById('dr_note_nurse').value = ""; document.getElementById('dr_note_pt').value = ""; document.getElementById('dr_note_other').value = "";
+            document.getElementById('dailyRecordModal').classList.remove('hidden');
+        };
+
+        window.openDailyRecordFormForEdit = function(recordId) {
+            window.editingRecordId = recordId; const rec = state.dailyRecords.find(x => x.id.toString() === recordId.toString()); if(!rec) return;
+            document.getElementById('dr_modal_title').innerHTML = "<i class='ph-fill ph-note-pencil text-amber-600 mr-2'></i> แก้ไขบันทึก";
+            document.getElementById('dr_date').value = rec.date ? rec.date.slice(0,16) : '';
+            document.getElementById('dr_recorder').value = rec.recorderName || '';
+            document.getElementById('dr_bp').value = rec.bp==='-'?'':rec.bp; document.getElementById('dr_hr').value = rec.hr==='-'?'':rec.hr; document.getElementById('dr_rr').value = rec.rr==='-'?'':rec.rr; document.getElementById('dr_temp').value = rec.temp==='-'?'':rec.temp; document.getElementById('dr_o2').value = rec.o2==='-'?'':rec.o2;
+            document.getElementById('dr_pain').value = rec.pain||0; document.getElementById('dr_dyspnea').value = rec.dyspnea||0; document.getElementById('dr_dep').value = rec.depression||0; document.getElementById('dr_cons').value = rec.constipation||0;
+            const mdt = parseCompiledMDTNotes(rec.note);
+            document.getElementById('dr_note_doctor').value = mdt.doctor; document.getElementById('dr_note_nurse').value = mdt.nurse; document.getElementById('dr_note_pt').value = mdt.pt; document.getElementById('dr_note_other').value = mdt.other;
+            document.getElementById('dailyRecordModal').classList.remove('hidden');
+        };
+
+        window.closeDailyRecordForm = function() { document.getElementById('dailyRecordModal').classList.add('hidden'); };
+
+        window.handleSaveDailyRecord = async function(e, patientId) {
+            e.preventDefault();
+            const noteDoc = document.getElementById('dr_note_doctor').value.trim(); const noteNurse = document.getElementById('dr_note_nurse').value.trim(); const notePt = document.getElementById('dr_note_pt').value.trim(); const noteOther = document.getElementById('dr_note_other').value.trim();
+            let compiledNote = '';
+            if (noteDoc) compiledNote += `[แพทย์]: ${noteDoc}\n`; if (noteNurse) compiledNote += `[พยาบาล]: ${noteNurse}\n`; if (notePt) compiledNote += `[นักกายภาพ]: ${notePt}\n`; if (noteOther) compiledNote += `[อื่นๆ]: ${noteOther}\n`;
+            
+            const p = state.patients.find(x => x.id === patientId); const recorder = document.getElementById('dr_recorder').value;
+            const pScore = parseInt(document.getElementById('dr_pain').value)||0; const dScore = parseInt(document.getElementById('dr_dyspnea').value)||0;
+            const recordData = {
+                patientId: patientId, date: document.getElementById('dr_date').value, bp: document.getElementById('dr_bp').value || '-', hr: document.getElementById('dr_hr').value || '-', rr: document.getElementById('dr_rr').value || '-', temp: document.getElementById('dr_temp').value || '-', o2: document.getElementById('dr_o2').value || '-',
+                pain: pScore, dyspnea: dScore, depression: parseInt(document.getElementById('dr_dep').value)||0, constipation: parseInt(document.getElementById('dr_cons').value)||0, note: compiledNote.trim(), recorderName: recorder
+            };
+
+            try {
+                if(window.editingRecordId) {
+                    await supabaseClient.from('daily_records').update(recordData).eq('id', window.editingRecordId);
+                    triggerNotification(`แก้ไขบันทึกอาการ: ${p.name}`, `เจ้าหน้าที่ ${recorder} ปรับปรุงสัญญาณชีพและรายละเอียดบันทึกรอบของวันนี้`, 'record');
+                } else {
+                    await supabaseClient.from('daily_records').insert(recordData);
+                    triggerNotification(`อัปเดตอาการพระภิกษุอาพาธ: ${p.name}`, `ผู้ดูแล ${recorder} บันทึกอาการและ Vital Signs: Pain Score: ${pScore}/10, Dyspnea Score: ${dScore}/10 อุณหภูมิ: ${recordData.temp}°C และระดับออกซิเจน: ${recordData.o2}%`, 'record');
+                }
+                closeDailyRecordForm(); await fetchInitialData();
+            } catch (err) { alert('เกิดข้อผิดพลาด: ' + err.message); }
+        };
+
+        window.handleDeleteDailyRecord = async function(recordId) {
+            if(!confirm('คุณแน่ใจหรือไม่ว่าต้องการลบบันทึกอาการรายวันนี้?')) return;
+            try { const { error } = await supabaseClient.from('daily_records').delete().eq('id', recordId); if(error) throw error; await fetchInitialData(); } catch(e) { alert('ลบข้อมูลไม่สำเร็จ: '+e.message); }
         };
 
         window.openDischargeModal = function() { document.getElementById('dischargeModal').classList.remove('hidden'); };
