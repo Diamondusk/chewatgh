@@ -58,7 +58,7 @@
         </svg>
     </div>
 
-    <!-- Sidebar (Collapsible on Mobile & Desktop) -->
+    <!-- Sidebar -->
     <aside id="sidebar" class="w-72 bg-white shadow-xl border-r border-amber-100 flex-shrink-0 flex flex-col z-20 transition-all duration-300 absolute inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0">
         <div class="p-5 border-b border-amber-100 flex justify-between items-start bg-amber-50 rounded-br-3xl">
             <div class="flex items-start gap-3">
@@ -776,13 +776,14 @@
                 polst: document.getElementById('f_polst').value, acp: document.getElementById('f_acp').value,
                 bloodTestsList: [...window.tempBloodTests], status: oldP.status || 'Active',
                 medicationsList: oldP.medicationsList || [], prescriptions: oldP.prescriptions || [], 
-                hospitalRecords: oldP.hospitalRecords || [], acpRecords: oldP.acpRecords || [] 
+                hospitalRecords: oldP.hospitalRecords || [], acpRecords: oldP.acpRecords || [],
+                barthelRecords: oldP.barthelRecords || [] // Keep barthel records intact
             };
 
             try {
                 const { error } = await supabaseClient.from('patients').upsert(newData);
                 if (error) {
-                    delete newData.hospitalRecords; delete newData.acpRecords;
+                    delete newData.hospitalRecords; delete newData.acpRecords; delete newData.barthelRecords;
                     const { error: fallbackError } = await supabaseClient.from('patients').upsert(newData);
                     if (fallbackError) throw fallbackError;
                 }
@@ -806,7 +807,8 @@
             const tabs = [
                 { id: 'info', label: 'ข้อมูลทั่วไป' }, { id: 'hospital', label: 'ประวัติ รพ.' },
                 { id: 'medical', label: 'ผลแลป' }, { id: 'acp', label: 'ACP / เป้าหมาย' },
-                { id: 'pharmacy', label: 'สั่งยา/เภสัชกร' }, { id: 'records', label: 'บันทึกอาการ' }
+                { id: 'pharmacy', label: 'สั่งยา/เภสัชกร' }, { id: 'records', label: 'บันทึกอาการ' },
+                { id: 'barthel', label: 'ประเมิน ADL' } // <-- NEW TAB
             ];
 
             let tabHeader = `<div class="flex overflow-x-auto border-b border-amber-200 mb-4 md:mb-6 gap-2 md:gap-6 hide-scrollbar">`;
@@ -1075,6 +1077,90 @@
                     }
                 }, 100);
             }
+            // --- NEW: BARTHEL TAB CONTENT ---
+            else if (state.detailTab === 'barthel') {
+                const barthelList = p.barthelRecords || [];
+                tabContent = `
+                    <div class="mb-4 flex justify-between items-center bg-amber-50/50 p-3 md:p-4 rounded-xl border border-amber-100 shadow-sm">
+                        <div>
+                            <h4 class="font-bold text-amber-900 text-sm md:text-lg">ประวัติประเมินกิจวัตรประจำวัน (Barthel Index)</h4>
+                            <p class="text-[10px] md:text-xs text-amber-700 mt-1 font-medium">ติดตามการเปลี่ยนแปลงความสามารถในแต่ละเดือน (เต็ม 20 คะแนน)</p>
+                        </div>
+                        <button onclick="openBarthelModal()" class="px-2 md:px-3 py-1.5 md:py-2 bg-amber-600 text-white text-[10px] md:text-xs rounded-lg hover:bg-amber-700 shadow font-bold whitespace-nowrap flex items-center gap-1"><i class="ph ph-plus"></i> เพิ่มการประเมิน</button>
+                    </div>
+
+                    ${barthelList.length > 0 ? `
+                    <div class="mb-6 border border-amber-200 rounded-xl p-3 md:p-4 h-48 md:h-56 bg-white shadow-sm">
+                        <canvas id="barthelTrendChart"></canvas>
+                    </div>
+                    ` : ''}
+
+                    <div class="space-y-4">
+                        ${barthelList.length > 0 ? 
+                        barthelList.sort((a,b) => new Date(b.date) - new Date(a.date)).map((br, index) => {
+                            let bColor = br.total <= 4 ? 'text-red-600' : (br.total <= 11 ? 'text-amber-600' : 'text-green-600');
+                            let bBg = br.total <= 4 ? 'bg-red-50' : (br.total <= 11 ? 'bg-amber-50' : 'bg-green-50');
+                            return `
+                            <div class="border ${index === 0 ? 'border-amber-400 shadow-md ring-1 ring-amber-100' : 'border-gray-200'} rounded-xl p-4 md:p-5 bg-white relative">
+                                ${index === 0 ? '<span class="absolute -top-3 left-4 bg-amber-500 text-white px-2 py-0.5 text-[10px] font-bold rounded-full shadow-sm">ล่าสุด</span>' : ''}
+                                <div class="flex justify-between items-start border-b border-gray-100 pb-2 mb-3 mt-1">
+                                    <div>
+                                        <span class="font-bold text-gray-800 text-xs md:text-sm"><i class="ph ph-calendar-blank mr-1"></i> ประเมินวันที่: ${formatDateOnly(br.date)}</span>
+                                        <span class="text-[10px] md:text-[11px] text-gray-500 ml-2 block md:inline">ผู้ประเมิน: <span class="font-semibold text-gray-700">${br.assessor || '-'}</span></span>
+                                    </div>
+                                    <button onclick="deleteBarthelRecord('${br.id}')" class="text-red-400 hover:text-red-600 text-xs font-bold"><i class="ph ph-trash"></i> ลบ</button>
+                                </div>
+                                <div class="flex flex-col md:flex-row gap-4 items-center">
+                                    <div class="w-full md:w-1/3 flex flex-col items-center justify-center p-3 rounded-xl border border-gray-100 ${bBg}">
+                                        <div class="text-3xl md:text-4xl font-black ${bColor}">${br.total} <span class="text-sm md:text-base font-normal text-gray-500">/ 20</span></div>
+                                        <div class="text-[11px] md:text-xs font-bold mt-1 text-gray-700">${br.meaning}</div>
+                                    </div>
+                                    <div class="w-full md:w-2/3 text-[10px] md:text-xs text-gray-600 grid grid-cols-2 gap-x-2 gap-y-1">
+                                        <div>1. ทานอาหาร: <b>${br.items[0]}</b></div>
+                                        <div>6. ใส่เสื้อผ้า: <b>${br.items[5]}</b></div>
+                                        <div>2. ล้างหน้าหวีผม: <b>${br.items[1]}</b></div>
+                                        <div>7. ขึ้นลงบันได: <b>${br.items[6]}</b></div>
+                                        <div>3. ลุกนั่งย้ายตัว: <b>${br.items[2]}</b></div>
+                                        <div>8. อาบน้ำ: <b>${br.items[7]}</b></div>
+                                        <div>4. ใช้ห้องน้ำ: <b>${br.items[3]}</b></div>
+                                        <div>9. กลั้นอุจจาระ: <b>${br.items[8]}</b></div>
+                                        <div>5. เคลื่อนที่ในบ้าน: <b>${br.items[4]}</b></div>
+                                        <div>10. กลั้นปัสสาวะ: <b>${br.items[9]}</b></div>
+                                    </div>
+                                </div>
+                                ${br.note ? `<div class="mt-3 pt-2 border-t border-dashed border-gray-200 text-[10px] md:text-xs text-gray-600"><b>หมายเหตุ:</b> ${br.note}</div>` : ''}
+                            </div>
+                        `}).join('') : '<div class="text-center text-amber-700/50 py-8 bg-amber-50/50 rounded-xl border border-dashed border-amber-200 font-medium text-sm">ยังไม่มีประวัติการประเมิน ADL (Barthel Index) ในระบบ</div>'
+                        }
+                    </div>
+                `;
+                
+                setTimeout(() => {
+                    if(barthelList.length > 0) {
+                        const brData = [...barthelList].sort((a,b) => new Date(a.date) - new Date(b.date));
+                        new Chart(document.getElementById('barthelTrendChart'), { 
+                            type: 'line', 
+                            data: { 
+                                labels: brData.map(x=>formatDateOnly(x.date)), 
+                                datasets: [{
+                                    label: 'คะแนน Barthel Index', 
+                                    data: brData.map(x=>x.total), 
+                                    borderColor: '#d97706', 
+                                    backgroundColor: 'rgba(217, 119, 6, 0.1)',
+                                    fill: true,
+                                    tension: 0.2
+                                }]
+                            }, 
+                            options: {
+                                responsive:true, 
+                                maintainAspectRatio:false, 
+                                scales:{y:{max:20, min:0}},
+                                plugins: { title: { display: true, text: 'แนวโน้มคะแนน ADL (เต็ม 20)' } }
+                            } 
+                        });
+                    }
+                }, 100);
+            }
 
             container.innerHTML = `
                 <div class="bg-white rounded-2xl shadow-sm border border-amber-100 p-4 md:p-8 relative z-10">
@@ -1265,6 +1351,146 @@
                         </form>
                     </div>
                 </div>
+
+                <!-- NEW: Barthel Index (ADL) Modal -->
+                <div id="barthelModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+                    <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 md:p-7 shadow-2xl">
+                        <div class="flex justify-between items-center mb-4 md:mb-5 border-b border-amber-100 pb-2 md:pb-3">
+                            <h3 class="text-base md:text-xl font-bold text-amber-900"><i class="ph-fill ph-wheelchair text-amber-600 mr-2"></i> ประเมิน ADL (Barthel Index)</h3>
+                            <button type="button" onclick="closeBarthelModal()" class="text-amber-400 hover:text-amber-600 bg-amber-50 rounded-full p-1"><i class="ph ph-x text-lg md:text-xl"></i></button>
+                        </div>
+                        <form onsubmit="handleSaveBarthel(event, '${p.id}')" class="space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div><label class="block text-xs font-bold text-gray-700 mb-1">วันที่ประเมิน</label><input type="date" id="b_date" class="w-full border border-amber-200 rounded-xl p-2 md:p-2.5 text-xs md:text-sm focus:ring-amber-500 bg-amber-50/30" required></div>
+                                <div><label class="block text-xs font-bold text-gray-700 mb-1">ชื่อผู้ประเมิน</label><input type="text" id="b_assessor" class="w-full border border-amber-200 rounded-xl p-2 md:p-2.5 text-xs md:text-sm focus:ring-amber-500 bg-amber-50/30" required></div>
+                            </div>
+
+                            <div class="bg-amber-50/50 p-3 md:p-4 rounded-xl border border-amber-200">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm">
+                                    <!-- 1. Feeding -->
+                                    <div>
+                                        <label class="block font-bold text-gray-800 mb-1">1. รับประทานอาหาร</label>
+                                        <select id="b_item1" onchange="calculateBarthel()" class="w-full border border-amber-200 rounded-lg p-2 bg-white" required>
+                                            <option value="">-- เลือก --</option>
+                                            <option value="0">0 = ทำไม่ได้/ต้องมีคนป้อน</option>
+                                            <option value="1">1 = ช่วยตัวเองได้บ้าง/ต้องมีคนเตรียม</option>
+                                            <option value="2">2 = ช่วยตัวเองได้เป็นปกติ</option>
+                                        </select>
+                                    </div>
+                                    <!-- 2. Grooming -->
+                                    <div>
+                                        <label class="block font-bold text-gray-800 mb-1">2. ล้างหน้า หวีผม แปรงฟัน</label>
+                                        <select id="b_item2" onchange="calculateBarthel()" class="w-full border border-amber-200 rounded-lg p-2 bg-white" required>
+                                            <option value="">-- เลือก --</option>
+                                            <option value="0">0 = ต้องการความช่วยเหลือ</option>
+                                            <option value="1">1 = ทำเองได้</option>
+                                        </select>
+                                    </div>
+                                    <!-- 3. Transfer -->
+                                    <div>
+                                        <label class="block font-bold text-gray-800 mb-1">3. ลุกนั่งจากที่นอนไปเก้าอี้</label>
+                                        <select id="b_item3" onchange="calculateBarthel()" class="w-full border border-amber-200 rounded-lg p-2 bg-white" required>
+                                            <option value="">-- เลือก --</option>
+                                            <option value="0">0 = ทำไม่ได้/นั่งไม่ได้</option>
+                                            <option value="1">1 = ต้องการคนช่วยอย่างมาก (1-2คน)</option>
+                                            <option value="2">2 = ต้องการคนช่วยเล็กน้อย/พยุง</option>
+                                            <option value="3">3 = ทำเองได้</option>
+                                        </select>
+                                    </div>
+                                    <!-- 4. Toilet use -->
+                                    <div>
+                                        <label class="block font-bold text-gray-800 mb-1">4. การใช้ห้องน้ำ</label>
+                                        <select id="b_item4" onchange="calculateBarthel()" class="w-full border border-amber-200 rounded-lg p-2 bg-white" required>
+                                            <option value="">-- เลือก --</option>
+                                            <option value="0">0 = ทำไม่ได้/ต้องช่วยเต็มที่</option>
+                                            <option value="1">1 = ต้องการความช่วยเหลือบ้าง</option>
+                                            <option value="2">2 = ทำเองได้</option>
+                                        </select>
+                                    </div>
+                                    <!-- 5. Mobility -->
+                                    <div>
+                                        <label class="block font-bold text-gray-800 mb-1">5. การเคลื่อนที่ภายในบ้าน/ห้อง</label>
+                                        <select id="b_item5" onchange="calculateBarthel()" class="w-full border border-amber-200 rounded-lg p-2 bg-white" required>
+                                            <option value="">-- เลือก --</option>
+                                            <option value="0">0 = เคลื่อนที่ไม่ได้</option>
+                                            <option value="1">1 = ใช้รถเข็น/ขับเองได้</option>
+                                            <option value="2">2 = เดินได้แต่ต้องมีคนพยุง</option>
+                                            <option value="3">3 = เดินเองได้ (ใช้อุปกรณ์ช่วยได้)</option>
+                                        </select>
+                                    </div>
+                                    <!-- 6. Dressing -->
+                                    <div>
+                                        <label class="block font-bold text-gray-800 mb-1">6. การสวมใส่เสื้อผ้า</label>
+                                        <select id="b_item6" onchange="calculateBarthel()" class="w-full border border-amber-200 rounded-lg p-2 bg-white" required>
+                                            <option value="">-- เลือก --</option>
+                                            <option value="0">0 = ต้องมีคนสวมใส่ให้</option>
+                                            <option value="1">1 = ช่วยตัวเองได้ราว 50%</option>
+                                            <option value="2">2 = สวมใส่เองได้ปกติ</option>
+                                        </select>
+                                    </div>
+                                    <!-- 7. Stairs -->
+                                    <div>
+                                        <label class="block font-bold text-gray-800 mb-1">7. การขึ้นลงบันได (1 ชั้น)</label>
+                                        <select id="b_item7" onchange="calculateBarthel()" class="w-full border border-amber-200 rounded-lg p-2 bg-white" required>
+                                            <option value="">-- เลือก --</option>
+                                            <option value="0">0 = ทำไม่ได้เลย</option>
+                                            <option value="1">1 = ต้องการคนช่วย</option>
+                                            <option value="2">2 = ทำเองได้ (จับราวได้)</option>
+                                        </select>
+                                    </div>
+                                    <!-- 8. Bathing -->
+                                    <div>
+                                        <label class="block font-bold text-gray-800 mb-1">8. การอาบน้ำ</label>
+                                        <select id="b_item8" onchange="calculateBarthel()" class="w-full border border-amber-200 rounded-lg p-2 bg-white" required>
+                                            <option value="">-- เลือก --</option>
+                                            <option value="0">0 = ต้องการความช่วยเหลือ</option>
+                                            <option value="1">1 = ทำเองได้</option>
+                                        </select>
+                                    </div>
+                                    <!-- 9. Bowels -->
+                                    <div>
+                                        <label class="block font-bold text-gray-800 mb-1">9. การกลั้นอุจจาระ (ใน 1 สัปดาห์)</label>
+                                        <select id="b_item9" onchange="calculateBarthel()" class="w-full border border-amber-200 rounded-lg p-2 bg-white" required>
+                                            <option value="">-- เลือก --</option>
+                                            <option value="0">0 = กลั้นไม่ได้/ต้องสวน</option>
+                                            <option value="1">1 = กลั้นไม่ได้นานๆครั้ง (น้อยกว่าสัปดาห์ละครั้ง)</option>
+                                            <option value="2">2 = กลั้นได้ปกติ</option>
+                                        </select>
+                                    </div>
+                                    <!-- 10. Bladder -->
+                                    <div>
+                                        <label class="block font-bold text-gray-800 mb-1">10. การกลั้นปัสสาวะ (ใน 1 สัปดาห์)</label>
+                                        <select id="b_item10" onchange="calculateBarthel()" class="w-full border border-amber-200 rounded-lg p-2 bg-white" required>
+                                            <option value="">-- เลือก --</option>
+                                            <option value="0">0 = กลั้นไม่ได้/ใส่สายสวน</option>
+                                            <option value="1">1 = กลั้นไม่ได้นานๆครั้ง</option>
+                                            <option value="2">2 = กลั้นได้ปกติ</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="mt-4 pt-3 border-t border-amber-200 flex justify-between items-center bg-white p-3 rounded-lg shadow-inner">
+                                    <span class="font-bold text-gray-600 text-sm md:text-base">คะแนนรวม:</span>
+                                    <div class="text-right">
+                                        <span id="b_total" class="text-2xl font-black text-amber-600 mr-2">0</span>
+                                        <span class="text-sm font-bold text-gray-500">/ 20</span>
+                                        <div id="b_meaning" class="text-xs font-bold text-gray-400 mt-0.5">-</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">หมายเหตุเพิ่มเติม</label>
+                                <textarea id="b_note" class="w-full border border-amber-200 rounded-xl p-2 md:p-3 h-12 focus:ring-amber-500 bg-amber-50/30 text-xs"></textarea>
+                            </div>
+
+                            <div class="flex justify-end pt-3 border-t border-amber-100 gap-2">
+                                <button type="button" onclick="closeBarthelModal()" class="bg-gray-100 px-4 py-2 rounded-xl text-xs md:text-sm font-bold text-gray-700 hover:bg-gray-200">ยกเลิก</button>
+                                <button type="submit" class="bg-amber-600 text-white px-5 py-2 rounded-xl text-xs md:text-sm font-bold hover:bg-amber-700 shadow-md">บันทึกผลการประเมิน</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
             `;
         }
 
@@ -1391,157 +1617,6 @@
                 alert('บันทึกข้อมูลใบสั่งยาเรียบร้อย!');
                 closePrescriptionModal(); await fetchInitialData();
             } catch(err) { alert('Error: ' + err.message); }
-        };
-
-        window.openHospitalModal = function() {
-            document.getElementById('hosp_date').value = new Date().toISOString().split('T')[0];
-            document.getElementById('hosp_dx').value = ''; document.getElementById('hosp_tx').value = '';
-            document.getElementById('hosp_status').value = ''; document.getElementById('hosp_note').value = '';
-            document.getElementById('hospitalModal').classList.remove('hidden');
-        };
-
-        window.handleSaveHospital = async function(e) {
-            e.preventDefault();
-            const patientId = state.selectedPatientId; const p = state.patients.find(x => x.id === patientId);
-            let records = p.hospitalRecords || [];
-            
-            const newHosp = {
-                id: 'HOSP' + Date.now(), date: document.getElementById('hosp_date').value, diagnosis: document.getElementById('hosp_dx').value,
-                treatment: document.getElementById('hosp_tx').value, dischargeStatus: document.getElementById('hosp_status').value, note: document.getElementById('hosp_note').value
-            };
-            records.push(newHosp);
-
-            try {
-                const { error } = await supabaseClient.from('patients').update({ hospitalRecords: records }).eq('id', patientId);
-                if (error) throw error;
-                triggerNotification(`อัปเดตประวัติ รพ.: ${p.name}`, `เพิ่มบันทึกประวัติการรับเข้าและจำหน่ายจากโรงพยาบาลทับคล้อ เมื่อวันที่ ${formatDateOnly(newHosp.date)}`, 'update');
-                document.getElementById('hospitalModal').classList.add('hidden'); await fetchInitialData();
-            } catch (err) { alert('Error: ' + err.message); }
-        };
-
-        window.deleteHospitalRecord = async function(recordId) {
-            if(!confirm('คุณต้องการลบประวัติการรักษานี้ใช่หรือไม่?')) return;
-            const patientId = state.selectedPatientId; const p = state.patients.find(x => x.id === patientId);
-            let records = p.hospitalRecords.filter(x => x.id !== recordId);
-            try {
-                const { error } = await supabaseClient.from('patients').update({ hospitalRecords: records }).eq('id', patientId);
-                if (error) throw error; await fetchInitialData();
-            } catch (err) { alert('Error: ' + err.message); }
-        };
-
-        window.openAcpModal = function() {
-            document.getElementById('acp_date').value = new Date().toISOString().split('T')[0]; document.getElementById('acp_recorder').value = '';
-            acpGoals.forEach(id => { document.getElementById('acp_No' + id).checked = false; });
-            document.getElementById('acp_note').value = ''; document.getElementById('acpModal').classList.remove('hidden');
-        };
-
-        window.handleSaveAcp = async function(e) {
-            e.preventDefault();
-            const patientId = state.selectedPatientId; const p = state.patients.find(x => x.id === patientId);
-            let records = p.acpRecords || [];
-            const newAcp = { id: 'ACP' + Date.now(), date: document.getElementById('acp_date').value, recordedBy: document.getElementById('acp_recorder').value, note: document.getElementById('acp_note').value };
-            acpGoals.forEach(id => { newAcp['no' + id] = document.getElementById('acp_No' + id).checked; });
-            records.push(newAcp);
-
-            try {
-                const { error } = await supabaseClient.from('patients').update({ acpRecords: records }).eq('id', patientId);
-                if (error) throw error;
-                triggerNotification(`อัปเดต ACP / เป้าหมายชีวิต: ${p.name}`, `เจ้าหน้าที่ ${newAcp.recordedBy} ทำการปรับแผนการประเมินสิทธิ์ล่วงหน้าและระบุข้อจำกัดกู้ชีพ POLST รอบใหม่`, 'update');
-                document.getElementById('acpModal').classList.add('hidden'); await fetchInitialData();
-            } catch (err) { alert('Error: ' + err.message); }
-        };
-
-        window.deleteAcpRecord = async function(recordId) {
-            if(!confirm('คุณต้องการลบแบบบันทึกเป้าหมาย ACP นี้ใช่หรือไม่?')) return;
-            const patientId = state.selectedPatientId; const p = state.patients.find(x => x.id === patientId);
-            let records = p.acpRecords.filter(x => x.id !== recordId);
-            try {
-                const { error } = await supabaseClient.from('patients').update({ acpRecords: records }).eq('id', patientId);
-                if (error) throw error; await fetchInitialData();
-            } catch (err) { alert('Error: ' + err.message); }
-        };
-
-        window.openDailyRecordFormForAdd = function() {
-            window.editingRecordId = null; document.getElementById('dr_modal_title').innerHTML = "<i class='ph-fill ph-note-pencil text-amber-600 mr-2'></i> เพิ่มบันทึก";
-            const now = new Date(); now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-            document.getElementById('dr_date').value = now.toISOString().slice(0,16);
-            document.getElementById('dr_recorder').value = ""; document.getElementById('dr_bp').value = ""; document.getElementById('dr_hr').value = ""; document.getElementById('dr_rr').value = ""; document.getElementById('dr_temp').value = ""; document.getElementById('dr_o2').value = "";
-            document.getElementById('dr_pain').value = 0; document.getElementById('dr_dyspnea').value = 0; document.getElementById('dr_dep').value = 0; document.getElementById('dr_cons').value = 0;
-            document.getElementById('dr_note_doctor').value = ""; document.getElementById('dr_note_nurse').value = ""; document.getElementById('dr_note_pt').value = ""; document.getElementById('dr_note_other').value = "";
-            document.getElementById('dailyRecordModal').classList.remove('hidden');
-        };
-
-        window.openDailyRecordFormForEdit = function(recordId) {
-            window.editingRecordId = recordId; const rec = state.dailyRecords.find(x => x.id.toString() === recordId.toString()); if(!rec) return;
-            document.getElementById('dr_modal_title').innerHTML = "<i class='ph-fill ph-note-pencil text-amber-600 mr-2'></i> แก้ไขบันทึก";
-            document.getElementById('dr_date').value = rec.date ? rec.date.slice(0,16) : '';
-            document.getElementById('dr_recorder').value = rec.recorderName || '';
-            document.getElementById('dr_bp').value = rec.bp==='-'?'':rec.bp; document.getElementById('dr_hr').value = rec.hr==='-'?'':rec.hr; document.getElementById('dr_rr').value = rec.rr==='-'?'':rec.rr; document.getElementById('dr_temp').value = rec.temp==='-'?'':rec.temp; document.getElementById('dr_o2').value = rec.o2==='-'?'':rec.o2;
-            document.getElementById('dr_pain').value = rec.pain||0; document.getElementById('dr_dyspnea').value = rec.dyspnea||0; document.getElementById('dr_dep').value = rec.depression||0; document.getElementById('dr_cons').value = rec.constipation||0;
-            const mdt = parseCompiledMDTNotes(rec.note);
-            document.getElementById('dr_note_doctor').value = mdt.doctor; document.getElementById('dr_note_nurse').value = mdt.nurse; document.getElementById('dr_note_pt').value = mdt.pt; document.getElementById('dr_note_other').value = mdt.other;
-            document.getElementById('dailyRecordModal').classList.remove('hidden');
-        };
-
-        window.closeDailyRecordForm = function() { document.getElementById('dailyRecordModal').classList.add('hidden'); };
-
-        window.handleSaveDailyRecord = async function(e, patientId) {
-            e.preventDefault();
-            const noteDoc = document.getElementById('dr_note_doctor').value.trim(); const noteNurse = document.getElementById('dr_note_nurse').value.trim(); const notePt = document.getElementById('dr_note_pt').value.trim(); const noteOther = document.getElementById('dr_note_other').value.trim();
-            let compiledNote = '';
-            if (noteDoc) compiledNote += `[แพทย์]: ${noteDoc}\n`; if (noteNurse) compiledNote += `[พยาบาล]: ${noteNurse}\n`; if (notePt) compiledNote += `[นักกายภาพ]: ${notePt}\n`; if (noteOther) compiledNote += `[อื่นๆ]: ${noteOther}\n`;
-            
-            const p = state.patients.find(x => x.id === patientId); const recorder = document.getElementById('dr_recorder').value;
-            const pScore = parseInt(document.getElementById('dr_pain').value)||0; const dScore = parseInt(document.getElementById('dr_dyspnea').value)||0;
-            const recordData = {
-                patientId: patientId, date: document.getElementById('dr_date').value, bp: document.getElementById('dr_bp').value || '-', hr: document.getElementById('dr_hr').value || '-', rr: document.getElementById('dr_rr').value || '-', temp: document.getElementById('dr_temp').value || '-', o2: document.getElementById('dr_o2').value || '-',
-                pain: pScore, dyspnea: dScore, depression: parseInt(document.getElementById('dr_dep').value)||0, constipation: parseInt(document.getElementById('dr_cons').value)||0, note: compiledNote.trim(), recorderName: recorder
-            };
-
-            try {
-                if(window.editingRecordId) {
-                    await supabaseClient.from('daily_records').update(recordData).eq('id', window.editingRecordId);
-                    triggerNotification(`แก้ไขบันทึกอาการ: ${p.name}`, `เจ้าหน้าที่ ${recorder} ปรับปรุงสัญญาณชีพและรายละเอียดบันทึกรอบของวันนี้`, 'record');
-                } else {
-                    await supabaseClient.from('daily_records').insert(recordData);
-                    triggerNotification(`อัปเดตอาการพระภิกษุอาพาธ: ${p.name}`, `ผู้ดูแล ${recorder} บันทึกอาการและ Vital Signs: Pain Score: ${pScore}/10, Dyspnea Score: ${dScore}/10 อุณหภูมิ: ${recordData.temp}°C และระดับออกซิเจน: ${recordData.o2}%`, 'record');
-                }
-                closeDailyRecordForm(); await fetchInitialData();
-            } catch (err) { alert('เกิดข้อผิดพลาด: ' + err.message); }
-        };
-
-        window.handleDeleteDailyRecord = async function(recordId) {
-            if(!confirm('คุณแน่ใจหรือไม่ว่าต้องการลบบันทึกอาการรายวันนี้?')) return;
-            try { const { error } = await supabaseClient.from('daily_records').delete().eq('id', recordId); if(error) throw error; await fetchInitialData(); } catch(e) { alert('ลบข้อมูลไม่สำเร็จ: '+e.message); }
-        };
-
-        window.openDischargeModal = function() { document.getElementById('dischargeModal').classList.remove('hidden'); };
-        window.closeDischargeModal = function() { document.getElementById('dischargeModal').classList.add('hidden'); };
-        
-        window.handleDischarge = async function(e, patientId) {
-            e.preventDefault();
-            const date = document.getElementById('dis_date').value; const reason = document.getElementById('dis_reason').value; const note = document.getElementById('dis_note').value;
-            const p = state.patients.find(x => x.id === patientId);
-
-            try {
-                const { error } = await supabaseClient.from('patients').update({ status: 'Discharged', dischargeDate: date, dischargeReason: reason, dischargeNote: note }).eq('id', patientId);
-                if (error) throw error;
-                triggerNotification(`จำหน่ายคนไข้กลับ: ${p.name}`, `ทำรายการจำหน่ายพระภิกษุอาพาธกลับพื้นที่หรือส่งต่อ รพ. เนื่องจากสถานะ: ${reason} เมื่อวันที่ ${formatDateOnly(date)}`, 'update');
-                alert('จำหน่ายผู้ป่วยออกจากสถานชีวาภิบาลเรียบร้อยแล้ว');
-                closeDischargeModal(); await fetchInitialData(); navigate('discharged');
-            } catch (error) { alert('เกิดข้อผิดพลาดในการจำหน่ายผู้ป่วย: ' + error.message); }
-        };
-
-        window.handleReAdmit = async function(patientId) {
-            if(!confirm('คุณต้องการรับผู้ป่วยรายนี้กลับเข้ามาดูแลรักษารอบใหม่ใช่หรือไม่?')) return;
-            const p = state.patients.find(x => x.id === patientId);
-            try {
-                const { error } = await supabaseClient.from('patients').update({ status: 'Active', dischargeDate: null, dischargeReason: null, dischargeNote: null }).eq('id', patientId);
-                if (error) throw error;
-                triggerNotification(`รับดูแลใหม่อีกครั้ง: ${p.name}`, `รับพระภิกษุอาพาธกลับเข้ามาพักรักษาดูแลแบบประคับประคองรอบใหม่สำเร็จ`, 'update');
-                alert('รับผู้ป่วยรายเดิมกลับเข้ามาดูแลอีกครั้งเรียบร้อย');
-                await fetchInitialData(); navigate('patients');
-            } catch (error) { alert('เกิดข้อผิดพลาดในการรับดูแลใหม่: ' + error.message); }
         };
 
         // --- EXPORT ENGINES (EXCEL, PDF, WORD) ---
@@ -2081,6 +2156,104 @@
                 alert('รับผู้ป่วยรายเดิมกลับเข้ามาดูแลอีกครั้งเรียบร้อย');
                 await fetchInitialData(); navigate('patients');
             } catch (error) { alert('เกิดข้อผิดพลาดในการรับดูแลใหม่: ' + error.message); }
+        };
+
+        // --- NEW: BARTHEL INDEX ACTIONS ---
+        window.openBarthelModal = function() {
+            document.getElementById('b_date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('b_assessor').value = '';
+            for(let i=1; i<=10; i++) document.getElementById('b_item'+i).value = '';
+            document.getElementById('b_note').value = '';
+            calculateBarthel(); // reset
+            document.getElementById('barthelModal').classList.remove('hidden');
+        };
+
+        window.closeBarthelModal = function() {
+            document.getElementById('barthelModal').classList.add('hidden');
+        };
+
+        window.calculateBarthel = function() {
+            let total = 0;
+            for(let i=1; i<=10; i++) {
+                total += parseInt(document.getElementById('b_item'+i).value) || 0;
+            }
+            document.getElementById('b_total').innerText = total;
+            
+            let meaning = "";
+            let color = "";
+            if(total <= 4) { meaning = "พึ่งพิงสมบูรณ์ (0-4)"; color = "text-red-600"; }
+            else if(total <= 11) { meaning = "พึ่งพิงบางส่วน (5-11)"; color = "text-amber-600"; }
+            else { meaning = "ช่วยเหลือตัวเองได้ (12+)"; color = "text-green-600"; }
+            
+            document.getElementById('b_meaning').innerText = meaning;
+            document.getElementById('b_meaning').className = "text-xs mt-0.5 font-bold " + color;
+        };
+
+        window.handleSaveBarthel = async function(e, patientId) {
+            e.preventDefault();
+            const p = state.patients.find(x => x.id === patientId);
+            let records = p.barthelRecords || [];
+            
+            let items = [];
+            let total = 0;
+            for(let i=1; i<=10; i++) {
+                let val = parseInt(document.getElementById('b_item'+i).value) || 0;
+                items.push(val);
+                total += val;
+            }
+
+            let meaning = "";
+            if(total <= 4) meaning = "พึ่งพิงสมบูรณ์ (0-4)";
+            else if(total <= 11) meaning = "พึ่งพิงบางส่วน (5-11)";
+            else meaning = "ช่วยเหลือตัวเองได้ (12+)";
+
+            const newRecord = {
+                id: 'ADL' + Date.now(),
+                date: document.getElementById('b_date').value,
+                assessor: document.getElementById('b_assessor').value,
+                items: items,
+                total: total,
+                meaning: meaning,
+                note: document.getElementById('b_note').value
+            };
+            records.push(newRecord);
+
+            try {
+                // Update specific record and also update overall ADL score field on patient profile
+                const { error } = await supabaseClient.from('patients').update({ 
+                    barthelRecords: records,
+                    adlScore: meaning
+                }).eq('id', patientId);
+                
+                if (error) throw error;
+                triggerNotification(`ประเมิน ADL (Barthel): ${p.name}`, `ผู้ประเมิน ${newRecord.assessor} บันทึกคะแนน ADL ได้ ${total}/20 คะแนน (${meaning})`, 'update');
+                closeBarthelModal(); 
+                await fetchInitialData();
+            } catch (err) { alert('Error: ' + err.message); }
+        };
+
+        window.deleteBarthelRecord = async function(recordId) {
+            if(!confirm('คุณต้องการลบประวัติการประเมิน ADL นี้ใช่หรือไม่?')) return;
+            const patientId = state.selectedPatientId; 
+            const p = state.patients.find(x => x.id === patientId);
+            let records = p.barthelRecords.filter(x => x.id !== recordId);
+            
+            // Recalculate ADL score for main profile (use latest remaining or empty)
+            let latestADL = '-';
+            if(records.length > 0) {
+                let sorted = [...records].sort((a,b) => new Date(b.date) - new Date(a.date));
+                latestADL = sorted[0].meaning;
+            }
+
+            try {
+                const { error } = await supabaseClient.from('patients').update({ 
+                    barthelRecords: records,
+                    adlScore: latestADL
+                }).eq('id', patientId);
+                
+                if (error) throw error; 
+                await fetchInitialData();
+            } catch (err) { alert('Error: ' + err.message); }
         };
 
         // --- INIT ---
