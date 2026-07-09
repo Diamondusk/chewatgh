@@ -1108,7 +1108,10 @@
                                         <span class="font-bold text-gray-800 text-xs md:text-sm"><i class="ph ph-calendar-blank mr-1"></i> ประเมินวันที่: ${formatDateOnly(br.date)}</span>
                                         <span class="text-[10px] md:text-[11px] text-gray-500 ml-2 block md:inline">ผู้ประเมิน: <span class="font-semibold text-gray-700">${br.assessor || '-'}</span></span>
                                     </div>
-                                    <button onclick="deleteBarthelRecord('${br.id}')" class="text-red-400 hover:text-red-600 text-xs font-bold"><i class="ph ph-trash"></i> ลบ</button>
+                                    <div class="flex gap-2">
+                                        <button onclick="openEditBarthelModal('${br.id}')" class="text-amber-500 hover:text-amber-700 text-xs font-bold"><i class="ph ph-pencil-simple"></i> แก้ไข</button>
+                                        <button onclick="deleteBarthelRecord('${br.id}')" class="text-red-400 hover:text-red-600 text-xs font-bold"><i class="ph ph-trash"></i> ลบ</button>
+                                    </div>
                                 </div>
                                 <div class="flex flex-col md:flex-row gap-4 items-center">
                                     <div class="w-full md:w-1/3 flex flex-col items-center justify-center p-3 rounded-xl border border-gray-100 ${bBg}">
@@ -1356,7 +1359,7 @@
                 <div id="barthelModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
                     <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 md:p-7 shadow-2xl">
                         <div class="flex justify-between items-center mb-4 md:mb-5 border-b border-amber-100 pb-2 md:pb-3">
-                            <h3 class="text-base md:text-xl font-bold text-amber-900"><i class="ph-fill ph-wheelchair text-amber-600 mr-2"></i> ประเมิน ADL (Barthel Index)</h3>
+                            <h3 id="barthelModalTitle" class="text-base md:text-xl font-bold text-amber-900"><i class="ph-fill ph-wheelchair text-amber-600 mr-2"></i> ประเมิน ADL (Barthel Index)</h3>
                             <button type="button" onclick="closeBarthelModal()" class="text-amber-400 hover:text-amber-600 bg-amber-50 rounded-full p-1"><i class="ph ph-x text-lg md:text-xl"></i></button>
                         </div>
                         <form onsubmit="handleSaveBarthel(event, '${p.id}')" class="space-y-4">
@@ -1629,6 +1632,7 @@
             const ptRecords = state.dailyRecords.filter(r => r.patientId === p.id).sort((a,b) => new Date(b.date) - new Date(a.date));
             const acpList = p.acpRecords || [];
             const hospRecords = p.hospitalRecords || [];
+            const barthelList = p.barthelRecords || [];
 
             return `
             <div style="font-family: 'Prompt', sans-serif; color: #1f2937; padding: 20px; width: 730px; background: white; margin: auto; box-sizing: border-box;">
@@ -1882,6 +1886,58 @@
                     <div style="font-size: 9px; color: #6b7280; margin-top: 15px; font-style: italic; line-height: 1.3;">
                         * หมายเหตุสเกลวัด: ปวด (Pain), เหนื่อย (Dyspnea), ซึมเศร้า (Depression), ท้องผูก (Constipation) อ้างอิงตาม ESAS Score ของแพทย์ประคับประคองล่วงหน้า มีระดับคะแนนตั้งแต่ 0 ถึง 10 (10 หมายถึงอาการรุนแรงมากที่สุด)
                     </div>
+                </div>
+
+                <div class="html2pdf__page-break" style="page-break-before: always;"></div>
+
+                <!-- PAGE 5: BARTHEL INDEX ADL -->
+                <div style="min-height: 960px; position: relative; padding-top: 10px;">
+                    <div style="text-align: center; border-bottom: 3px solid #d97706; padding-bottom: 12px; margin-bottom: 25px;">
+                        <h2 style="font-size: 18px; font-weight: bold; color: #78350f; margin: 0;">ประวัติการประเมินกิจวัตรประจำวัน (Barthel Index ADL)</h2>
+                        <p style="font-size: 10px; color: #6b7280; margin: 4px 0 0 0;">คนไข้: ${p.name || '-'} | HN: ${p.hn || '-'}</p>
+                    </div>
+
+                    <h3 style="font-size: 14px; font-weight: bold; color: #78350f; background-color: #fffbeb; padding: 6px 10px; border-left: 4px solid #d97706; margin: 0 0 15px 0;">9. สรุปผลประเมิน ADL (Barthel Index)</h3>
+
+                    ${barthelList.length > 0 ? barthelList.sort((a,b) => new Date(b.date) - new Date(a.date)).map(br => `
+                        <div style="border: 1px solid #d1d5db; border-radius: 8px; padding: 15px; margin-bottom: 15px; background-color: #fafafa;">
+                            <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #cbd5e1; padding-bottom: 8px; margin-bottom: 10px;">
+                                <span style="font-weight: bold; font-size: 12px; color: #1f2937;">ประเมินวันที่: ${formatDateOnly(br.date)}</span>
+                                <span style="font-size: 11px; color: #4b5563;">ผู้ประเมิน: ${br.assessor || '-'}</span>
+                            </div>
+                            <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                <div style="padding: 10px; border: 1px solid #e5e7eb; border-radius: 8px; text-align: center; background-color: #fff; width: 120px; margin-right: 15px;">
+                                    <div style="font-size: 24px; font-weight: bold; color: ${br.total <= 4 ? '#dc2626' : (br.total <= 11 ? '#d97706' : '#059669')};">${br.total} <span style="font-size: 14px; color: #9ca3af;">/ 20</span></div>
+                                    <div style="font-size: 11px; font-weight: bold; color: #4b5563; margin-top: 4px;">${br.meaning}</div>
+                                </div>
+                                <div style="flex: 1; font-size: 11px; color: #374151;">
+                                    <table style="width: 100%; border: none;">
+                                        <tr>
+                                            <td style="padding: 2px 0;">1. ทานอาหาร: <b>${br.items[0]}</b></td>
+                                            <td style="padding: 2px 0;">6. ใส่เสื้อผ้า: <b>${br.items[5]}</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 2px 0;">2. ล้างหน้าหวีผม: <b>${br.items[1]}</b></td>
+                                            <td style="padding: 2px 0;">7. ขึ้นลงบันได: <b>${br.items[6]}</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 2px 0;">3. ลุกนั่งย้ายตัว: <b>${br.items[2]}</b></td>
+                                            <td style="padding: 2px 0;">8. อาบน้ำ: <b>${br.items[7]}</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 2px 0;">4. ใช้ห้องน้ำ: <b>${br.items[3]}</b></td>
+                                            <td style="padding: 2px 0;">9. กลั้นอุจจาระ: <b>${br.items[8]}</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 2px 0;">5. เคลื่อนที่ในบ้าน: <b>${br.items[4]}</b></td>
+                                            <td style="padding: 2px 0;">10. กลั้นปัสสาวะ: <b>${br.items[9]}</b></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                            ${br.note ? `<div style="font-size: 11px; color: #4b5563; border-top: 1px dashed #cbd5e1; padding-top: 8px;"><b>หมายเหตุ:</b> ${br.note}</div>` : ''}
+                        </div>
+                    `).join('') : '<p style="text-align: center; color: #9ca3af; font-size: 12px; padding: 20px; border: 1px dashed #d1d5db; border-radius: 8px;">ไม่มีประวัติการประเมิน ADL (Barthel Index)</p>'}
                 </div>
             </div>
             `;
@@ -2159,12 +2215,40 @@
         };
 
         // --- NEW: BARTHEL INDEX ACTIONS ---
+        window.editingBarthelId = null;
+
         window.openBarthelModal = function() {
+            window.editingBarthelId = null;
             document.getElementById('b_date').value = new Date().toISOString().split('T')[0];
             document.getElementById('b_assessor').value = '';
             for(let i=1; i<=10; i++) document.getElementById('b_item'+i).value = '';
             document.getElementById('b_note').value = '';
+            document.getElementById('barthelModalTitle').innerHTML = '<i class="ph-fill ph-wheelchair text-amber-600 mr-2"></i> ประเมิน ADL (Barthel Index)';
             calculateBarthel(); // reset
+            document.getElementById('barthelModal').classList.remove('hidden');
+        };
+
+        window.openEditBarthelModal = function(recordId) {
+            const patientId = state.selectedPatientId;
+            const p = state.patients.find(x => x.id === patientId);
+            if (!p || !p.barthelRecords) return;
+            
+            const rec = p.barthelRecords.find(x => x.id === recordId);
+            if (!rec) return;
+
+            window.editingBarthelId = recordId;
+            
+            document.getElementById('b_date').value = rec.date ? rec.date.split('T')[0] : '';
+            document.getElementById('b_assessor').value = rec.assessor || '';
+            
+            for(let i=1; i<=10; i++) {
+                document.getElementById('b_item'+i).value = (rec.items && rec.items[i-1] !== undefined) ? rec.items[i-1] : '';
+            }
+            
+            document.getElementById('b_note').value = rec.note || '';
+            document.getElementById('barthelModalTitle').innerHTML = '<i class="ph-fill ph-pencil-simple text-amber-600 mr-2"></i> แก้ไขการประเมิน ADL';
+            
+            calculateBarthel(); // calculate to show current values
             document.getElementById('barthelModal').classList.remove('hidden');
         };
 
@@ -2192,7 +2276,7 @@
         window.handleSaveBarthel = async function(e, patientId) {
             e.preventDefault();
             const p = state.patients.find(x => x.id === patientId);
-            let records = p.barthelRecords || [];
+            let records = p.barthelRecords ? [...p.barthelRecords] : [];
             
             let items = [];
             let total = 0;
@@ -2207,26 +2291,51 @@
             else if(total <= 11) meaning = "พึ่งพิงบางส่วน (5-11)";
             else meaning = "ช่วยเหลือตัวเองได้ (12+)";
 
-            const newRecord = {
-                id: 'ADL' + Date.now(),
-                date: document.getElementById('b_date').value,
-                assessor: document.getElementById('b_assessor').value,
-                items: items,
-                total: total,
-                meaning: meaning,
-                note: document.getElementById('b_note').value
-            };
-            records.push(newRecord);
+            if (window.editingBarthelId) {
+                // Update existing record
+                const index = records.findIndex(r => r.id === window.editingBarthelId);
+                if (index !== -1) {
+                    records[index].date = document.getElementById('b_date').value;
+                    records[index].assessor = document.getElementById('b_assessor').value;
+                    records[index].items = items;
+                    records[index].total = total;
+                    records[index].meaning = meaning;
+                    records[index].note = document.getElementById('b_note').value;
+                }
+            } else {
+                // Create new record
+                const newRecord = {
+                    id: 'ADL' + Date.now(),
+                    date: document.getElementById('b_date').value,
+                    assessor: document.getElementById('b_assessor').value,
+                    items: items,
+                    total: total,
+                    meaning: meaning,
+                    note: document.getElementById('b_note').value
+                };
+                records.push(newRecord);
+            }
+
+            // Recalculate overall ADL score for the patient's main profile based on latest date
+            let latestADL = p.adlScore || '-';
+            if(records.length > 0) {
+                let sorted = [...records].sort((a,b) => new Date(b.date) - new Date(a.date));
+                latestADL = sorted[0].meaning;
+            }
 
             try {
                 // Update specific record and also update overall ADL score field on patient profile
                 const { error } = await supabaseClient.from('patients').update({ 
                     barthelRecords: records,
-                    adlScore: meaning
+                    adlScore: latestADL
                 }).eq('id', patientId);
                 
                 if (error) throw error;
-                triggerNotification(`ประเมิน ADL (Barthel): ${p.name}`, `ผู้ประเมิน ${newRecord.assessor} บันทึกคะแนน ADL ได้ ${total}/20 คะแนน (${meaning})`, 'update');
+
+                let actionText = window.editingBarthelId ? "แก้ไขประเมิน" : "ประเมิน";
+                let msgText = window.editingBarthelId ? `อัปเดตคะแนนเป็น ${total}/20` : `บันทึกคะแนน ADL ได้ ${total}/20 คะแนน (${meaning})`;
+                triggerNotification(`${actionText} ADL (Barthel): ${p.name}`, `ผู้ประเมิน ${document.getElementById('b_assessor').value} ${msgText}`, 'update');
+                
                 closeBarthelModal(); 
                 await fetchInitialData();
             } catch (err) { alert('Error: ' + err.message); }
