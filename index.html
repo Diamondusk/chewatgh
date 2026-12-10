@@ -63,10 +63,10 @@
     </div>
 
     <!-- Custom Toast / Message Box (Replaces native alert/confirm) -->
-    <div id="custom-toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-[90vw] sm:max-w-sm pointer-events-none"></div>
+    <div id="custom-toast-container" class="fixed top-4 right-4 z-[120] flex flex-col gap-2 max-w-[90vw] sm:max-w-sm pointer-events-none"></div>
     
     <!-- Custom Confirm Modal -->
-    <div id="customConfirmModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[90] flex items-center justify-center p-4">
+    <div id="customConfirmModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[110] flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl border border-amber-200 transform transition-all">
             <div class="flex items-center gap-3 text-amber-800 mb-3">
                 <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0 text-amber-600">
@@ -83,7 +83,7 @@
     </div>
 
     <!-- Custom Prompt Modal (For Pharmacist/Receiver Name) -->
-    <div id="customPromptModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[90] flex items-center justify-center p-4">
+    <div id="customPromptModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[110] flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl border border-purple-200">
             <h4 id="prompt-title" class="font-bold text-base text-purple-900 mb-2">ระบุชื่อผู้ดำเนินการ</h4>
             <p id="prompt-message" class="text-xs text-gray-600 mb-4"></p>
@@ -95,89 +95,244 @@
         </div>
     </div>
 
-    <!-- Sidebar (Responsive: Drawer on Mobile/Tablet Portrait, Fixed on iPad Landscape & Desktop lg+) -->
-    <aside id="sidebar" class="w-72 bg-white shadow-2xl lg:shadow-xl border-r border-amber-100 flex-shrink-0 flex flex-col z-30 transition-transform duration-300 fixed inset-y-0 left-0 transform -translate-x-full lg:relative lg:translate-x-0">
-        <div class="p-5 border-b border-amber-100 flex justify-between items-start bg-gradient-to-br from-amber-50 to-amber-100/60 rounded-br-3xl">
-            <div class="flex items-start gap-3">
-                <div class="flex flex-col items-center gap-1.5 flex-shrink-0 pt-1">
-                    <i class="ph-fill ph-flower-lotus text-3xl text-amber-600 drop-shadow-sm" title="วัดทับคล้อ"></i>
-                    <div class="w-6 border-t-2 border-amber-300/70 my-0.5"></div>
-                    <i class="ph-fill ph-hospital text-3xl text-amber-600 drop-shadow-sm" title="โรงพยาบาลทับคล้อ"></i>
+    <!-- ========================================================================= -->
+    <!-- AUTHENTICATION GATEWAY (LOGIN & REGISTRATION SCREEN - BUDDHIST GOLD THEME) -->
+    <!-- ========================================================================= -->
+    <div id="auth-gateway" class="fixed inset-0 z-[100] bg-temple flex items-center justify-center p-4 overflow-y-auto">
+        <!-- Decorative Dharma Wheel / Lotus Watermark -->
+        <div class="fixed inset-0 pointer-events-none flex items-center justify-center opacity-[0.06]">
+            <i class="ph-fill ph-flower-lotus text-[80vw] sm:text-[50vw] text-amber-600"></i>
+        </div>
+
+        <div class="w-full max-w-md bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-2 border-amber-200/90 overflow-hidden relative z-10 my-auto">
+            <!-- Header Banner -->
+            <div class="bg-gradient-to-br from-amber-500 via-amber-600 to-amber-700 p-6 text-center text-white relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 opacity-15 pointer-events-none">
+                    <i class="ph-fill ph-flower-lotus text-9xl"></i>
                 </div>
-                <div class="flex-1 min-w-0">
-                    <h1 class="font-bold text-sm leading-tight text-amber-950 break-words">สถานชีวาภิบาลพระภิกษุอาพาธ</h1>
-                    <p class="text-xs text-amber-700 font-medium truncate mt-0.5">วัดทับคล้อ (สวนพระโพธิสัตว์)</p>
-                    <div class="mt-2.5 text-[10px] text-amber-900 leading-snug border-t border-amber-200/80 pt-2">
-                        <span class="font-bold text-amber-800">นพ. ยตนา มาพันธ์สุ</span><br>
-                        แพทย์เวชศาสตร์ครอบครัว<br>โรงพยาบาลทับคล้อ
+                <div class="flex items-center justify-center gap-3 mb-2">
+                    <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center border border-white/30 shadow-inner">
+                        <i class="ph-fill ph-flower-lotus text-3xl text-amber-100"></i>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center border border-white/30 shadow-inner">
+                        <i class="ph-fill ph-hospital text-3xl text-amber-100"></i>
                     </div>
                 </div>
+                <h1 class="font-bold text-lg sm:text-xl tracking-wide drop-shadow-xs">สถานชีวาภิบาลพระภิกษุอาพาธ</h1>
+                <p class="text-xs text-amber-100 font-medium mt-0.5">วัดทับคล้อ (สวนพระโพธิสัตว์) • โรงพยาบาลทับคล้อ</p>
+                <div class="mt-3 pt-2.5 border-t border-amber-400/40 text-[11px] text-amber-50 italic">
+                    "โย ภิกฺขเว มํ อุปฏฺฐเหยฺย โส คิลานํ อุปฏฺฐเหยฺย"
+                </div>
             </div>
-            <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg bg-white/80 text-amber-800 hover:bg-amber-200 flex-shrink-0 ml-1 shadow-sm">
-                <i class="ph ph-x text-xl"></i>
-            </button>
-        </div>
 
-        <nav class="flex-1 p-3.5 space-y-1.5 overflow-y-auto">
-            <button onclick="navigate('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all text-gray-600 hover:bg-amber-50 hover:text-amber-800 text-sm">
-                <i class="ph ph-squares-four text-xl"></i><span>แดชบอร์ดสรุปผล</span>
-            </button>
-            <button onclick="navigate('patients')" id="nav-patients" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all text-gray-600 hover:bg-amber-50 hover:text-amber-800 text-sm">
-                <i class="ph ph-users text-xl"></i><span>รายชื่อผู้ป่วยปัจจุบัน</span>
-            </button>
-            <button onclick="navigate('pharmacy')" id="nav-pharmacy" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all text-gray-600 hover:bg-purple-50 hover:text-purple-800 text-sm">
-                <i class="ph ph-pill text-xl"></i><span>ระบบเภสัชกรรม (Pharmacy)</span>
-            </button>
-            <button onclick="navigate('add-patient')" id="nav-add-patient" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all text-gray-600 hover:bg-amber-50 hover:text-amber-800 text-sm">
-                <i class="ph ph-user-plus text-xl"></i><span>ลงทะเบียนผู้ป่วยใหม่</span>
-            </button>
-            <div class="pt-3 mt-3 border-t border-amber-100">
-                <button onclick="navigate('discharged')" id="nav-discharged" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all text-gray-600 hover:bg-rose-50 hover:text-rose-800 text-sm">
-                    <i class="ph ph-archive-box text-xl"></i><span>ประวัติ Discharge & สรุปชาร์ต</span>
+            <!-- 2-Tab Switcher: 1. เข้าสู่ระบบ | 2. ลงทะเบียนใหม่ -->
+            <div class="grid grid-cols-2 border-b border-amber-200 bg-amber-50/70">
+                <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')" class="py-3.5 text-xs sm:text-sm font-bold text-amber-900 border-b-3 border-amber-600 bg-white transition-all flex items-center justify-center gap-1.5">
+                    <i class="ph-fill ph-sign-in text-base text-amber-600"></i> 1. เข้าสู่ระบบ
+                </button>
+                <button type="button" id="auth-tab-register" onclick="switchAuthTab('register')" class="py-3.5 text-xs sm:text-sm font-medium text-amber-800/70 hover:text-amber-900 hover:bg-amber-100/40 transition-all flex items-center justify-center gap-1.5">
+                    <i class="ph-fill ph-user-plus text-base"></i> 2. ลงทะเบียนใหม่
                 </button>
             </div>
-        </nav>
 
-        <div class="p-3.5 m-3 border border-red-200 rounded-xl bg-red-50/90 text-center relative z-10">
-            <i class="ph-fill ph-warning-circle text-red-600 text-lg mb-0.5 block"></i>
-            <p class="text-[10px] text-red-800 font-medium leading-relaxed">
-                ไม่อนุญาตให้เผยแพร่ Web app นี้และข้อมูลของผู้ป่วย หากไม่ได้รับอนุญาตจากโรงพยาบาลทับคล้อโดยเด็ดขาด
-            </p>
-        </div>
-        <div class="p-2.5 text-[10px] text-amber-800 font-medium text-center bg-amber-50 border-t border-amber-100 relative z-10 flex items-center justify-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Connected to Supabase v2.1
-        </div>
-    </aside>
+            <!-- TAB 1: LOGIN FORM -->
+            <form id="auth-form-login" onsubmit="handleLoginSubmit(event)" class="p-6 space-y-4">
+                <div class="text-center mb-1">
+                    <h2 class="font-bold text-amber-950 text-base">ลงชื่อเข้าใช้งานระบบเวชระเบียน</h2>
+                    <p class="text-[11px] text-gray-500">กรุณาระบุ Username และ Password เพื่อเข้าถึงข้อมูลผู้ป่วย</p>
+                </div>
 
-    <!-- Mobile/iPad Backdrop Overlay -->
-    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-20 hidden lg:hidden transition-opacity"></div>
+                <div>
+                    <label class="block text-xs font-bold text-amber-950 mb-1">Username (ชื่อผู้ใช้งาน)</label>
+                    <div class="relative">
+                        <i class="ph ph-user absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-600 text-lg"></i>
+                        <input type="text" id="login_username" required autocomplete="username" class="w-full pl-10 pr-3 py-2.5 border border-amber-200 rounded-xl text-sm bg-amber-50/30 focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none transition" placeholder="ระบุ Username...">
+                    </div>
+                </div>
 
-    <!-- Main Workspace -->
-    <main class="flex-1 flex flex-col h-[100dvh] overflow-hidden bg-transparent relative z-10 w-full">
-        <!-- Responsive Header -->
-        <header class="bg-white/90 backdrop-blur-md shadow-xs px-3 sm:px-6 lg:px-8 py-3 flex justify-between items-center z-10 border-b border-amber-100 flex-shrink-0">
-            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <button onclick="toggleSidebar()" class="p-2 -ml-1 rounded-xl bg-amber-50 text-amber-800 hover:bg-amber-100 focus:outline-none lg:hidden flex-shrink-0 active:scale-95 transition">
-                    <i class="ph ph-list text-2xl"></i>
-                </button>
-                <h2 id="page-title" class="text-base sm:text-lg lg:text-xl font-bold text-amber-950 truncate">แดชบอร์ดสรุปผล</h2>
+                <div>
+                    <label class="block text-xs font-bold text-amber-950 mb-1">Password (รหัสผ่าน)</label>
+                    <div class="relative">
+                        <i class="ph ph-lock-key absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-600 text-lg"></i>
+                        <input type="password" id="login_password" required autocomplete="current-password" class="w-full pl-10 pr-10 py-2.5 border border-amber-200 rounded-xl text-sm bg-amber-50/30 focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none transition" placeholder="ระบุ Password...">
+                        <button type="button" onclick="togglePasswordVisibility('login_password', 'login_eye')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-amber-700">
+                            <i id="login_eye" class="ph ph-eye text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" id="btn-login-submit" class="w-full py-3 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition active:scale-[0.99] text-sm flex items-center justify-center gap-2">
+                        <i class="ph-fill ph-sign-in text-lg"></i> เข้าสู่ระบบเวชระเบียน
+                    </button>
+                </div>
+            </form>
+
+            <!-- TAB 2: REGISTER FORM -->
+            <form id="auth-form-register" onsubmit="handleRegisterSubmit(event)" class="hidden p-6 space-y-3.5">
+                <div class="text-center mb-1">
+                    <h2 class="font-bold text-amber-950 text-base">ลงทะเบียนผู้ใช้งานใหม่</h2>
+                    <p class="text-[11px] text-gray-500">สำหรับบุคลากรทางการแพทย์และเจ้าหน้าที่ผู้ได้รับอนุญาต</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-amber-950 mb-1">1. Username <span class="text-[10px] font-normal text-amber-700">(ภาษาอังกฤษและตัวเลขเท่านั้น)</span> *</label>
+                    <div class="relative">
+                        <i class="ph ph-user-circle absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-600 text-lg"></i>
+                        <input type="text" id="reg_username" oninput="onRegUsernameInput(this)" required class="w-full pl-10 pr-3 py-2 border border-amber-200 rounded-xl text-sm bg-amber-50/30 focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none" placeholder="ระบุ Username (A-Z, a-z, 0-9)">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-amber-950 mb-1">2. Password <span class="text-[10px] font-normal text-amber-700">(ภาษาอังกฤษและตัวเลขเท่านั้น)</span> *</label>
+                    <div class="relative">
+                        <i class="ph ph-key absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-600 text-lg"></i>
+                        <input type="password" id="reg_password" oninput="sanitizeAlphaNum(this)" required class="w-full pl-10 pr-10 py-2 border border-amber-200 rounded-xl text-sm bg-amber-50/30 focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none" placeholder="กำหนดรหัสผ่าน (A-Z, a-z, 0-9)">
+                        <button type="button" onclick="togglePasswordVisibility('reg_password', 'reg_eye')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-amber-700">
+                            <i id="reg_eye" class="ph ph-eye text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-amber-950 mb-1">3. ตำแหน่งงาน (Position / Role) *</label>
+                    <div class="relative">
+                        <i class="ph ph-identification-badge absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-600 text-lg"></i>
+                        <input type="text" id="reg_position" required class="w-full pl-10 pr-3 py-2 border border-amber-200 rounded-xl text-sm bg-amber-50/30 focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none" placeholder="เช่น แพทย์เวชศาสตร์ครอบครัว, พยาบาลวิชาชีพ, เภสัชกร">
+                    </div>
+                </div>
+
+                <div>
+                    <label id="reg_code_label" class="block text-xs font-bold text-amber-950 mb-1">4. รหัสรับรอง (Verification Code) *</label>
+                    <div class="relative">
+                        <i class="ph ph-shield-check absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-600 text-lg"></i>
+                        <input type="text" id="reg_code" required class="w-full pl-10 pr-3 py-2 border border-amber-200 rounded-xl text-sm bg-amber-50/30 focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none" placeholder="กรอกรหัสรับรองการลงทะเบียน...">
+                    </div>
+                </div>
+
+                <div class="pt-1">
+                    <button type="submit" id="btn-reg-submit" class="w-full py-3 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition active:scale-[0.99] text-sm flex items-center justify-center gap-2">
+                        <i class="ph-fill ph-check-circle text-lg"></i> ยืนยันการลงทะเบียน
+                    </button>
+                </div>
+            </form>
+
+            <!-- Security Disclaimer Footer -->
+            <div class="px-5 py-3 bg-red-50/90 border-t border-red-100 text-center">
+                <p class="text-[10px] text-red-800 font-medium leading-relaxed">
+                    <i class="ph-fill ph-warning-circle text-red-600"></i> ไม่อนุญาตให้เผยแพร่ Web app นี้และข้อมูลของผู้ป่วย หากไม่ได้รับอนุญาตจากโรงพยาบาลทับคล้อโดยเด็ดขาด
+                </p>
             </div>
-            <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-                <button onclick="openAlertModal()" class="relative p-2 rounded-xl bg-amber-100/80 text-amber-800 hover:bg-amber-200 transition shadow-xs flex items-center justify-center active:scale-95" title="ประวัติแจ้งเตือนการดูแลประจำวัน">
-                    <i class="ph-fill ph-bell-ringing text-xl text-amber-600"></i>
-                    <span id="alert-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 bg-red-600 text-white rounded-full text-[9px] font-bold flex items-center justify-center animate-bounce">0</span>
-                </button>
-                <span class="text-[11px] sm:text-xs lg:text-sm text-amber-900 font-medium bg-amber-50 px-2.5 sm:px-3 py-1.5 rounded-xl border border-amber-200/70 flex items-center shadow-xs">
-                    <i class="ph ph-clock mr-1.5 text-sm sm:text-base text-amber-600"></i> <span id="current-date" class="whitespace-nowrap"></span>
-                </span>
-            </div>
-        </header>
-
-        <!-- Dynamic Scrollable Content -->
-        <div id="app-content" class="flex-1 overflow-y-auto p-3 sm:p-5 lg:p-8 pb-24 sm:pb-20">
-            <!-- Content injected dynamically -->
         </div>
-    </main>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MAIN EMR APPLICATION (HIDDEN UNTIL AUTHENTICATED)                         -->
+    <!-- ========================================================================= -->
+    <div id="main-emr-app" class="hidden w-full h-full flex overflow-hidden">
+        <!-- Sidebar (Responsive: Drawer on Mobile/Tablet Portrait, Fixed on iPad Landscape & Desktop lg+) -->
+        <aside id="sidebar" class="w-72 bg-white shadow-2xl lg:shadow-xl border-r border-amber-100 flex-shrink-0 flex flex-col z-30 transition-transform duration-300 fixed inset-y-0 left-0 transform -translate-x-full lg:relative lg:translate-x-0">
+            <div class="p-5 border-b border-amber-100 flex justify-between items-start bg-gradient-to-br from-amber-50 to-amber-100/60 rounded-br-3xl">
+                <div class="flex items-start gap-3">
+                    <div class="flex flex-col items-center gap-1.5 flex-shrink-0 pt-1">
+                        <i class="ph-fill ph-flower-lotus text-3xl text-amber-600 drop-shadow-sm" title="วัดทับคล้อ"></i>
+                        <div class="w-6 border-t-2 border-amber-300/70 my-0.5"></div>
+                        <i class="ph-fill ph-hospital text-3xl text-amber-600 drop-shadow-sm" title="โรงพยาบาลทับคล้อ"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h1 class="font-bold text-sm leading-tight text-amber-950 break-words">สถานชีวาภิบาลพระภิกษุอาพาธ</h1>
+                        <p class="text-xs text-amber-700 font-medium truncate mt-0.5">วัดทับคล้อ (สวนพระโพธิสัตว์)</p>
+                        <div class="mt-2.5 text-[10px] text-amber-900 leading-snug border-t border-amber-200/80 pt-2">
+                            <span class="font-bold text-amber-800">นพ. ยตนา มาพันธ์สุ</span><br>
+                            แพทย์เวชศาสตร์ครอบครัว<br>โรงพยาบาลทับคล้อ
+                        </div>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg bg-white/80 text-amber-800 hover:bg-amber-200 flex-shrink-0 ml-1 shadow-sm">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Current Logged-in User Card -->
+            <div class="mx-3 mt-3 p-3 rounded-2xl bg-amber-50/90 border border-amber-200/80 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center flex-shrink-0 shadow-xs">
+                        <i class="ph-fill ph-user-circle text-xl"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div id="sidebar-user-name" class="text-xs font-bold text-amber-950 truncate">-</div>
+                        <div id="sidebar-user-pos" class="text-[10px] text-amber-700 truncate">-</div>
+                    </div>
+                </div>
+                <button onclick="handleLogout()" class="p-2 rounded-xl bg-white hover:bg-red-50 text-red-600 border border-amber-200 hover:border-red-200 transition flex-shrink-0" title="ออกจากระบบ">
+                    <i class="ph ph-sign-out text-base"></i>
+                </button>
+            </div>
+
+            <nav class="flex-1 p-3.5 space-y-1.5 overflow-y-auto">
+                <button onclick="navigate('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all text-gray-600 hover:bg-amber-50 hover:text-amber-800 text-sm">
+                    <i class="ph ph-squares-four text-xl"></i><span>แดชบอร์ดสรุปผล</span>
+                </button>
+                <button onclick="navigate('patients')" id="nav-patients" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all text-gray-600 hover:bg-amber-50 hover:text-amber-800 text-sm">
+                    <i class="ph ph-users text-xl"></i><span>รายชื่อผู้ป่วยปัจจุบัน</span>
+                </button>
+                <button onclick="navigate('pharmacy')" id="nav-pharmacy" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all text-gray-600 hover:bg-purple-50 hover:text-purple-800 text-sm">
+                    <i class="ph ph-pill text-xl"></i><span>ระบบเภสัชกรรม (Pharmacy)</span>
+                </button>
+                <button onclick="navigate('add-patient')" id="nav-add-patient" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all text-gray-600 hover:bg-amber-50 hover:text-amber-800 text-sm">
+                    <i class="ph ph-user-plus text-xl"></i><span>ลงทะเบียนผู้ป่วยใหม่</span>
+                </button>
+                <div class="pt-3 mt-3 border-t border-amber-100">
+                    <button onclick="navigate('discharged')" id="nav-discharged" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all text-gray-600 hover:bg-rose-50 hover:text-rose-800 text-sm">
+                        <i class="ph ph-archive-box text-xl"></i><span>ประวัติ Discharge & สรุปชาร์ต</span>
+                    </button>
+                </div>
+            </nav>
+
+            <div class="p-3.5 m-3 border border-red-200 rounded-xl bg-red-50/90 text-center relative z-10">
+                <i class="ph-fill ph-warning-circle text-red-600 text-lg mb-0.5 block"></i>
+                <p class="text-[10px] text-red-800 font-medium leading-relaxed">
+                    ไม่อนุญาตให้เผยแพร่ Web app นี้และข้อมูลของผู้ป่วย หากไม่ได้รับอนุญาตจากโรงพยาบาลทับคล้อโดยเด็ดขาด
+                </p>
+            </div>
+            <div class="p-2.5 text-[10px] text-amber-800 font-medium text-center bg-amber-50 border-t border-amber-100 relative z-10 flex items-center justify-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Connected to Supabase v2.1
+            </div>
+        </aside>
+
+        <!-- Mobile/iPad Backdrop Overlay -->
+        <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-20 hidden lg:hidden transition-opacity"></div>
+
+        <!-- Main Workspace -->
+        <main class="flex-1 flex flex-col h-[100dvh] overflow-hidden bg-transparent relative z-10 w-full">
+            <!-- Responsive Header -->
+            <header class="bg-white/90 backdrop-blur-md shadow-xs px-3 sm:px-6 lg:px-8 py-3 flex justify-between items-center z-10 border-b border-amber-100 flex-shrink-0">
+                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <button onclick="toggleSidebar()" class="p-2 -ml-1 rounded-xl bg-amber-50 text-amber-800 hover:bg-amber-100 focus:outline-none lg:hidden flex-shrink-0 active:scale-95 transition">
+                        <i class="ph ph-list text-2xl"></i>
+                    </button>
+                    <h2 id="page-title" class="text-base sm:text-lg lg:text-xl font-bold text-amber-950 truncate">แดชบอร์ดสรุปผล</h2>
+                </div>
+                <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+                    <button onclick="openAlertModal()" class="relative p-2 rounded-xl bg-amber-100/80 text-amber-800 hover:bg-amber-200 transition shadow-xs flex items-center justify-center active:scale-95" title="ประวัติแจ้งเตือนการดูแลประจำวัน">
+                        <i class="ph-fill ph-bell-ringing text-xl text-amber-600"></i>
+                        <span id="alert-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 bg-red-600 text-white rounded-full text-[9px] font-bold flex items-center justify-center animate-bounce">0</span>
+                    </button>
+                    <span class="text-[11px] sm:text-xs lg:text-sm text-amber-900 font-medium bg-amber-50 px-2.5 sm:px-3 py-1.5 rounded-xl border border-amber-200/70 flex items-center shadow-xs">
+                        <i class="ph ph-clock mr-1.5 text-sm sm:text-base text-amber-600"></i> <span id="current-date" class="whitespace-nowrap"></span>
+                    </span>
+                    <button onclick="handleLogout()" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition" title="ออกจากระบบ">
+                        <i class="ph ph-sign-out text-base"></i> ออก
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dynamic Scrollable Content -->
+            <div id="app-content" class="flex-1 overflow-y-auto p-3 sm:p-5 lg:p-8 pb-24 sm:pb-20">
+                <!-- Content injected dynamically -->
+            </div>
+        </main>
+    </div>
 
     <!-- ALERTS MODAL -->
     <div id="alertModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -289,7 +444,8 @@
             const opts = isMobile 
                 ? { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }
                 : { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
-            document.getElementById('current-date').innerText = now.toLocaleDateString('th-TH', opts);
+            const el = document.getElementById('current-date');
+            if(el) el.innerText = now.toLocaleDateString('th-TH', opts);
         }
         setInterval(updateClock, 1000);
         window.addEventListener('resize', updateClock);
@@ -299,6 +455,347 @@
         const SUPABASE_URL = 'https://hompmaasqrbuwxejswun.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhvbXBtYWFzcXJidXd4ZWpzd3VuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzMjY5NTAsImV4cCI6MjA5NTkwMjk1MH0.QvnuDBUU5g_EZtE3Vkc_1hc7xXmZlvrIR0eFRGqpaQM';
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // =========================================================================
+        // AUTHENTICATION & USER REGISTRATION SYSTEM (Yottana04 Master Logic)
+        // =========================================================================
+        const AUTH_USERS_STORAGE_KEY = 'chewat_emr_users_v1';
+        const AUTH_SESSION_KEY = 'chewat_emr_active_session_v1';
+        let registeredUsersCache = [];
+        let currentUser = null;
+
+        // Normalize user record from Supabase (snake_case) or local cache (camelCase)
+        function normalizeUserRecord(row) {
+            if (!row) return null;
+            return {
+                id: row.id || null,
+                username: row.username,
+                password: row.password,
+                position: row.position,
+                verificationCode: row.verification_code ?? row.verificationCode ?? '',
+                isFirstUser: Boolean(row.is_first_user ?? row.isFirstUser ?? false),
+                createdAt: row.created_at ?? row.createdAt ?? null
+            };
+        }
+
+        // Fetch users from Supabase 'app_users' table and sync with local cache
+        async function loadSystemUsers() {
+            let localUsers = [];
+            try {
+                const rawLocal = JSON.parse(localStorage.getItem(AUTH_USERS_STORAGE_KEY) || '[]');
+                if (Array.isArray(rawLocal)) {
+                    localUsers = rawLocal.map(normalizeUserRecord).filter(Boolean);
+                }
+            } catch (e) {
+                localUsers = [];
+            }
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from('app_users')
+                    .select('*')
+                    .order('created_at', { ascending: true });
+
+                if (error) {
+                    console.warn('Supabase app_users select warning:', error.message);
+                    registeredUsersCache = localUsers;
+                } else if (Array.isArray(data)) {
+                    // Use Supabase as authoritative source when connected
+                    registeredUsersCache = data.map(normalizeUserRecord).filter(Boolean);
+                    localStorage.setItem(AUTH_USERS_STORAGE_KEY, JSON.stringify(registeredUsersCache));
+                }
+            } catch (err) {
+                console.warn('Supabase connection error while loading users:', err);
+                registeredUsersCache = localUsers;
+            }
+
+            updateRegistrationUIState();
+            return registeredUsersCache;
+        }
+
+        // Insert new user into Supabase 'app_users' table and update local cache
+        async function saveSystemUser(newUserObj) {
+            const payload = {
+                username: newUserObj.username,
+                password: newUserObj.password,
+                position: newUserObj.position,
+                verification_code: newUserObj.verificationCode,
+                is_first_user: Boolean(newUserObj.isFirstUser),
+                created_at: newUserObj.createdAt || new Date().toISOString()
+            };
+
+            const { data, error } = await supabaseClient
+                .from('app_users')
+                .insert(payload)
+                .select()
+                .single();
+
+            if (error) {
+                throw new Error(error.message || 'ไม่สามารถบันทึกลงตาราง app_users ใน Supabase ได้');
+            }
+
+            const savedNormalized = normalizeUserRecord(data) || normalizeUserRecord(payload);
+            const existingIdx = registeredUsersCache.findIndex(
+                u => u.username.toLowerCase() === savedNormalized.username.toLowerCase()
+            );
+            if (existingIdx >= 0) {
+                registeredUsersCache[existingIdx] = savedNormalized;
+            } else {
+                registeredUsersCache.push(savedNormalized);
+            }
+            localStorage.setItem(AUTH_USERS_STORAGE_KEY, JSON.stringify(registeredUsersCache));
+            updateRegistrationUIState();
+            return savedNormalized;
+        }
+
+        function getFirstUser() {
+            if (registeredUsersCache.length === 0) return null;
+            return registeredUsersCache.find(u => u.isFirstUser || u.username === 'Yottana04') || registeredUsersCache[0];
+        }
+
+        function updateRegistrationUIState() {
+            const codeInput = document.getElementById('reg_code');
+            const codeLabel = document.getElementById('reg_code_label');
+            if (!codeInput || !codeLabel) return;
+
+            codeLabel.innerHTML = `4. รหัสรับรอง (Verification Code) *`;
+            codeInput.placeholder = 'กรอกรหัสรับรองการลงทะเบียน...';
+            codeInput.required = true;
+        }
+
+        window.switchAuthTab = function(tab) {
+            const loginTab = document.getElementById('auth-tab-login');
+            const regTab = document.getElementById('auth-tab-register');
+            const loginForm = document.getElementById('auth-form-login');
+            const regForm = document.getElementById('auth-form-register');
+
+            if (tab === 'login') {
+                loginTab.className = 'py-3.5 text-xs sm:text-sm font-bold text-amber-900 border-b-3 border-amber-600 bg-white transition-all flex items-center justify-center gap-1.5';
+                regTab.className = 'py-3.5 text-xs sm:text-sm font-medium text-amber-800/70 hover:text-amber-900 hover:bg-amber-100/40 transition-all flex items-center justify-center gap-1.5';
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+            } else {
+                regTab.className = 'py-3.5 text-xs sm:text-sm font-bold text-amber-900 border-b-3 border-amber-600 bg-white transition-all flex items-center justify-center gap-1.5';
+                loginTab.className = 'py-3.5 text-xs sm:text-sm font-medium text-amber-800/70 hover:text-amber-900 hover:bg-amber-100/40 transition-all flex items-center justify-center gap-1.5';
+                regForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+                updateRegistrationUIState();
+            }
+        };
+
+        window.togglePasswordVisibility = function(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('ph-eye', 'ph-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('ph-eye-slash', 'ph-eye');
+            }
+        };
+
+        // Strict English letters and numbers only (A-Z, a-z, 0-9)
+        window.sanitizeAlphaNum = function(inputEl) {
+            const cleaned = inputEl.value.replace(/[^a-zA-Z0-9]/g, '');
+            if (inputEl.value !== cleaned) {
+                inputEl.value = cleaned;
+                showToast('กรอกได้เฉพาะตัวอักษรภาษาอังกฤษ (A-Z, a-z) และตัวเลข (0-9) เท่านั้น', 'info');
+            }
+        };
+
+        window.onRegUsernameInput = function(inputEl) {
+            sanitizeAlphaNum(inputEl);
+        };
+
+        window.handleRegisterSubmit = async function(e) {
+            e.preventDefault();
+            const submitBtn = document.getElementById('btn-reg-submit');
+            if (submitBtn) submitBtn.disabled = true;
+
+            try {
+                await loadSystemUsers();
+
+                const username = document.getElementById('reg_username').value.trim();
+                const password = document.getElementById('reg_password').value.trim();
+                const position = document.getElementById('reg_position').value.trim();
+                const verificationCode = document.getElementById('reg_code').value.trim();
+
+                // 1. Validate English & Numbers only for Username and Password
+                const alphaNumRegex = /^[a-zA-Z0-9]+$/;
+                if (!alphaNumRegex.test(username)) {
+                    showToast('Username ต้องเป็นภาษาอังกฤษและตัวเลขเท่านั้น (ห้ามเว้นวรรคหรืออักขระพิเศษ)', 'error');
+                    return;
+                }
+                if (!alphaNumRegex.test(password)) {
+                    showToast('Password ต้องเป็นภาษาอังกฤษและตัวเลขเท่านั้น (ห้ามเว้นวรรคหรืออักขระพิเศษ)', 'error');
+                    return;
+                }
+                if (!position) {
+                    showToast('กรุณาระบุตำแหน่งงาน', 'error');
+                    return;
+                }
+
+                const firstUser = getFirstUser();
+
+                if (!firstUser) {
+                    // First user registration rules
+                    if (username !== 'Yottana04') {
+                        showToast('ผู้สมัครใช้งานคนแรกของระบบต้องใช้ Username ว่า "Yottana04" เท่านั้น', 'error');
+                        return;
+                    }
+                    if (!verificationCode) {
+                        showToast('กรุณากำหนดรหัสรับรองประจำระบบสำหรับผู้สมัครคนถัดไป', 'error');
+                        return;
+                    }
+
+                    const newUser = {
+                        username: 'Yottana04',
+                        password: password,
+                        position: position,
+                        verificationCode: verificationCode,
+                        isFirstUser: true,
+                        createdAt: new Date().toISOString()
+                    };
+
+                    await saveSystemUser(newUser);
+                    showToast('ลงทะเบียนผู้ดูแลหลัก Yottana04 ลง Supabase สำเร็จ! กรุณาเข้าสู่ระบบ', 'success');
+                    document.getElementById('auth-form-register').reset();
+                    document.getElementById('login_username').value = 'Yottana04';
+                    switchAuthTab('login');
+                } else {
+                    // Subsequent user registration rules
+                    const isDuplicate = registeredUsersCache.some(u => u.username.toLowerCase() === username.toLowerCase());
+                    if (isDuplicate) {
+                        showToast(`Username "${username}" มีผู้ใช้งานแล้ว กรุณาใช้ชื่ออื่น`, 'error');
+                        return;
+                    }
+
+                    if (verificationCode !== firstUser.verificationCode) {
+                        showToast('รหัสรับรองไม่ถูกต้อง! กรุณากรอกรหัสรับรองให้ตรงกับผู้สมัครใช้งานคนแรก', 'error');
+                        return;
+                    }
+
+                    const newUser = {
+                        username: username,
+                        password: password,
+                        position: position,
+                        verificationCode: verificationCode,
+                        isFirstUser: false,
+                        createdAt: new Date().toISOString()
+                    };
+
+                    await saveSystemUser(newUser);
+                    showToast(`ลงทะเบียนผู้ใช้งาน ${username} ลง Supabase สำเร็จ! กรุณาเข้าสู่ระบบ`, 'success');
+                    document.getElementById('auth-form-register').reset();
+                    document.getElementById('login_username').value = username;
+                    switchAuthTab('login');
+                }
+            } catch (err) {
+                showToast('เกิดข้อผิดพลาดในการบันทึกข้อมูลลง Supabase: ' + err.message, 'error');
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        };
+
+        window.handleLoginSubmit = async function(e) {
+            e.preventDefault();
+            const submitBtn = document.getElementById('btn-login-submit');
+            if (submitBtn) submitBtn.disabled = true;
+
+            try {
+                await loadSystemUsers();
+
+                const username = document.getElementById('login_username').value.trim();
+                const password = document.getElementById('login_password').value.trim();
+
+                if (registeredUsersCache.length === 0) {
+                    showToast('ยังไม่มีบัญชีผู้ใช้งานในระบบ กรุณาลงทะเบียนผู้ใช้งานคนแรก (Yottana04) ก่อน', 'error');
+                    switchAuthTab('register');
+                    return;
+                }
+
+                const matchedUser = registeredUsersCache.find(
+                    u => u.username === username && u.password === password
+                );
+
+                if (!matchedUser) {
+                    showToast('Username หรือ Password ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง', 'error');
+                    return;
+                }
+
+                // Authentication Success
+                currentUser = {
+                    username: matchedUser.username,
+                    position: matchedUser.position
+                };
+                sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentUser));
+                enterEMRApplication();
+                showToast(`ยินดีต้อนรับ ${currentUser.username} (${currentUser.position})`, 'success');
+            } catch (err) {
+                showToast('เกิดข้อผิดพลาดในการเข้าสู่ระบบ: ' + err.message, 'error');
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        };
+
+        window.handleLoginSubmit = async function(e) {
+            e.preventDefault();
+            await loadSystemUsers();
+
+            const username = document.getElementById('login_username').value.trim();
+            const password = document.getElementById('login_password').value.trim();
+
+            if (registeredUsersCache.length === 0) {
+                showToast('ยังไม่มีบัญชีผู้ใช้งานในระบบ กรุณาลงทะเบียนผู้ใช้งานคนแรก (Yottana04) ก่อน', 'error');
+                switchAuthTab('register');
+                return;
+            }
+
+            const matchedUser = registeredUsersCache.find(
+                u => u.username === username && u.password === password
+            );
+
+            if (!matchedUser) {
+                showToast('Username หรือ Password ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง', 'error');
+                return;
+            }
+
+            // Authentication Success
+            currentUser = {
+                username: matchedUser.username,
+                position: matchedUser.position
+            };
+            sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentUser));
+            enterEMRApplication();
+            showToast(`ยินดีต้อนรับ ${currentUser.username} (${currentUser.position})`, 'success');
+        };
+
+        function enterEMRApplication() {
+            document.getElementById('auth-gateway').classList.add('hidden');
+            document.getElementById('main-emr-app').classList.remove('hidden');
+
+            if (currentUser) {
+                document.getElementById('sidebar-user-name').innerText = currentUser.username;
+                document.getElementById('sidebar-user-pos').innerText = currentUser.position;
+            }
+
+            navigate('dashboard');
+            fetchInitialData();
+        }
+
+        window.handleLogout = async function() {
+            const confirmed = await showConfirm('คุณต้องการออกจากระบบเวชระเบียนใช่หรือไม่?', 'ออกจากระบบ');
+            if (!confirmed) return;
+
+            currentUser = null;
+            sessionStorage.removeItem(AUTH_SESSION_KEY);
+            document.getElementById('login_password').value = '';
+            document.getElementById('main-emr-app').classList.add('hidden');
+            document.getElementById('auth-gateway').classList.remove('hidden');
+            switchAuthTab('login');
+            showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
+        };
 
         // --- STATE ---
         const state = {
@@ -323,8 +820,9 @@
         const acpGoals = ['CPR', 'ETT', 'Inotrope', 'Bloodtransfusion', 'Antibiotic', 'NGinsertion', 'IVaccess', 'Palliativesurgery'];
         const acpLabels = ['No CPR', 'No ETT', 'No inotrope', 'No blood transfusion', 'No Antibiotic', 'No NG insertion', 'No IV access', 'No Palliative surgery'];
 
-        // --- FETCH DATA ---
+        // --- FETCH DATA (ONLY EXECUTED WHEN AUTHENTICATED) ---
         async function fetchInitialData() {
+            if (!currentUser) return;
             try {
                 const { data: patientsData, error: err1 } = await supabaseClient.from('patients').select('*');
                 if (err1) throw err1;
@@ -375,6 +873,7 @@
         function updateAlertBadge() {
             const unread = parseInt(localStorage.getItem('chewat_unread_count') || '0');
             const badge = document.getElementById('alert-badge');
+            if (!badge) return;
             if (unread > 0) { badge.innerText = unread; badge.classList.remove('hidden'); } 
             else { badge.classList.add('hidden'); }
         }
@@ -456,6 +955,7 @@
 
         // --- ROUTING ---
         function navigate(view, params = {}) {
+            if (!currentUser) return;
             state.currentView = view;
             state.selectedPatientId = params.patientId || null;
             if(params.tab) state.detailTab = params.tab;
@@ -822,7 +1322,7 @@
             const roleLabel = newStatus === 'dispensed' ? 'ผู้จ่ายยา (เภสัชกร)' : 'เจ้าหน้าที่ผู้รับยา';
             let name = await showPrompt(`ยืนยันสถานะใบสั่งยา`, `กรุณากรอกชื่อ ${roleLabel}:`, `ชื่อ ${roleLabel}...`);
             if(name === null) return; 
-            if(name.trim() === '') name = 'ไม่ระบุชื่อ';
+            if(name.trim() === '') name = currentUser ? currentUser.username : 'ไม่ระบุชื่อ';
 
             p.prescriptions[rxIndex].status = newStatus;
             let logMsg = "";
@@ -1020,7 +1520,7 @@
             } catch (error) { showToast('เกิดข้อผิดพลาดในการบันทึก: ' + error.message, 'error'); }
         };
 
-        // --- 5. PATIENT DETAIL VIEW (WITH DISCHARGE SUMMARY & RESPONSIVE TABS) ---
+        // --- 5. PATIENT DETAIL VIEW ---
         function renderPatientDetail(container) {
             const p = state.patients.find(x => x.id === state.selectedPatientId);
             if(!p) { navigate('patients'); return; }
@@ -1319,7 +1819,6 @@
                     }
                 }, 100);
             }
-            // --- NEW FEATURE: DISCHARGE SUMMARY TAB ---
             else if (state.detailTab === 'discharge_summary') {
                 const ds = p.dischargeSummary || {};
                 const records = state.dailyRecords.filter(r => r.patientId === p.id).sort((a,b) => new Date(b.date) - new Date(a.date));
@@ -1331,7 +1830,6 @@
 
                 tabContent = `
                     <div class="space-y-5">
-                        <!-- Status Banner -->
                         <div class="p-4 sm:p-5 rounded-2xl border ${isDischarged ? 'bg-rose-50 border-rose-200' : 'bg-amber-50/80 border-amber-200'} flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                             <div>
                                 <div class="flex items-center gap-2">
@@ -1349,7 +1847,6 @@
                             ` : ''}
                         </div>
 
-                        <!-- Auto-Compiled Clinical Overview Card -->
                         <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4 text-xs grid grid-cols-2 sm:grid-cols-4 gap-3">
                             <div><span class="text-gray-500 block">วันที่รับดูแล:</span><b class="text-gray-900">${formatDateOnly(p.admissionDate)}</b></div>
                             <div><span class="text-gray-500 block">บันทึกอาการสะสม:</span><b class="text-amber-800">${records.length} ครั้ง</b></div>
@@ -1357,7 +1854,6 @@
                             <div><span class="text-gray-500 block">สถานะกู้ชีพ (POLST):</span><b class="${p.polst?.includes('DNR')?'text-red-600':'text-emerald-700'}">${p.polst || '-'}</b></div>
                         </div>
 
-                        <!-- Discharge Summary Form -->
                         <form onsubmit="handleSaveDischargeSummary(event, '${p.id}')" class="space-y-4 bg-white border border-rose-100 rounded-2xl p-4 sm:p-6 shadow-xs">
                             <h4 class="font-bold text-rose-950 text-sm sm:text-base border-b border-rose-100 pb-2.5 flex items-center gap-2">
                                 <i class="ph-fill ph-clipboard-text text-rose-600 text-xl"></i> แบบฟอร์มสรุปเวชระเบียนผู้ป่วย (Discharge Summary)
@@ -1417,7 +1913,7 @@
                                 </div>
                                 <div class="flex items-end">
                                     <label class="flex items-center gap-2.5 cursor-pointer bg-rose-50 border border-rose-200 px-4 py-2.5 rounded-xl w-full">
-                                        <input type="checkbox" id="ds_move_to_discharge" ${!isDischarged ? 'checked' : 'checked'} class="w-4 h-4 text-rose-600 rounded focus:ring-rose-500">
+                                        <input type="checkbox" id="ds_move_to_discharge" checked class="w-4 h-4 text-rose-600 rounded focus:ring-rose-500">
                                         <span class="text-xs font-bold text-rose-900">${isDischarged ? 'บันทึกอัปเดตในประวัติ Discharge' : 'ยืนยันจำหน่ายและย้ายไปประวัติ Discharge ทันที'}</span>
                                     </label>
                                 </div>
@@ -1456,7 +1952,7 @@
                             </div>
                         </div>
 
-                        <!-- Action Buttons (Responsive Wrap) -->
+                        <!-- Action Buttons -->
                         <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full lg:w-auto">
                             <button onclick="navigate('add-patient', {patientId: '${p.id}'})" class="px-3 py-2 bg-amber-50 text-amber-900 rounded-xl text-xs font-bold border border-amber-200 hover:bg-amber-100 transition flex items-center justify-center gap-1.5"><i class="ph ph-pencil-simple text-base"></i> แก้ไขประวัติ</button>
                             <button onclick="exportToWord('${p.id}')" class="px-3 py-2 bg-blue-50 text-blue-700 border border-blue-200 rounded-xl text-xs font-bold hover:bg-blue-100 transition flex items-center justify-center gap-1.5"><i class="ph ph-file-doc text-base"></i> Word</button>
@@ -1654,7 +2150,6 @@
             try {
                 const { error } = await supabaseClient.from('patients').update(updatePayload).eq('id', patientId);
                 if (error) {
-                    // Fallback if dischargeSummary JSONB column isn't created yet in Supabase
                     const fallbackPayload = {
                         status: moveToDischarge ? 'Discharged' : p.status,
                         dischargeDate: disDate,
@@ -1693,7 +2188,8 @@
         window.openPrescriptionModal = function(patientId) {
             window.editingRxPatientId = patientId; window.editingRxIndex = null; window.rxTempList = [];
             document.getElementById('rx_modal_title').innerHTML = '<i class="ph-fill ph-stethoscope text-amber-600 mr-2"></i> สั่งยา / ปรับยาใหม่';
-            document.getElementById('rx_doctor').value = ''; document.getElementById('rx_plan').value = '';
+            document.getElementById('rx_doctor').value = currentUser ? currentUser.username : '';
+            document.getElementById('rx_plan').value = '';
             document.getElementById('rx_next_appt_date').value = ''; document.getElementById('rx_next_appt_note').value = '';
             renderRxTempList(); document.getElementById('rxModal').classList.remove('hidden');
         };
@@ -1703,7 +2199,8 @@
             window.editingRxPatientId = patientId; window.editingRxIndex = null; 
             window.rxTempList = p.medicationsList ? p.medicationsList.map(m => ({medName: m.name, dose: m.dosage, freq: m.frequency, qty: m.qty || '-'})) : [];
             document.getElementById('rx_modal_title').innerHTML = '<i class="ph-fill ph-arrows-clockwise text-teal-600 mr-2"></i> Remed (สั่งจ่ายจากยาชุดปัจจุบัน)';
-            document.getElementById('rx_doctor').value = ''; document.getElementById('rx_plan').value = 'Remedication (สั่งจ่ายยาเดิมต่อเนื่อง)';
+            document.getElementById('rx_doctor').value = currentUser ? currentUser.username : '';
+            document.getElementById('rx_plan').value = 'Remedication (สั่งจ่ายยาเดิมต่อเนื่อง)';
             document.getElementById('rx_next_appt_date').value = ''; document.getElementById('rx_next_appt_note').value = '';
             renderRxTempList(); document.getElementById('rxModal').classList.remove('hidden');
         };
@@ -1715,7 +2212,8 @@
             window.editingRxPatientId = patientId; window.editingRxIndex = null; 
             window.rxTempList = JSON.parse(JSON.stringify(rx.items)); 
             document.getElementById('rx_modal_title').innerHTML = '<i class="ph-fill ph-copy text-teal-600 mr-2"></i> สั่งยาซ้ำ (อิงวันที่ ' + formatDateOnly(rx.date) + ')';
-            document.getElementById('rx_doctor').value = ''; document.getElementById('rx_plan').value = 'สั่งยาซ้ำ อิงตามใบสั่งยาเดิมวันที่ ' + formatDateOnly(rx.date);
+            document.getElementById('rx_doctor').value = currentUser ? currentUser.username : '';
+            document.getElementById('rx_plan').value = 'สั่งยาซ้ำ อิงตามใบสั่งยาเดิมวันที่ ' + formatDateOnly(rx.date);
             document.getElementById('rx_next_appt_date').value = ''; document.getElementById('rx_next_appt_note').value = '';
             renderRxTempList(); document.getElementById('rxModal').classList.remove('hidden');
         };
@@ -1842,7 +2340,8 @@
         };
 
         window.openAcpModal = function() {
-            document.getElementById('acp_date').value = new Date().toISOString().split('T')[0]; document.getElementById('acp_recorder').value = '';
+            document.getElementById('acp_date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('acp_recorder').value = currentUser ? `${currentUser.username} (${currentUser.position})` : '';
             acpGoals.forEach(id => { document.getElementById('acp_No' + id).checked = false; });
             document.getElementById('acp_note').value = ''; document.getElementById('acpModal').classList.remove('hidden');
         };
@@ -1878,7 +2377,8 @@
             window.editingRecordId = null; document.getElementById('dr_modal_title').innerHTML = "<i class='ph-fill ph-note-pencil text-amber-600 mr-2'></i> เพิ่มบันทึกอาการ";
             const now = new Date(); now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
             document.getElementById('dr_date').value = now.toISOString().slice(0,16);
-            document.getElementById('dr_recorder').value = ""; document.getElementById('dr_bp').value = ""; document.getElementById('dr_hr').value = ""; document.getElementById('dr_rr').value = ""; document.getElementById('dr_temp').value = ""; document.getElementById('dr_o2').value = "";
+            document.getElementById('dr_recorder').value = currentUser ? `${currentUser.username} (${currentUser.position})` : "";
+            document.getElementById('dr_bp').value = ""; document.getElementById('dr_hr').value = ""; document.getElementById('dr_rr').value = ""; document.getElementById('dr_temp').value = ""; document.getElementById('dr_o2').value = "";
             document.getElementById('dr_pain').value = 0; document.getElementById('dr_dyspnea').value = 0; document.getElementById('dr_dep').value = 0; document.getElementById('dr_cons').value = 0;
             document.getElementById('dr_note_doctor').value = ""; document.getElementById('dr_note_nurse').value = ""; document.getElementById('dr_note_pt').value = ""; document.getElementById('dr_note_other').value = "";
             document.getElementById('dailyRecordModal').classList.remove('hidden');
@@ -1945,7 +2445,6 @@
         function generatePatientReportHTML(p) {
             const hasAllergy = p.allergies && p.allergies.trim() !== '' && p.allergies.trim() !== '-';
             const medsList = p.medicationsList || [];
-            const rxList = [...(p.prescriptions || [])].sort((a,b) => new Date(b.date) - new Date(a.date));
             const ptRecords = state.dailyRecords.filter(r => r.patientId === p.id).sort((a,b) => new Date(b.date) - new Date(a.date));
             const acpList = p.acpRecords || [];
             const hospRecords = p.hospitalRecords || [];
@@ -1953,8 +2452,6 @@
 
             return `
             <div style="font-family: 'Prompt', sans-serif; color: #1f2937; padding: 20px; width: 730px; background: white; margin: auto; box-sizing: border-box;">
-                
-                <!-- PAGE 1: DEMOGRAPHICS, DISCHARGE SUMMARY (IF ANY), CARE CONTACT & CLINICAL HISTORY -->
                 <div style="min-height: 960px; position: relative;">
                     <div style="text-align: center; border-bottom: 3px solid #d97706; padding-bottom: 12px; margin-bottom: 20px;">
                         <h1 style="font-size: 20px; font-weight: bold; color: #78350f; margin: 0; line-height: 1.3;">เวชระเบียนผู้ป่วยและสรุปผลการดูแลชีวาภิบาล (Medical & Discharge Summary)</h1>
@@ -2052,7 +2549,6 @@
 
                 <div class="html2pdf__page-break" style="page-break-before: always;"></div>
 
-                <!-- PAGE 2: ACP & LAB TESTS -->
                 <div style="min-height: 960px; position: relative; padding-top: 10px;">
                     <div style="text-align: center; border-bottom: 3px solid #d97706; padding-bottom: 10px; margin-bottom: 20px;">
                         <h2 style="font-size: 17px; font-weight: bold; color: #78350f; margin: 0;">แผนการดูแลล่วงหน้า (ACP) และผลตรวจทางห้องปฏิบัติการ</h2>
@@ -2119,7 +2615,6 @@
 
                 <div class="html2pdf__page-break" style="page-break-before: always;"></div>
 
-                <!-- PAGE 3: MEDICATIONS & DAILY RECORDS -->
                 <div style="min-height: 960px; position: relative; padding-top: 10px;">
                     <div style="text-align: center; border-bottom: 3px solid #d97706; padding-bottom: 10px; margin-bottom: 20px;">
                         <h2 style="font-size: 17px; font-weight: bold; color: #78350f; margin: 0;">รายการยาและการติดตามอาการรายวัน (Medications & MDT Logs)</h2>
@@ -2276,8 +2771,25 @@
             showToast('ส่งออกไฟล์ Excel เรียบร้อยแล้ว', 'success');
         };
 
-        // --- INIT ---
-        window.onload = () => { navigate('dashboard'); fetchInitialData(); };
+        // --- INIT ON WINDOW LOAD ---
+        window.onload = async () => {
+            await loadSystemUsers();
+            // Check if user already has an active session in this browser tab
+            const savedSession = sessionStorage.getItem(AUTH_SESSION_KEY);
+            if (savedSession) {
+                try {
+                    const parsed = JSON.parse(savedSession);
+                    const validUser = registeredUsersCache.find(u => u.username === parsed.username);
+                    if (validUser) {
+                        currentUser = { username: validUser.username, position: validUser.position };
+                        enterEMRApplication();
+                        return;
+                    }
+                } catch (e) {}
+            }
+            // Otherwise stay on the Login / Register screen
+            switchAuthTab('login');
+        };
     </script>
 </body>
 </html>
