@@ -169,7 +169,7 @@
             </form>
 
             <!-- TAB 2: REGISTER FORM -->
-            <form id="auth-form-register" onsubmit="handleRegisterSubmit(event)" class="hidden p-6 space-y-3.5">
+            <form id="auth-form-register" onsubmit="handleRegisterSubmit(event)" class="hidden p-6 space-y-3">
                 <div class="text-center mb-1">
                     <h2 class="font-bold text-amber-950 text-base">ลงทะเบียนผู้ใช้งานใหม่</h2>
                     <p class="text-[11px] text-gray-500">สำหรับบุคลากรทางการแพทย์และเจ้าหน้าที่ผู้ได้รับอนุญาต</p>
@@ -195,7 +195,15 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-amber-950 mb-1">3. ตำแหน่งงาน (Position / Role) *</label>
+                    <label class="block text-xs font-bold text-amber-950 mb-1">3. ชื่อ-นามสกุล (Full Name) *</label>
+                    <div class="relative">
+                        <i class="ph ph-user-list absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-600 text-lg"></i>
+                        <input type="text" id="reg_fullname" required class="w-full pl-10 pr-3 py-2 border border-amber-200 rounded-xl text-sm bg-amber-50/30 focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none" placeholder="เช่น นพ. ยตนา มาพันธ์สุ, พว. สมหญิง ใจดี">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-amber-950 mb-1">4. ตำแหน่งงาน (Position / Role) *</label>
                     <div class="relative">
                         <i class="ph ph-identification-badge absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-600 text-lg"></i>
                         <input type="text" id="reg_position" required class="w-full pl-10 pr-3 py-2 border border-amber-200 rounded-xl text-sm bg-amber-50/30 focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none" placeholder="เช่น แพทย์เวชศาสตร์ครอบครัว, พยาบาลวิชาชีพ, เภสัชกร">
@@ -203,7 +211,7 @@
                 </div>
 
                 <div>
-                    <label id="reg_code_label" class="block text-xs font-bold text-amber-950 mb-1">4. รหัสรับรอง (Verification Code) *</label>
+                    <label id="reg_code_label" class="block text-xs font-bold text-amber-950 mb-1">5. รหัสรับรอง (Verification Code) *</label>
                     <div class="relative">
                         <i class="ph ph-shield-check absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-600 text-lg"></i>
                         <input type="text" id="reg_code" required class="w-full pl-10 pr-3 py-2 border border-amber-200 rounded-xl text-sm bg-amber-50/30 focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none" placeholder="กรอกรหัสรับรองการลงทะเบียน...">
@@ -296,7 +304,7 @@
                 </p>
             </div>
             <div class="p-2.5 text-[10px] text-amber-800 font-medium text-center bg-amber-50 border-t border-amber-100 relative z-10 flex items-center justify-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Connected to Supabase v2.1
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Connected to Supabase v2.2
             </div>
         </aside>
 
@@ -407,14 +415,14 @@
             });
         }
 
-        function showPrompt(title, message, placeholder = 'กรอกข้อมูล...') {
+        function showPrompt(title, message, placeholder = 'กรอกข้อมูล...', defaultValue = '') {
             return new Promise((resolve) => {
                 const modal = document.getElementById('customPromptModal');
                 const input = document.getElementById('prompt-input');
                 document.getElementById('prompt-title').innerText = title;
                 document.getElementById('prompt-message').innerText = message;
                 input.placeholder = placeholder;
-                input.value = '';
+                input.value = defaultValue;
                 modal.classList.remove('hidden');
                 setTimeout(() => input.focus(), 100);
 
@@ -453,24 +461,33 @@
 
         // --- SUPABASE SETUP ---
         const SUPABASE_URL = 'https://hompmaasqrbuwxejswun.supabase.co';
-        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhvbXBtYWFzcXJidXd4ZWpzd3VuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzMjY5NTAsImV4cCI6MjA5NTkwMjk1MH0.QvnuDBUU5g_EZtE3Vkc_1hc7xXmZlvrIR0eFRGqpaQM';
-        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_CMCOjWhGLdOrOw7LCYgnOw_l6t72JMq';
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
         // =========================================================================
         // AUTHENTICATION & USER REGISTRATION SYSTEM (Yottana04 Master Logic)
         // =========================================================================
-        const AUTH_USERS_STORAGE_KEY = 'chewat_emr_users_v1';
-        const AUTH_SESSION_KEY = 'chewat_emr_active_session_v1';
+        const AUTH_USERS_STORAGE_KEY = 'chewat_emr_users_v2';
+        const AUTH_SESSION_KEY = 'chewat_emr_active_session_v2';
         let registeredUsersCache = [];
         let currentUser = null;
+
+        // Helper to get primary display name (Full Name first, fallback to Username)
+        function getUserDisplayName(userObj = currentUser) {
+            if (!userObj) return '';
+            return (userObj.fullName && userObj.fullName.trim() !== '') ? userObj.fullName.trim() : userObj.username;
+        }
 
         // Normalize user record from Supabase (snake_case) or local cache (camelCase)
         function normalizeUserRecord(row) {
             if (!row) return null;
+            const uname = row.username || '';
+            const fname = row.full_name ?? row.fullName ?? '';
             return {
                 id: row.id || null,
-                username: row.username,
+                username: uname,
                 password: row.password,
+                fullName: fname || uname,
                 position: row.position,
                 verificationCode: row.verification_code ?? row.verificationCode ?? '',
                 isFirstUser: Boolean(row.is_first_user ?? row.isFirstUser ?? false),
@@ -500,7 +517,6 @@
                     console.warn('Supabase app_users select warning:', error.message);
                     registeredUsersCache = localUsers;
                 } else if (Array.isArray(data)) {
-                    // Use Supabase as authoritative source when connected
                     registeredUsersCache = data.map(normalizeUserRecord).filter(Boolean);
                     localStorage.setItem(AUTH_USERS_STORAGE_KEY, JSON.stringify(registeredUsersCache));
                 }
@@ -518,6 +534,7 @@
             const payload = {
                 username: newUserObj.username,
                 password: newUserObj.password,
+                full_name: newUserObj.fullName,
                 position: newUserObj.position,
                 verification_code: newUserObj.verificationCode,
                 is_first_user: Boolean(newUserObj.isFirstUser),
@@ -558,7 +575,7 @@
             const codeLabel = document.getElementById('reg_code_label');
             if (!codeInput || !codeLabel) return;
 
-            codeLabel.innerHTML = `4. รหัสรับรอง (Verification Code) *`;
+            codeLabel.innerHTML = `5. รหัสรับรอง (Verification Code) *`;
             codeInput.placeholder = 'กรอกรหัสรับรองการลงทะเบียน...';
             codeInput.required = true;
         }
@@ -618,6 +635,7 @@
 
                 const username = document.getElementById('reg_username').value.trim();
                 const password = document.getElementById('reg_password').value.trim();
+                const fullName = document.getElementById('reg_fullname').value.trim();
                 const position = document.getElementById('reg_position').value.trim();
                 const verificationCode = document.getElementById('reg_code').value.trim();
 
@@ -629,6 +647,10 @@
                 }
                 if (!alphaNumRegex.test(password)) {
                     showToast('Password ต้องเป็นภาษาอังกฤษและตัวเลขเท่านั้น (ห้ามเว้นวรรคหรืออักขระพิเศษ)', 'error');
+                    return;
+                }
+                if (!fullName) {
+                    showToast('กรุณาระบุชื่อ-นามสกุล', 'error');
                     return;
                 }
                 if (!position) {
@@ -652,6 +674,7 @@
                     const newUser = {
                         username: 'Yottana04',
                         password: password,
+                        fullName: fullName,
                         position: position,
                         verificationCode: verificationCode,
                         isFirstUser: true,
@@ -659,7 +682,7 @@
                     };
 
                     await saveSystemUser(newUser);
-                    showToast('ลงทะเบียนผู้ดูแลหลัก Yottana04 ลง Supabase สำเร็จ! กรุณาเข้าสู่ระบบ', 'success');
+                    showToast(`ลงทะเบียนผู้ดูแลหลัก ${fullName} (Yottana04) สำเร็จ! กรุณาเข้าสู่ระบบ`, 'success');
                     document.getElementById('auth-form-register').reset();
                     document.getElementById('login_username').value = 'Yottana04';
                     switchAuthTab('login');
@@ -679,6 +702,7 @@
                     const newUser = {
                         username: username,
                         password: password,
+                        fullName: fullName,
                         position: position,
                         verificationCode: verificationCode,
                         isFirstUser: false,
@@ -686,7 +710,7 @@
                     };
 
                     await saveSystemUser(newUser);
-                    showToast(`ลงทะเบียนผู้ใช้งาน ${username} ลง Supabase สำเร็จ! กรุณาเข้าสู่ระบบ`, 'success');
+                    showToast(`ลงทะเบียนผู้ใช้งาน ${fullName} สำเร็จ! กรุณาเข้าสู่ระบบ`, 'success');
                     document.getElementById('auth-form-register').reset();
                     document.getElementById('login_username').value = username;
                     switchAuthTab('login');
@@ -727,11 +751,12 @@
                 // Authentication Success
                 currentUser = {
                     username: matchedUser.username,
+                    fullName: matchedUser.fullName || matchedUser.username,
                     position: matchedUser.position
                 };
                 sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentUser));
                 enterEMRApplication();
-                showToast(`ยินดีต้อนรับ ${currentUser.username} (${currentUser.position})`, 'success');
+                showToast(`ยินดีต้อนรับ ${getUserDisplayName(currentUser)} (${currentUser.position})`, 'success');
             } catch (err) {
                 showToast('เกิดข้อผิดพลาดในการเข้าสู่ระบบ: ' + err.message, 'error');
             } finally {
@@ -739,45 +764,13 @@
             }
         };
 
-        window.handleLoginSubmit = async function(e) {
-            e.preventDefault();
-            await loadSystemUsers();
-
-            const username = document.getElementById('login_username').value.trim();
-            const password = document.getElementById('login_password').value.trim();
-
-            if (registeredUsersCache.length === 0) {
-                showToast('ยังไม่มีบัญชีผู้ใช้งานในระบบ กรุณาลงทะเบียนผู้ใช้งานคนแรก (Yottana04) ก่อน', 'error');
-                switchAuthTab('register');
-                return;
-            }
-
-            const matchedUser = registeredUsersCache.find(
-                u => u.username === username && u.password === password
-            );
-
-            if (!matchedUser) {
-                showToast('Username หรือ Password ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง', 'error');
-                return;
-            }
-
-            // Authentication Success
-            currentUser = {
-                username: matchedUser.username,
-                position: matchedUser.position
-            };
-            sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentUser));
-            enterEMRApplication();
-            showToast(`ยินดีต้อนรับ ${currentUser.username} (${currentUser.position})`, 'success');
-        };
-
         function enterEMRApplication() {
             document.getElementById('auth-gateway').classList.add('hidden');
             document.getElementById('main-emr-app').classList.remove('hidden');
 
             if (currentUser) {
-                document.getElementById('sidebar-user-name').innerText = currentUser.username;
-                document.getElementById('sidebar-user-pos').innerText = currentUser.position;
+                document.getElementById('sidebar-user-name').innerText = getUserDisplayName(currentUser);
+                document.getElementById('sidebar-user-pos').innerText = `${currentUser.position} (@${currentUser.username})`;
             }
 
             navigate('dashboard');
@@ -1320,9 +1313,10 @@
             if(rxIndex === -1) return;
 
             const roleLabel = newStatus === 'dispensed' ? 'ผู้จ่ายยา (เภสัชกร)' : 'เจ้าหน้าที่ผู้รับยา';
-            let name = await showPrompt(`ยืนยันสถานะใบสั่งยา`, `กรุณากรอกชื่อ ${roleLabel}:`, `ชื่อ ${roleLabel}...`);
+            const defaultOperator = getUserDisplayName();
+            let name = await showPrompt(`ยืนยันสถานะใบสั่งยา`, `กรุณากรอกชื่อ-นามสกุล ${roleLabel}:`, `ชื่อ-นามสกุล ${roleLabel}...`, defaultOperator);
             if(name === null) return; 
-            if(name.trim() === '') name = currentUser ? currentUser.username : 'ไม่ระบุชื่อ';
+            if(name.trim() === '') name = defaultOperator || 'ไม่ระบุชื่อ';
 
             p.prescriptions[rxIndex].status = newStatus;
             let logMsg = "";
@@ -1488,6 +1482,7 @@
             const idInput = document.getElementById('f_id').value;
             const newId = idInput ? idInput : 'P' + Math.floor(Math.random() * 10000).toString().padStart(4, '0');
             const oldP = state.patients.find(x => x.id === idInput) || {};
+            const operatorName = getUserDisplayName();
 
             const newData = {
                 id: newId, hn: document.getElementById('f_hn').value, name: document.getElementById('f_name').value,
@@ -1513,7 +1508,7 @@
                     if (fallbackError) throw fallbackError;
                 }
                 const actName = idInput ? "แก้ไขข้อมูลคนไข้" : "ลงทะเบียนพระภิกษุอาพาธรายใหม่";
-                triggerNotification(actName, `ดำเนินการปรับปรุงแฟ้มประวัติ ${newData.name} (HN: ${newData.hn}) เรียบร้อยแล้ว`, 'update');
+                triggerNotification(actName, `${operatorName} ดำเนินการปรับปรุงแฟ้มประวัติ ${newData.name} (HN: ${newData.hn}) เรียบร้อยแล้ว`, 'update');
                 showToast('บันทึกข้อมูลผู้ป่วยสำเร็จ!', 'success');
                 await fetchInitialData();
                 navigate('patient-detail', {patientId: newId});
@@ -1827,6 +1822,7 @@
                 const defaultHospitalCourse = ds.hospitalCourse || (records.length > 0 ? `รับดูแลต่อเนื่องที่สถานชีวาภิบาลรวม ${calculateLOS(p.admissionDate, p.dischargeDate)} มีบันทึกการติดตามอาการทั้งหมด ${records.length} ครั้ง อาการล่าสุด: Pain ${latestRec.pain ?? '-'}/10, Dyspnea ${latestRec.dyspnea ?? '-'}/10` : '');
                 const defaultHomeMeds = ds.homeMedications || (medsList.length > 0 ? medsList.map(m => `- ${m.name} ${m.dosage} (${m.frequency}) [จำนวน: ${m.qty || '-'}]`).join('\n') : 'ไม่มียาต่อเนื่อง');
                 const defaultDate = p.dischargeDate ? p.dischargeDate.split('T')[0] : new Date().toISOString().split('T')[0];
+                const defaultSummarizer = ds.summarizedBy || getUserDisplayName() || 'นพ. ยตนา มาพันธ์สุ';
 
                 tabContent = `
                     <div class="space-y-5">
@@ -1909,7 +1905,7 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                                 <div>
                                     <label class="block text-xs font-bold text-gray-700 mb-1">แพทย์ / ผู้สรุปเวชระเบียน *</label>
-                                    <input type="text" id="ds_summarized_by" value="${ds.summarizedBy || 'นพ. ยตนา มาพันธ์สุ'}" class="w-full border border-gray-200 rounded-xl p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 outline-none" required>
+                                    <input type="text" id="ds_summarized_by" value="${defaultSummarizer}" class="w-full border border-gray-200 rounded-xl p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 outline-none" required>
                                 </div>
                                 <div class="flex items-end">
                                     <label class="flex items-center gap-2.5 cursor-pointer bg-rose-50 border border-rose-200 px-4 py-2.5 rounded-xl w-full">
@@ -1979,7 +1975,7 @@
                         ${hasAllergy ? `<div class="bg-red-50 text-red-700 p-3 rounded-xl mb-4 text-xs font-bold border border-red-200"><i class="ph-fill ph-warning-circle mr-1"></i> ผู้ป่วยแพ้ยา: ${p.allergies}</div>` : ''}
                         
                         <form onsubmit="handleSaveRx(event)" class="space-y-4">
-                            <div><label class="block text-xs font-bold text-gray-700 mb-1">ชื่อแพทย์ผู้สั่ง (หรือผู้แก้ไข)</label><input type="text" id="rx_doctor" class="w-full border border-amber-200 p-2.5 rounded-xl text-xs sm:text-sm bg-amber-50/30 outline-none focus:ring-2 focus:ring-amber-500" required></div>
+                            <div><label class="block text-xs font-bold text-gray-700 mb-1">ชื่อ-นามสกุล แพทย์ผู้สั่ง (หรือผู้แก้ไข)</label><input type="text" id="rx_doctor" class="w-full border border-amber-200 p-2.5 rounded-xl text-xs sm:text-sm bg-amber-50/30 outline-none focus:ring-2 focus:ring-amber-500" required></div>
                             
                             <div class="border border-amber-200 rounded-2xl p-3.5 bg-amber-50">
                                 <label class="block text-xs font-bold text-amber-900 mb-2.5"><i class="ph-fill ph-pills text-amber-600 mr-1"></i> จัดการรายการยา</label>
@@ -2019,7 +2015,7 @@
                         <form onsubmit="handleSaveDailyRecord(event, '${p.id}')" class="space-y-4">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div><label class="block text-xs font-bold text-gray-700 mb-1">วันที่เวลา</label><input type="datetime-local" id="dr_date" class="w-full border border-amber-200 rounded-xl p-2.5 text-xs sm:text-sm bg-amber-50/30" required></div>
-                                <div><label class="block text-xs font-bold text-gray-700 mb-1">ผู้บันทึก</label><input type="text" id="dr_recorder" class="w-full border border-amber-200 rounded-xl p-2.5 text-xs sm:text-sm bg-amber-50/30" required></div>
+                                <div><label class="block text-xs font-bold text-gray-700 mb-1">ผู้บันทึก (ชื่อ-นามสกุล)</label><input type="text" id="dr_recorder" class="w-full border border-amber-200 rounded-xl p-2.5 text-xs sm:text-sm bg-amber-50/30" required></div>
                             </div>
                             <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-100">
                                 <h4 class="text-xs sm:text-sm font-bold text-amber-950 mb-2.5"><i class="ph-fill ph-heartbeat text-red-500 mr-1"></i> Vital Signs</h4>
@@ -2081,7 +2077,7 @@
                         <form onsubmit="handleSaveAcp(event)" class="space-y-4">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div><label class="block text-xs font-bold text-gray-700 mb-1">วันที่ประเมิน</label><input type="date" id="acp_date" class="w-full border border-amber-200 p-2.5 rounded-xl text-xs sm:text-sm bg-amber-50/30" required></div>
-                                <div><label class="block text-xs font-bold text-gray-700 mb-1">ผู้บันทึก</label><input type="text" id="acp_recorder" class="w-full border border-amber-200 p-2.5 rounded-xl text-xs sm:text-sm bg-amber-50/30" required></div>
+                                <div><label class="block text-xs font-bold text-gray-700 mb-1">ผู้บันทึก (ชื่อ-นามสกุล)</label><input type="text" id="acp_recorder" class="w-full border border-amber-200 p-2.5 rounded-xl text-xs sm:text-sm bg-amber-50/30" required></div>
                             </div>
                             <div class="bg-amber-50/80 p-4 rounded-2xl border border-amber-200">
                                 <label class="block text-xs font-bold text-amber-950 mb-3 border-b border-amber-200 pb-1.5">เป้าหมายการรักษาล่วงหน้า (ติ๊กเพื่อ <span class="text-red-600">ปฏิเสธ</span>)</label>
@@ -2188,7 +2184,7 @@
         window.openPrescriptionModal = function(patientId) {
             window.editingRxPatientId = patientId; window.editingRxIndex = null; window.rxTempList = [];
             document.getElementById('rx_modal_title').innerHTML = '<i class="ph-fill ph-stethoscope text-amber-600 mr-2"></i> สั่งยา / ปรับยาใหม่';
-            document.getElementById('rx_doctor').value = currentUser ? currentUser.username : '';
+            document.getElementById('rx_doctor').value = getUserDisplayName();
             document.getElementById('rx_plan').value = '';
             document.getElementById('rx_next_appt_date').value = ''; document.getElementById('rx_next_appt_note').value = '';
             renderRxTempList(); document.getElementById('rxModal').classList.remove('hidden');
@@ -2199,7 +2195,7 @@
             window.editingRxPatientId = patientId; window.editingRxIndex = null; 
             window.rxTempList = p.medicationsList ? p.medicationsList.map(m => ({medName: m.name, dose: m.dosage, freq: m.frequency, qty: m.qty || '-'})) : [];
             document.getElementById('rx_modal_title').innerHTML = '<i class="ph-fill ph-arrows-clockwise text-teal-600 mr-2"></i> Remed (สั่งจ่ายจากยาชุดปัจจุบัน)';
-            document.getElementById('rx_doctor').value = currentUser ? currentUser.username : '';
+            document.getElementById('rx_doctor').value = getUserDisplayName();
             document.getElementById('rx_plan').value = 'Remedication (สั่งจ่ายยาเดิมต่อเนื่อง)';
             document.getElementById('rx_next_appt_date').value = ''; document.getElementById('rx_next_appt_note').value = '';
             renderRxTempList(); document.getElementById('rxModal').classList.remove('hidden');
@@ -2212,7 +2208,7 @@
             window.editingRxPatientId = patientId; window.editingRxIndex = null; 
             window.rxTempList = JSON.parse(JSON.stringify(rx.items)); 
             document.getElementById('rx_modal_title').innerHTML = '<i class="ph-fill ph-copy text-teal-600 mr-2"></i> สั่งยาซ้ำ (อิงวันที่ ' + formatDateOnly(rx.date) + ')';
-            document.getElementById('rx_doctor').value = currentUser ? currentUser.username : '';
+            document.getElementById('rx_doctor').value = getUserDisplayName();
             document.getElementById('rx_plan').value = 'สั่งยาซ้ำ อิงตามใบสั่งยาเดิมวันที่ ' + formatDateOnly(rx.date);
             document.getElementById('rx_next_appt_date').value = ''; document.getElementById('rx_next_appt_note').value = '';
             renderRxTempList(); document.getElementById('rxModal').classList.remove('hidden');
@@ -2225,7 +2221,8 @@
             window.editingRxPatientId = patientId; window.editingRxIndex = rxIndex;
             window.rxTempList = JSON.parse(JSON.stringify(rx.items));
             document.getElementById('rx_modal_title').innerHTML = '<i class="ph-fill ph-pencil-simple text-amber-600 mr-2"></i> แก้ไขใบสั่งยา';
-            document.getElementById('rx_doctor').value = rx.doctor || ''; document.getElementById('rx_plan').value = rx.plan || '';
+            document.getElementById('rx_doctor').value = getUserDisplayName() || rx.doctor || '';
+            document.getElementById('rx_plan').value = rx.plan || '';
             document.getElementById('rx_next_appt_date').value = rx.appointmentDate ? rx.appointmentDate.split('T')[0] : '';
             document.getElementById('rx_next_appt_note').value = rx.appointmentNote || '';
             renderRxTempList(); document.getElementById('rxModal').classList.remove('hidden');
@@ -2313,6 +2310,7 @@
         window.handleSaveHospital = async function(e) {
             e.preventDefault();
             const patientId = state.selectedPatientId; const p = state.patients.find(x => x.id === patientId);
+            const operatorName = getUserDisplayName();
             let records = p.hospitalRecords || [];
             const newHosp = {
                 id: 'HOSP' + Date.now(), date: document.getElementById('hosp_date').value, diagnosis: document.getElementById('hosp_dx').value,
@@ -2323,7 +2321,7 @@
             try {
                 const { error } = await supabaseClient.from('patients').update({ hospitalRecords: records }).eq('id', patientId);
                 if (error) throw error;
-                triggerNotification(`อัปเดตประวัติ รพ.: ${p.name}`, `เพิ่มบันทึกประวัติการรักษาจาก รพ.ทับคล้อ เมื่อวันที่ ${formatDateOnly(newHosp.date)}`, 'update');
+                triggerNotification(`อัปเดตประวัติ รพ.: ${p.name}`, `${operatorName} เพิ่มบันทึกประวัติการรักษาจาก รพ.ทับคล้อ เมื่อวันที่ ${formatDateOnly(newHosp.date)}`, 'update');
                 showToast('บันทึกประวัติโรงพยาบาลเรียบร้อย', 'success');
                 document.getElementById('hospitalModal').classList.add('hidden'); await fetchInitialData();
             } catch (err) { showToast('Error: ' + err.message, 'error'); }
@@ -2341,7 +2339,7 @@
 
         window.openAcpModal = function() {
             document.getElementById('acp_date').value = new Date().toISOString().split('T')[0];
-            document.getElementById('acp_recorder').value = currentUser ? `${currentUser.username} (${currentUser.position})` : '';
+            document.getElementById('acp_recorder').value = getUserDisplayName();
             acpGoals.forEach(id => { document.getElementById('acp_No' + id).checked = false; });
             document.getElementById('acp_note').value = ''; document.getElementById('acpModal').classList.remove('hidden');
         };
@@ -2377,7 +2375,7 @@
             window.editingRecordId = null; document.getElementById('dr_modal_title').innerHTML = "<i class='ph-fill ph-note-pencil text-amber-600 mr-2'></i> เพิ่มบันทึกอาการ";
             const now = new Date(); now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
             document.getElementById('dr_date').value = now.toISOString().slice(0,16);
-            document.getElementById('dr_recorder').value = currentUser ? `${currentUser.username} (${currentUser.position})` : "";
+            document.getElementById('dr_recorder').value = getUserDisplayName();
             document.getElementById('dr_bp').value = ""; document.getElementById('dr_hr').value = ""; document.getElementById('dr_rr').value = ""; document.getElementById('dr_temp').value = ""; document.getElementById('dr_o2').value = "";
             document.getElementById('dr_pain').value = 0; document.getElementById('dr_dyspnea').value = 0; document.getElementById('dr_dep').value = 0; document.getElementById('dr_cons').value = 0;
             document.getElementById('dr_note_doctor').value = ""; document.getElementById('dr_note_nurse').value = ""; document.getElementById('dr_note_pt').value = ""; document.getElementById('dr_note_other').value = "";
@@ -2388,7 +2386,7 @@
             window.editingRecordId = recordId; const rec = state.dailyRecords.find(x => x.id.toString() === recordId.toString()); if(!rec) return;
             document.getElementById('dr_modal_title').innerHTML = "<i class='ph-fill ph-note-pencil text-amber-600 mr-2'></i> แก้ไขบันทึกอาการ";
             document.getElementById('dr_date').value = rec.date ? rec.date.slice(0,16) : '';
-            document.getElementById('dr_recorder').value = rec.recorderName || '';
+            document.getElementById('dr_recorder').value = getUserDisplayName() || rec.recorderName || '';
             document.getElementById('dr_bp').value = rec.bp==='-'?'':rec.bp; document.getElementById('dr_hr').value = rec.hr==='-'?'':rec.hr; document.getElementById('dr_rr').value = rec.rr==='-'?'':rec.rr; document.getElementById('dr_temp').value = rec.temp==='-'?'':rec.temp; document.getElementById('dr_o2').value = rec.o2==='-'?'':rec.o2;
             document.getElementById('dr_pain').value = rec.pain||0; document.getElementById('dr_dyspnea').value = rec.dyspnea||0; document.getElementById('dr_dep').value = rec.depression||0; document.getElementById('dr_cons').value = rec.constipation||0;
             const mdt = parseCompiledMDTNotes(rec.note);
@@ -2432,10 +2430,11 @@
         window.handleReAdmit = async function(patientId) {
             if(!(await showConfirm('คุณต้องการรับผู้ป่วยรายนี้กลับเข้ามาดูแลรักษารอบใหม่ (ย้ายกลับไปรายชื่อผู้ป่วยปัจจุบัน) ใช่หรือไม่?', 'รับผู้ป่วยกลับเข้าดูแลใหม่'))) return;
             const p = state.patients.find(x => x.id === patientId);
+            const operatorName = getUserDisplayName();
             try {
                 const { error } = await supabaseClient.from('patients').update({ status: 'Active', dischargeDate: null, dischargeReason: null, dischargeNote: null }).eq('id', patientId);
                 if (error) throw error;
-                triggerNotification(`รับดูแลใหม่อีกครั้ง: ${p.name}`, `รับพระภิกษุอาพาธกลับเข้ามาพักรักษาดูแลรอบใหม่สำเร็จ`, 'update');
+                triggerNotification(`รับดูแลใหม่อีกครั้ง: ${p.name}`, `${operatorName} รับพระภิกษุอาพาธกลับเข้ามาพักรักษาดูแลรอบใหม่สำเร็จ`, 'update');
                 showToast('รับผู้ป่วยกลับเข้ามาดูแลอีกครั้งเรียบร้อย', 'success');
                 await fetchInitialData(); navigate('patients');
             } catch (error) { showToast('เกิดข้อผิดพลาด: ' + error.message, 'error'); }
@@ -2781,7 +2780,11 @@
                     const parsed = JSON.parse(savedSession);
                     const validUser = registeredUsersCache.find(u => u.username === parsed.username);
                     if (validUser) {
-                        currentUser = { username: validUser.username, position: validUser.position };
+                        currentUser = {
+                            username: validUser.username,
+                            fullName: validUser.fullName || validUser.username,
+                            position: validUser.position
+                        };
                         enterEMRApplication();
                         return;
                     }
