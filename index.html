@@ -194,19 +194,37 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-amber-950 mb-1">3. ตำแหน่งงาน (Position / Role) *</label>
+                    <label class="block text-xs font-bold text-amber-950 mb-1">3. ชื่อ-นามสกุล (Full Name) *</label>
+                    <div class="relative">
+                        <i class="ph ph-user absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-600 text-lg"></i>
+                        <input type="text" id="reg_fullname" required class="w-full pl-10 pr-3 py-2 border border-amber-200 rounded-xl text-sm bg-amber-50/30 focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none" placeholder="ระบุชื่อ-นามสกุล...">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-amber-950 mb-1">4. ตำแหน่งงาน (Position / Role) *</label>
                     <div class="relative">
                         <i class="ph ph-identification-badge absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-600 text-lg"></i>
                         <input type="text" id="reg_position" required class="w-full pl-10 pr-3 py-2 border border-amber-200 rounded-xl text-sm bg-amber-50/30 focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none" placeholder="เช่น แพทย์เวชศาสตร์ครอบครัว, พยาบาลวิชาชีพ, เภสัชกร">
                     </div>
                 </div>
 
-                <div>
-                    <label id="reg_code_label" class="block text-xs font-bold text-amber-950 mb-1">4. รหัสรับรอง (Verification Code) *</label>
+                <div id="reg_code_wrapper">
+                    <label id="reg_code_label" class="block text-xs font-bold text-amber-950 mb-1">5. รหัสรับรอง *</label>
                     <div class="relative">
                         <i class="ph ph-shield-check absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-600 text-lg"></i>
-                        <input type="text" id="reg_code" required class="w-full pl-10 pr-3 py-2 border border-amber-200 rounded-xl text-sm bg-amber-50/30 focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none" placeholder="กรอกรหัสรับรองการลงทะเบียน...">
+                        <input type="text" id="reg_code" required class="w-full pl-10 pr-3 py-2 border border-amber-200 rounded-xl text-sm bg-amber-50/30 focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none" placeholder="กรอกรหัสรับรอง...">
                     </div>
+                </div>
+
+                <!-- เงื่อนไขการใช้งาน -->
+                <div class="bg-amber-50/90 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-900 space-y-1">
+                    <div class="font-bold flex items-center gap-1 text-amber-950"><i class="ph-fill ph-info text-amber-600"></i> เงื่อนไขการใช้งาน:</div>
+                    <ul class="list-disc pl-4 space-y-0.5 text-[10px] text-amber-800">
+                        <li>Username และ Password ต้องประกอบด้วยตัวอักษรภาษาอังกฤษ (A-Z, a-z) และตัวเลข (0-9) เท่านั้น</li>
+                        <li>ผู้สมัครใช้งานคนแรกต้องใช้ Username ว่า <b>Yottana</b> และไม่ต้องกรอกรหัสรับรอง</li>
+                        <li>ผู้ใช้งานท่านอื่นจะต้องกรอกรหัสรับรองให้ตรงกับผู้สมัครใช้งานคนแรก</li>
+                    </ul>
                 </div>
 
                 <div class="pt-1">
@@ -468,6 +486,7 @@
                 id: row.id || null,
                 username: row.username,
                 password: row.password,
+                fullName: row.full_name ?? row.fullName ?? row.username,
                 position: row.position,
                 verificationCode: row.verification_code ?? row.verificationCode ?? '',
                 isFirstUser: Boolean(row.is_first_user ?? row.isFirstUser ?? false),
@@ -512,23 +531,33 @@
             const payload = {
                 username: newUserObj.username,
                 password: newUserObj.password,
+                full_name: newUserObj.fullName,
                 position: newUserObj.position,
                 verification_code: newUserObj.verificationCode,
                 is_first_user: Boolean(newUserObj.isFirstUser),
                 created_at: newUserObj.createdAt || new Date().toISOString()
             };
 
-            const { data, error } = await supabaseClient
+            let { data, error } = await supabaseClient
                 .from('app_users')
                 .insert(payload)
                 .select()
                 .single();
 
+            // Fallback หากตารางใน Supabase ยังไม่มีคอลัมน์ full_name
+            if (error && error.message && error.message.includes('full_name')) {
+                const fallbackPayload = { ...payload };
+                delete fallbackPayload.full_name;
+                const res = await supabaseClient.from('app_users').insert(fallbackPayload).select().single();
+                data = res.data;
+                error = res.error;
+            }
+
             if (error) {
                 throw new Error(error.message || 'ไม่สามารถบันทึกลงตาราง app_users ใน Supabase ได้');
             }
 
-            const savedNormalized = normalizeUserRecord(data) || normalizeUserRecord(payload);
+            const savedNormalized = normalizeUserRecord({ ...(data || payload), full_name: newUserObj.fullName });
             const existingIdx = registeredUsersCache.findIndex(
                 u => u.username.toLowerCase() === savedNormalized.username.toLowerCase()
             );
@@ -544,17 +573,27 @@
 
         function getFirstUser() {
             if (registeredUsersCache.length === 0) return null;
-            return registeredUsersCache.find(u => u.isFirstUser || u.username === 'Yottana04') || registeredUsersCache[0];
+            return registeredUsersCache.find(u => u.isFirstUser || u.username === 'Yottana') || registeredUsersCache[0];
         }
 
         function updateRegistrationUIState() {
+            const codeWrapper = document.getElementById('reg_code_wrapper');
             const codeInput = document.getElementById('reg_code');
             const codeLabel = document.getElementById('reg_code_label');
-            if (!codeInput || !codeLabel) return;
+            if (!codeInput || !codeLabel || !codeWrapper) return;
 
-            codeLabel.innerHTML = `4. รหัสรับรอง (Verification Code) *`;
-            codeInput.placeholder = 'กรอกรหัสรับรองการลงทะเบียน...';
-            codeInput.required = true;
+            const firstUser = getFirstUser();
+            if (!firstUser) {
+                // ผู้สมัครคนแรกไม่ต้องมีรหัสรับรอง
+                codeWrapper.classList.add('hidden');
+                codeInput.required = false;
+                codeInput.value = '';
+            } else {
+                codeWrapper.classList.remove('hidden');
+                codeLabel.innerHTML = `5. รหัสรับรอง *`;
+                codeInput.placeholder = 'กรอกรหัสรับรอง...';
+                codeInput.required = true;
+            }
         }
 
         window.switchAuthTab = function(tab) {
@@ -611,6 +650,7 @@
 
                 const username = document.getElementById('reg_username').value.trim();
                 const password = document.getElementById('reg_password').value.trim();
+                const fullName = document.getElementById('reg_fullname').value.trim();
                 const position = document.getElementById('reg_position').value.trim();
                 const verificationCode = document.getElementById('reg_code').value.trim();
 
@@ -623,6 +663,10 @@
                     showToast('Password ต้องเป็นภาษาอังกฤษและตัวเลขเท่านั้น (ห้ามเว้นวรรคหรืออักขระพิเศษ)', 'error');
                     return;
                 }
+                if (!fullName) {
+                    showToast('กรุณาระบุชื่อ-นามสกุล', 'error');
+                    return;
+                }
                 if (!position) {
                     showToast('กรุณาระบุตำแหน่งงาน', 'error');
                     return;
@@ -631,28 +675,25 @@
                 const firstUser = getFirstUser();
 
                 if (!firstUser) {
-                    if (username !== 'Yottana04') {
-                        showToast('ผู้สมัครใช้งานคนแรกของระบบต้องใช้ Username ว่า "Yottana04" เท่านั้น', 'error');
-                        return;
-                    }
-                    if (!verificationCode) {
-                        showToast('กรุณากำหนดรหัสรับรองประจำระบบสำหรับผู้สมัครคนถัดไป', 'error');
+                    if (username !== 'Yottana') {
+                        showToast('ผู้สมัครใช้งานคนแรกของระบบต้องใช้ Username ว่า "Yottana" เท่านั้น', 'error');
                         return;
                     }
 
                     const newUser = {
-                        username: 'Yottana04',
+                        username: 'Yottana',
                         password: password,
+                        fullName: fullName,
                         position: position,
-                        verificationCode: verificationCode,
+                        verificationCode: '',
                         isFirstUser: true,
                         createdAt: new Date().toISOString()
                     };
 
                     await saveSystemUser(newUser);
-                    showToast('ลงทะเบียนผู้ดูแลหลัก Yottana04 ลง Supabase สำเร็จ! กรุณาเข้าสู่ระบบ', 'success');
+                    showToast('ลงทะเบียนผู้ใช้งานคนแรก Yottana สำเร็จ! กรุณาเข้าสู่ระบบ', 'success');
                     document.getElementById('auth-form-register').reset();
-                    document.getElementById('login_username').value = 'Yottana04';
+                    document.getElementById('login_username').value = 'Yottana';
                     switchAuthTab('login');
                 } else {
                     const isDuplicate = registeredUsersCache.some(u => u.username.toLowerCase() === username.toLowerCase());
@@ -661,14 +702,16 @@
                         return;
                     }
 
-                    if (verificationCode !== firstUser.verificationCode) {
-                        showToast('รหัสรับรองไม่ถูกต้อง! กรุณากรอกรหัสรับรองให้ตรงกับผู้สมัครใช้งานคนแรก', 'error');
+                    const expectedCode = (firstUser.verificationCode || '').trim();
+                    if (!verificationCode || verificationCode !== expectedCode) {
+                        showToast('รหัสรับรองไม่ถูกต้อง! กรุณากรอกรหัสรับรองให้เหมือนกับผู้สมัครใช้งานคนแรก', 'error');
                         return;
                     }
 
                     const newUser = {
                         username: username,
                         password: password,
+                        fullName: fullName,
                         position: position,
                         verificationCode: verificationCode,
                         isFirstUser: false,
@@ -676,7 +719,7 @@
                     };
 
                     await saveSystemUser(newUser);
-                    showToast(`ลงทะเบียนผู้ใช้งาน ${username} ลง Supabase สำเร็จ! กรุณาเข้าสู่ระบบ`, 'success');
+                    showToast(`ลงทะเบียนผู้ใช้งาน ${fullName} สำเร็จ! กรุณาเข้าสู่ระบบ`, 'success');
                     document.getElementById('auth-form-register').reset();
                     document.getElementById('login_username').value = username;
                     switchAuthTab('login');
@@ -700,7 +743,7 @@
                 const password = document.getElementById('login_password').value.trim();
 
                 if (registeredUsersCache.length === 0) {
-                    showToast('ยังไม่มีบัญชีผู้ใช้งานในระบบ กรุณาลงทะเบียนผู้ใช้งานคนแรก (Yottana04) ก่อน', 'error');
+                    showToast('ยังไม่มีบัญชีผู้ใช้งานในระบบ กรุณาลงทะเบียนผู้ใช้งานคนแรก (Yottana) ก่อน', 'error');
                     switchAuthTab('register');
                     return;
                 }
@@ -716,11 +759,12 @@
 
                 currentUser = {
                     username: matchedUser.username,
+                    fullName: matchedUser.fullName || matchedUser.username,
                     position: matchedUser.position
                 };
                 sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(currentUser));
                 enterEMRApplication();
-                showToast(`ยินดีต้อนรับ ${currentUser.username} (${currentUser.position})`, 'success');
+                showToast(`ยินดีต้อนรับ ${currentUser.fullName} (${currentUser.position})`, 'success');
             } catch (err) {
                 showToast('เกิดข้อผิดพลาดในการเข้าสู่ระบบ: ' + err.message, 'error');
             } finally {
@@ -733,7 +777,7 @@
             document.getElementById('main-emr-app').classList.remove('hidden');
 
             if (currentUser) {
-                document.getElementById('sidebar-user-name').innerText = currentUser.username;
+                document.getElementById('sidebar-user-name').innerText = currentUser.fullName || currentUser.username;
                 document.getElementById('sidebar-user-pos').innerText = currentUser.position;
             }
 
@@ -896,22 +940,32 @@
             return { sys: parseInt(parts[0]) || null, dia: parseInt(parts[1]) || null };
         };
 
-        // Helper to parse structured MDT Notes vs Vital Sign Notes
-        function parseMDTRecordData(r) {
+        // Helper to parse structured MDT Notes, Caregiver Records vs Vital Sign Notes
+        function parseDailyRecordData(r) {
             const noteStr = r.note || '';
-            const isStructuredMDT = noteStr.startsWith('[MDT_V2]');
-            if (isStructuredMDT) {
+            if (noteStr.startsWith('[CAREGIVER_VS]')) {
                 try {
-                    const parsed = JSON.parse(noteStr.replace('[MDT_V2]', ''));
-                    return { type: 'mdt', ...parsed };
+                    const parsed = JSON.parse(noteStr.replace('[CAREGIVER_VS]', ''));
+                    return { category: 'caregiver_vs', otherNote: parsed.otherNote || '' };
                 } catch(e) {}
             }
-            // Legacy MDT detection (if no vital signs recorded and has note)
+            if (noteStr.startsWith('[CAREGIVER_SYM]')) {
+                try {
+                    const parsed = JSON.parse(noteStr.replace('[CAREGIVER_SYM]', ''));
+                    return { category: 'caregiver_sym', symptoms: parsed.symptoms || '', otherNote: parsed.otherNote || '' };
+                } catch(e) {}
+            }
+            if (noteStr.startsWith('[MDT_V2]')) {
+                try {
+                    const parsed = JSON.parse(noteStr.replace('[MDT_V2]', ''));
+                    return { category: 'mdt', ...parsed };
+                } catch(e) {}
+            }
             const hasVitals = (r.bp && r.bp !== '-') || (r.hr && r.hr !== '-') || (r.rr && r.rr !== '-') || (r.temp && r.temp !== '-') || (r.o2 && r.o2 !== '-');
             if (!hasVitals && noteStr.trim() !== '') {
-                return { type: 'mdt', symptoms: noteStr, management: '-', advice: '-' };
+                return { category: 'mdt', symptoms: noteStr, management: '-', advice: '-' };
             }
-            return { type: 'vitals', otherNote: noteStr };
+            return { category: 'mdt_vitals', otherNote: noteStr };
         }
 
         // --- ROUTING ---
@@ -1276,7 +1330,7 @@
             const roleLabel = newStatus === 'dispensed' ? 'ผู้จ่ายยา (เภสัชกร)' : 'เจ้าหน้าที่ผู้รับยา';
             let name = await showPrompt(`ยืนยันสถานะใบสั่งยา`, `กรุณากรอกชื่อ ${roleLabel}:`, `ชื่อ ${roleLabel}...`);
             if(name === null) return; 
-            if(name.trim() === '') name = currentUser ? currentUser.username : 'ไม่ระบุชื่อ';
+            if(name.trim() === '') name = currentUser ? currentUser.fullName : 'ไม่ระบุชื่อ';
 
             p.prescriptions[rxIndex].status = newStatus;
             let logMsg = "";
@@ -1499,9 +1553,6 @@
             const medsList = p.medicationsList || [];
             const rxList = [...(p.prescriptions || [])].sort((a,b) => new Date(b.date) - new Date(a.date));
 
-            // 2. เปลี่ยนหัวข้อบันทึกอาการเป็น บันทึกทีมสหสาขาวิชาชีพ
-            // 3. หัวข้อประวัติการรักษา
-            // 4. ผลตรวจห้องปฏิบัติการ/เอ็กซ์เรย์
             const tabs = [
                 { id: 'info', label: 'ข้อมูลทั่วไป', icon: 'ph-user' },
                 { id: 'hospital', label: 'ประวัติการรักษา', icon: 'ph-hospital' },
@@ -1509,6 +1560,7 @@
                 { id: 'acp', label: 'ACP / เป้าหมาย', icon: 'ph-heartbeat' },
                 { id: 'pharmacy', label: 'สั่งยา/เภสัชกร', icon: 'ph-pill' },
                 { id: 'records', label: 'บันทึกทีมสหสาขาวิชาชีพ', icon: 'ph-users-three' },
+                { id: 'caregiver', label: 'บันทึกการผู้ดูแลพระอาพาธ', icon: 'ph-hand-heart' },
                 { id: 'discharge_summary', label: 'สรุปเวชระเบียน / Discharge', icon: 'ph-file-text' }
             ];
 
@@ -1561,7 +1613,6 @@
                     </div>
                 `;
             } 
-            // --- ข้อ 3: หัวข้อประวัติการรักษา -> ประวัติการรักษาในโรงพยาบาล (Card Grid + 7 ฟิลด์) ---
             else if(state.detailTab === 'hospital') {
                 const hospRecords = p.hospitalRecords || [];
                 tabContent = `
@@ -1667,7 +1718,6 @@
                     </div>
                 `;
             }
-            // --- ข้อ 4: ผลตรวจห้องปฏิบัติการ/เอ็กซ์เรย์ ---
             else if(state.detailTab === 'medical') {
                 const annualLabs = [...(p.bloodTestsList || [])].sort((a,b) => b.year - a.year);
                 const specialLabs = [...(p.specialLabRecords || [])].sort((a,b) => new Date(b.date) - new Date(a.date));
@@ -1675,7 +1725,6 @@
 
                 tabContent = `
                     <div class="space-y-8">
-                        <!-- 4.1 ตารางแสดงผลตรวจประจำปี + เพิ่มผลแลปอื่นๆ + 3 กราฟเส้นเปรียบเทียบ -->
                         <section class="bg-white border border-amber-200 rounded-2xl p-4 sm:p-5 shadow-xs">
                             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 border-b border-amber-100 pb-3">
                                 <div>
@@ -1733,7 +1782,6 @@
                                 <span class="font-bold text-amber-900">หมายเหตุผลแลปทั่วไป:</span> <span class="text-gray-700 whitespace-pre-wrap">${p.otherLabs}</span>
                             </div>` : ''}
 
-                            <!-- 3 กราฟเส้นเปรียบเทียบผลแต่ละปี -->
                             <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
                                 <div class="border border-amber-200 rounded-2xl p-4 bg-amber-50/20 shadow-xs">
                                     <h5 class="text-xs font-bold text-amber-950 mb-2 text-center">กราฟที่ 1: FBS & HbA1C</h5>
@@ -1750,7 +1798,6 @@
                             </div>
                         </section>
 
-                        <!-- 4.2 ผลตรวจห้องปฏิบัติการ (เพิ่มได้หลายรายการ) -->
                         <section class="bg-white border border-teal-200 rounded-2xl p-4 sm:p-5 shadow-xs">
                             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 border-b border-teal-100 pb-3">
                                 <div>
@@ -1790,7 +1837,6 @@
                             </div>
                         </section>
 
-                        <!-- 4.3 ผลตรวจเอ็กซ์เรย์ (เพิ่มได้หลายรายการ) -->
                         <section class="bg-white border border-indigo-200 rounded-2xl p-4 sm:p-5 shadow-xs">
                             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 border-b border-indigo-100 pb-3">
                                 <div>
@@ -1835,7 +1881,6 @@
                     const sb = [...(p.bloodTestsList || [])].sort((a,b) => a.year - b.year);
                     if(sb.length > 0) {
                         const yrs = sb.map(b => b.year);
-                        // 1. FBS & HbA1C
                         if(document.getElementById('sugarTrendChart')) {
                             new Chart(document.getElementById('sugarTrendChart'), {
                                 type: 'line',
@@ -1856,7 +1901,6 @@
                                 }
                             });
                         }
-                        // 2. Lipid profile
                         if(document.getElementById('lipidTrendChart')) {
                             new Chart(document.getElementById('lipidTrendChart'), {
                                 type: 'line',
@@ -1872,7 +1916,6 @@
                                 options: { responsive: true, maintainAspectRatio: false }
                             });
                         }
-                        // 3. eGFR
                         if(document.getElementById('kidneyTrendChart')) {
                             new Chart(document.getElementById('kidneyTrendChart'), {
                                 type: 'line',
@@ -1966,17 +2009,17 @@
                     </div>
                 `;
             } 
-            // --- ข้อ 2: บันทึกทีมสหสาขาวิชาชีพ ---
+            // --- บันทึกทีมสหสาขาวิชาชีพ ---
             else if (state.detailTab === 'records') {
                 const allRecs = state.dailyRecords.filter(r => r.patientId === p.id).sort((a,b) => new Date(b.date) - new Date(a.date));
                 const vitalRecords = [];
                 const mdtRecords = [];
 
                 allRecs.forEach(r => {
-                    const parsed = parseMDTRecordData(r);
-                    if (parsed.type === 'mdt') {
+                    const parsed = parseDailyRecordData(r);
+                    if (parsed.category === 'mdt') {
                         mdtRecords.push({ ...r, mdtData: parsed });
-                    } else {
+                    } else if (parsed.category === 'mdt_vitals') {
                         vitalRecords.push({ ...r, otherNote: parsed.otherNote });
                     }
                 });
@@ -1998,7 +2041,6 @@
                     </tr>
                 `).join('');
 
-                // Bento Grid สำหรับบันทึกจากทีมสหสาขาวิชาชีพ
                 const bentoCards = mdtRecords.map((r, idx) => {
                     const isFeatured = idx === 0;
                     const colSpan = isFeatured ? 'md:col-span-2 lg:col-span-2 bg-gradient-to-br from-amber-50/90 to-white border-amber-300 shadow-sm' : 'col-span-1 bg-white border-amber-200/80 shadow-xs';
@@ -2042,7 +2084,6 @@
                 }).join('');
 
                 tabContent = `
-                    <!-- Header & 2 Action Buttons -->
                     <div class="mb-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-amber-50/80 p-4 rounded-2xl border border-amber-200">
                         <div>
                             <h4 class="font-bold text-amber-950 text-sm sm:text-base flex items-center gap-2">
@@ -2060,7 +2101,6 @@
                         </div>
                     </div>
 
-                    <!-- 2 กราฟเส้น Vital Sign คู่กัน: 1. BP(SBP&DBP) และ HR  2. BT -->
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-5">
                         <div class="border border-amber-200 rounded-2xl p-4 bg-white shadow-xs">
                             <h5 class="text-xs font-bold text-amber-950 mb-2 flex items-center gap-1.5">
@@ -2076,7 +2116,6 @@
                         </div>
                     </div>
 
-                    <!-- ตารางข้อมูล Vital Sign ด้านล่างกราฟทั้งสอง -->
                     <div class="mb-8">
                         <h5 class="font-bold text-amber-950 text-xs sm:text-sm mb-2.5 flex items-center gap-1.5">
                             <i class="ph-fill ph-table text-amber-600"></i> ตารางบันทึกสัญญาณชีพ (Vital Signs Table)
@@ -2101,7 +2140,6 @@
                         </div>
                     </div>
 
-                    <!-- Bento Grid สำหรับข้อมูลบันทึกจากทีมสหสาขาวิชาชีพ -->
                     <div>
                         <h5 class="font-bold text-amber-950 text-sm sm:text-base mb-3 flex items-center gap-2">
                             <i class="ph-fill ph-squares-four text-amber-600 text-lg"></i> บันทึกการดูแลจากทีมสหสาขาวิชาชีพ (Bento Grid)
@@ -2121,7 +2159,6 @@
                     if(vitalRecords.length > 0) {
                         const r = [...vitalRecords].reverse();
                         const labels = r.map(x => formatDate(x.date));
-                        // 1. BP (SBP & DBP) and HR
                         if(document.getElementById('vitalBpHrChart')) {
                             new Chart(document.getElementById('vitalBpHrChart'), {
                                 type: 'line',
@@ -2136,9 +2173,180 @@
                                 options: { responsive: true, maintainAspectRatio: false }
                             });
                         }
-                        // 2. BT
                         if(document.getElementById('vitalBtChart')) {
                             new Chart(document.getElementById('vitalBtChart'), {
+                                type: 'line',
+                                data: {
+                                    labels: labels,
+                                    datasets: [
+                                        { label: 'BT (°C)', data: r.map(x => parseFloat(x.temp) || null), borderColor: '#0d9488', backgroundColor: 'rgba(13,148,136,0.12)', fill: true, tension: 0.3 }
+                                    ]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    scales: { y: { min: 35, max: 41 } }
+                                }
+                            });
+                        }
+                    }
+                }, 100);
+            }
+            // --- ข้อ 2: Tab บันทึกการผู้ดูแลพระอาพาธ ---
+            else if (state.detailTab === 'caregiver') {
+                const allRecs = state.dailyRecords.filter(r => r.patientId === p.id).sort((a,b) => new Date(b.date) - new Date(a.date));
+                const cgVitalRecords = [];
+                const cgSymptomRecords = [];
+
+                allRecs.forEach(r => {
+                    const parsed = parseDailyRecordData(r);
+                    if (parsed.category === 'caregiver_vs') {
+                        cgVitalRecords.push({ ...r, otherNote: parsed.otherNote });
+                    } else if (parsed.category === 'caregiver_sym') {
+                        cgSymptomRecords.push({ ...r, symptoms: parsed.symptoms, otherNote: parsed.otherNote });
+                    }
+                });
+
+                const cgVitalRows = cgVitalRecords.map(r => `
+                    <tr class="border-b border-amber-100 text-xs hover:bg-amber-50/70">
+                        <td class="py-3 px-3 font-medium text-amber-950">${formatDate(r.date)}</td>
+                        <td class="px-2.5 font-bold text-red-700">${r.bp||'-'}</td>
+                        <td class="px-2.5 font-semibold text-amber-800">${r.hr||'-'}</td>
+                        <td class="px-2.5 font-semibold text-teal-700">${r.temp||'-'}</td>
+                        <td class="px-2.5 font-semibold text-blue-700">${r.o2 ? r.o2+'%':'-'}</td>
+                        <td class="px-3 max-w-[220px] truncate text-gray-600" title="${r.otherNote || '-'}">${r.otherNote || '-'}</td>
+                        <td class="px-2.5 text-amber-800 font-medium">${r.recorderName||'-'}</td>
+                        <td class="px-3 whitespace-nowrap">
+                            <button onclick="openCgVitalModalForEdit('${r.id}')" class="text-amber-600 font-bold hover:underline mr-2">แก้ไข</button>
+                            <button onclick="handleDeleteDailyRecord('${r.id}')" class="text-red-500 font-bold hover:underline">ลบ</button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                const cgSymptomCards = cgSymptomRecords.map((r, idx) => `
+                    <div class="border ${idx === 0 ? 'border-amber-300 bg-amber-50/40' : 'border-amber-200 bg-white'} rounded-2xl p-4 shadow-xs flex flex-col justify-between gap-2.5">
+                        <div>
+                            <div class="flex justify-between items-start border-b border-amber-100 pb-2 mb-2">
+                                <div>
+                                    <span class="text-xs font-bold text-amber-950 block">${formatDate(r.date)}</span>
+                                    <span class="text-[11px] text-amber-700 font-medium">ผู้บันทึก: ${r.recorderName || '-'}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="openCgSymptomModalForEdit('${r.id}')" class="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-lg text-[11px] font-bold">แก้ไข</button>
+                                    <button onclick="handleDeleteDailyRecord('${r.id}')" class="px-2 py-1 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg text-[11px] font-bold">ลบ</button>
+                                </div>
+                            </div>
+                            <div class="space-y-2 text-xs">
+                                <div>
+                                    <span class="font-bold text-amber-900 block mb-0.5">อาการ:</span>
+                                    <p class="text-gray-800 whitespace-pre-wrap leading-relaxed">${r.symptoms || '-'}</p>
+                                </div>
+                                ${r.otherNote ? `
+                                <div class="pt-1.5 border-t border-dashed border-amber-200">
+                                    <span class="font-bold text-gray-600 block mb-0.5">อื่นๆ:</span>
+                                    <p class="text-gray-700 whitespace-pre-wrap leading-relaxed">${r.otherNote}</p>
+                                </div>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                tabContent = `
+                    <!-- Header & Action Buttons -->
+                    <div class="mb-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-amber-50/80 p-4 rounded-2xl border border-amber-200">
+                        <div>
+                            <h4 class="font-bold text-amber-950 text-sm sm:text-base flex items-center gap-2">
+                                <i class="ph-fill ph-hand-heart text-amber-600 text-xl"></i> บันทึกการผู้ดูแลพระอาพาธ
+                            </h4>
+                            <p class="text-xs text-amber-800 mt-0.5">บันทึกสัญญาณชีพ (Vital Signs) และอาการประจำวันโดยผู้ดูแลพระอาพาธ</p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                            <button onclick="openCgVitalModalForAdd()" class="px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-xs rounded-xl shadow-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                <i class="ph ph-heartbeat text-base"></i> เพิ่มบันทึก Vital sign
+                            </button>
+                            <button onclick="openCgSymptomModalForAdd()" class="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs rounded-xl shadow-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                <i class="ph ph-note-pencil text-base"></i> เพิ่มบันทึกอาการ
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- กราฟเส้นแสดง Vital Sign 2 กราฟคู่กัน: 1. BP(SBP&DBP) และ HR  2. BT -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-5">
+                        <div class="border border-amber-200 rounded-2xl p-4 bg-white shadow-xs">
+                            <h5 class="text-xs font-bold text-amber-950 mb-2 flex items-center gap-1.5">
+                                <i class="ph-fill ph-activity text-red-500"></i> 1. BP (SBP & DBP) และ HR
+                            </h5>
+                            <div class="h-56 sm:h-64"><canvas id="cgBpHrChart"></canvas></div>
+                        </div>
+                        <div class="border border-amber-200 rounded-2xl p-4 bg-white shadow-xs">
+                            <h5 class="text-xs font-bold text-amber-950 mb-2 flex items-center gap-1.5">
+                                <i class="ph-fill ph-thermometer text-teal-600"></i> 2. BT (°C)
+                            </h5>
+                            <div class="h-56 sm:h-64"><canvas id="cgBtChart"></canvas></div>
+                        </div>
+                    </div>
+
+                    <!-- ตารางข้อมูลด้านล่างกราฟทั้งสอง -->
+                    <div class="mb-8">
+                        <h5 class="font-bold text-amber-950 text-xs sm:text-sm mb-2.5 flex items-center gap-1.5">
+                            <i class="ph-fill ph-table text-amber-600"></i> ตารางข้อมูล Vital sign (ผู้ดูแลพระอาพาธ)
+                        </h5>
+                        <div class="overflow-x-auto border border-amber-200 rounded-2xl shadow-xs">
+                            <table class="w-full text-left bg-white min-w-[650px] whitespace-nowrap">
+                                <thead class="bg-amber-50 text-amber-950 text-[11px] uppercase border-b border-amber-200">
+                                    <tr>
+                                        <th class="py-3 px-3 font-bold">วันที่ เวลา</th>
+                                        <th class="px-2.5 font-bold text-red-700">BP (mmHg)</th>
+                                        <th class="px-2.5 font-bold text-amber-800">HR (bpm)</th>
+                                        <th class="px-2.5 font-bold text-teal-700">BT (°C)</th>
+                                        <th class="px-2.5 font-bold text-blue-700">SpO2 (%)</th>
+                                        <th class="px-3 font-bold">บันทึกอื่นๆ</th>
+                                        <th class="px-2.5 font-bold">ผู้บันทึก</th>
+                                        <th class="px-3 font-bold">จัดการ</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${cgVitalRows || '<tr><td colspan="8" class="text-center py-8 text-amber-700/50 font-medium text-xs">ยังไม่มีข้อมูลบันทึก Vital sign</td></tr>'}</tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- รายการบันทึกอาการ -->
+                    <div>
+                        <h5 class="font-bold text-amber-950 text-sm sm:text-base mb-3 flex items-center gap-2">
+                            <i class="ph-fill ph-clipboard-text text-amber-600 text-lg"></i> ประวัติบันทึกอาการโดยผู้ดูแลพระอาพาธ
+                        </h5>
+                        ${cgSymptomRecords.length > 0 ? `
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                ${cgSymptomCards}
+                            </div>
+                        ` : `
+                            <div class="text-center py-10 bg-amber-50/40 rounded-2xl border border-dashed border-amber-200 text-amber-700/60 text-xs sm:text-sm font-medium">
+                                ยังไม่มีรายการบันทึกอาการ กดปุ่ม "เพิ่มบันทึกอาการ" เพื่อบันทึกข้อมูล
+                            </div>
+                        `}
+                    </div>
+                `;
+
+                setTimeout(() => {
+                    if (cgVitalRecords.length > 0) {
+                        const r = [...cgVitalRecords].reverse();
+                        const labels = r.map(x => formatDate(x.date));
+                        if (document.getElementById('cgBpHrChart')) {
+                            new Chart(document.getElementById('cgBpHrChart'), {
+                                type: 'line',
+                                data: {
+                                    labels: labels,
+                                    datasets: [
+                                        { label: 'SBP (mmHg)', data: r.map(x => parseBP(x.bp).sys), borderColor: '#dc2626', backgroundColor: '#dc2626', tension: 0.3 },
+                                        { label: 'DBP (mmHg)', data: r.map(x => parseBP(x.bp).dia), borderColor: '#3b82f6', backgroundColor: '#3b82f6', tension: 0.3 },
+                                        { label: 'HR (bpm)', data: r.map(x => parseFloat(x.hr) || null), borderColor: '#d97706', backgroundColor: '#d97706', borderDash: [5, 5], tension: 0.3 }
+                                    ]
+                                },
+                                options: { responsive: true, maintainAspectRatio: false }
+                            });
+                        }
+                        if (document.getElementById('cgBtChart')) {
+                            new Chart(document.getElementById('cgBtChart'), {
                                 type: 'line',
                                 data: {
                                     labels: labels,
@@ -2159,7 +2367,6 @@
             else if (state.detailTab === 'discharge_summary') {
                 const ds = p.dischargeSummary || {};
                 const records = state.dailyRecords.filter(r => r.patientId === p.id).sort((a,b) => new Date(b.date) - new Date(a.date));
-                const latestRec = records[0] || {};
                 const defaultFinalDx = ds.finalDiagnosis || p.diagnosis || '';
                 const defaultHospitalCourse = ds.hospitalCourse || (records.length > 0 ? `รับดูแลต่อเนื่องที่สถานชีวาภิบาลรวม ${calculateLOS(p.admissionDate, p.dischargeDate)} มีบันทึกการติดตามอาการและสัญญาณชีพทั้งหมด ${records.length} ครั้ง` : '');
                 const defaultHomeMeds = ds.homeMedications || (medsList.length > 0 ? medsList.map(m => `- ${m.name} ${m.dosage} (${m.frequency}) [จำนวน: ${m.qty || '-'}]`).join('\n') : 'ไม่มียาต่อเนื่อง');
@@ -2346,7 +2553,7 @@
                     </div>
                 </div>
 
-                <!-- MODAL 1: เพิ่มบันทึก Vital Sign (ตัด Symptom Score ออก) -->
+                <!-- MODAL 1: เพิ่มบันทึก Vital Sign (ทีมสหสาขาวิชาชีพ) -->
                 <div id="vitalSignModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
                     <div class="bg-white rounded-3xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-5 sm:p-7 shadow-2xl border border-teal-200">
                         <div class="flex justify-between items-center mb-4 border-b border-teal-100 pb-3">
@@ -2407,6 +2614,67 @@
                             <div class="flex justify-end gap-2 pt-3 border-t border-amber-100">
                                 <button type="button" onclick="closeMdtNoteModal()" class="px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-xs">ยกเลิก</button>
                                 <button type="submit" class="px-6 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl shadow-md font-bold text-xs transition">บันทึกข้อมูลทีมสหสาขาวิชาชีพ</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- MODAL CG-1: เพิ่มบันทึก Vital Sign (ผู้ดูแลพระอาพาธ) -->
+                <div id="cgVitalModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+                    <div class="bg-white rounded-3xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-5 sm:p-7 shadow-2xl border border-teal-200">
+                        <div class="flex justify-between items-center mb-4 border-b border-teal-100 pb-3">
+                            <h3 id="cg_vs_modal_title" class="text-base sm:text-lg font-bold text-teal-950"><i class="ph-fill ph-heartbeat text-teal-600 mr-2"></i> เพิ่มบันทึก Vital sign</h3>
+                            <button type="button" onclick="closeCgVitalModal()" class="text-gray-400 hover:text-gray-600 bg-gray-100 rounded-full p-1.5"><i class="ph ph-x text-lg"></i></button>
+                        </div>
+                        <form onsubmit="handleSaveCgVitalSign(event, '${p.id}')" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div><label class="block text-xs font-bold text-gray-700 mb-1">1. วันที่ เวลา *</label><input type="datetime-local" id="cg_vs_date" class="w-full border border-teal-200 rounded-xl p-2.5 text-xs sm:text-sm bg-teal-50/20" required></div>
+                                <div><label class="block text-xs font-bold text-gray-700 mb-1">2. ผู้บันทึก *</label><input type="text" id="cg_vs_recorder" class="w-full border border-teal-200 rounded-xl p-2.5 text-xs sm:text-sm bg-teal-50/20" required></div>
+                            </div>
+                            <div class="bg-teal-50/60 p-4 rounded-2xl border border-teal-200">
+                                <h4 class="text-xs sm:text-sm font-bold text-teal-950 mb-3">3. Vital sign (BP, HR, BT และ SpO2)</h4>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                                    <div><label class="block text-[10px] font-bold text-gray-700 mb-1">BP (mmHg)</label><input type="text" id="cg_vs_bp" placeholder="120/80" class="w-full border border-gray-200 rounded-lg p-2 bg-white"></div>
+                                    <div><label class="block text-[10px] font-bold text-gray-700 mb-1">HR (bpm)</label><input type="number" id="cg_vs_hr" placeholder="80" class="w-full border border-gray-200 rounded-lg p-2 bg-white"></div>
+                                    <div><label class="block text-[10px] font-bold text-gray-700 mb-1">BT (°C)</label><input type="number" step="0.1" id="cg_vs_temp" placeholder="36.8" class="w-full border border-gray-200 rounded-lg p-2 bg-white"></div>
+                                    <div><label class="block text-[10px] font-bold text-gray-700 mb-1">SpO2 (%)</label><input type="number" id="cg_vs_o2" placeholder="98" class="w-full border border-gray-200 rounded-lg p-2 bg-white"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">4. บันทึกอื่นๆ</label>
+                                <textarea id="cg_vs_other_note" class="w-full border border-teal-200 rounded-xl p-2.5 h-20 text-xs sm:text-sm bg-teal-50/20" placeholder="ระบุบันทึกเพิ่มเติม..."></textarea>
+                            </div>
+                            <div class="flex justify-end gap-2 pt-3 border-t border-teal-100">
+                                <button type="button" onclick="closeCgVitalModal()" class="px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-xs">ยกเลิก</button>
+                                <button type="submit" class="px-6 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-md font-bold text-xs transition">บันทึก Vital sign</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- MODAL CG-2: เพิ่มบันทึกอาการ (ผู้ดูแลพระอาพาธ) -->
+                <div id="cgSymptomModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+                    <div class="bg-white rounded-3xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-5 sm:p-7 shadow-2xl border border-amber-200">
+                        <div class="flex justify-between items-center mb-4 border-b border-amber-100 pb-3">
+                            <h3 id="cg_sym_modal_title" class="text-base sm:text-lg font-bold text-amber-950"><i class="ph-fill ph-note-pencil text-amber-600 mr-2"></i> เพิ่มบันทึกอาการ</h3>
+                            <button type="button" onclick="closeCgSymptomModal()" class="text-gray-400 hover:text-gray-600 bg-gray-100 rounded-full p-1.5"><i class="ph ph-x text-lg"></i></button>
+                        </div>
+                        <form onsubmit="handleSaveCgSymptom(event, '${p.id}')" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div><label class="block text-xs font-bold text-gray-700 mb-1">1. วันที่ เวลา *</label><input type="datetime-local" id="cg_sym_date" class="w-full border border-amber-200 rounded-xl p-2.5 text-xs sm:text-sm bg-amber-50/30" required></div>
+                                <div><label class="block text-xs font-bold text-gray-700 mb-1">2. ผู้บันทึก *</label><input type="text" id="cg_sym_recorder" class="w-full border border-amber-200 rounded-xl p-2.5 text-xs sm:text-sm bg-amber-50/30" required></div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-amber-950 mb-1">3. อาการ *</label>
+                                <textarea id="cg_sym_symptoms" class="w-full border border-amber-200 rounded-xl p-2.5 h-28 text-xs sm:text-sm bg-amber-50/20" required placeholder="ระบุอาการของพระภิกษุอาพาธ..."></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">4. อื่นๆ</label>
+                                <textarea id="cg_sym_other" class="w-full border border-amber-200 rounded-xl p-2.5 h-20 text-xs sm:text-sm bg-amber-50/20" placeholder="รายละเอียดเพิ่มเติมอื่นๆ..."></textarea>
+                            </div>
+                            <div class="flex justify-end gap-2 pt-3 border-t border-amber-100">
+                                <button type="button" onclick="closeCgSymptomModal()" class="px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-xs">ยกเลิก</button>
+                                <button type="submit" class="px-6 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl shadow-md font-bold text-xs transition">บันทึกอาการ</button>
                             </div>
                         </form>
                     </div>
@@ -2499,7 +2767,7 @@
                     </div>
                 </div>
 
-                <!-- MODAL 4.2 & 4.3: เพิ่มผลตรวจห้องปฏิบัติการ / เอ็กซ์เรย์ (เพิ่มได้หลายรายการพร้อมกัน) -->
+                <!-- MODAL 4.2 & 4.3: เพิ่มผลตรวจห้องปฏิบัติการ / เอ็กซ์เรย์ -->
                 <div id="specialLabModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
                     <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 sm:p-7 shadow-2xl border border-teal-200">
                         <div class="flex justify-between items-center mb-4 border-b border-gray-100 pb-3">
@@ -2645,7 +2913,7 @@
         window.openPrescriptionModal = function(patientId) {
             window.editingRxPatientId = patientId; window.editingRxIndex = null; window.rxTempList = [];
             document.getElementById('rx_modal_title').innerHTML = '<i class="ph-fill ph-stethoscope text-amber-600 mr-2"></i> สั่งยา / ปรับยาใหม่';
-            document.getElementById('rx_doctor').value = currentUser ? currentUser.username : '';
+            document.getElementById('rx_doctor').value = currentUser ? currentUser.fullName : '';
             document.getElementById('rx_plan').value = '';
             document.getElementById('rx_next_appt_date').value = ''; document.getElementById('rx_next_appt_note').value = '';
             renderRxTempList(); document.getElementById('rxModal').classList.remove('hidden');
@@ -2656,7 +2924,7 @@
             window.editingRxPatientId = patientId; window.editingRxIndex = null; 
             window.rxTempList = p.medicationsList ? p.medicationsList.map(m => ({medName: m.name, dose: m.dosage, freq: m.frequency, qty: m.qty || '-'})) : [];
             document.getElementById('rx_modal_title').innerHTML = '<i class="ph-fill ph-arrows-clockwise text-teal-600 mr-2"></i> Remed (สั่งจ่ายจากยาชุดปัจจุบัน)';
-            document.getElementById('rx_doctor').value = currentUser ? currentUser.username : '';
+            document.getElementById('rx_doctor').value = currentUser ? currentUser.fullName : '';
             document.getElementById('rx_plan').value = 'Remedication (สั่งจ่ายยาเดิมต่อเนื่อง)';
             document.getElementById('rx_next_appt_date').value = ''; document.getElementById('rx_next_appt_note').value = '';
             renderRxTempList(); document.getElementById('rxModal').classList.remove('hidden');
@@ -2669,7 +2937,7 @@
             window.editingRxPatientId = patientId; window.editingRxIndex = null; 
             window.rxTempList = JSON.parse(JSON.stringify(rx.items)); 
             document.getElementById('rx_modal_title').innerHTML = '<i class="ph-fill ph-copy text-teal-600 mr-2"></i> สั่งยาซ้ำ (อิงวันที่ ' + formatDateOnly(rx.date) + ')';
-            document.getElementById('rx_doctor').value = currentUser ? currentUser.username : '';
+            document.getElementById('rx_doctor').value = currentUser ? currentUser.fullName : '';
             document.getElementById('rx_plan').value = 'สั่งยาซ้ำ อิงตามใบสั่งยาเดิมวันที่ ' + formatDateOnly(rx.date);
             document.getElementById('rx_next_appt_date').value = ''; document.getElementById('rx_next_appt_note').value = '';
             renderRxTempList(); document.getElementById('rxModal').classList.remove('hidden');
@@ -2759,7 +3027,7 @@
             } catch(err) { showToast('Error: ' + err.message, 'error'); }
         };
 
-        // --- HOSPITAL ACTIONS (7 ฟิลด์) ---
+        // --- HOSPITAL ACTIONS ---
         window.openHospitalModal = function() {
             document.getElementById('hosp_date').value = new Date().toISOString().split('T')[0];
             document.getElementById('hosp_history').value = '';
@@ -2770,13 +3038,11 @@
             document.getElementById('hosp_other').value = '';
             document.getElementById('hospitalModal').classList.remove('hidden');
         };
-
         window.handleSaveHospital = async function(e) {
             e.preventDefault();
-            const patientId = state.selectedPatientId; const p = state.patients.find(x => x.id === patientId);
-            let records = p.hospitalRecords || [];
-            const newHosp = {
-                id: 'HOSP' + Date.now(),
+            const p = state.patients.find(x => x.id === state.selectedPatientId); if(!p) return;
+            const hr = {
+                id: 'HR_' + Date.now(),
                 date: document.getElementById('hosp_date').value,
                 history: document.getElementById('hosp_history').value,
                 pe: document.getElementById('hosp_pe').value,
@@ -2785,85 +3051,79 @@
                 management: document.getElementById('hosp_management').value,
                 other: document.getElementById('hosp_other').value
             };
-            records.push(newHosp);
-
+            const list = p.hospitalRecords || []; list.push(hr);
             try {
-                const { error } = await supabaseClient.from('patients').update({ hospitalRecords: records }).eq('id', patientId);
-                if (error) throw error;
-                triggerNotification(`อัปเดตประวัติการรักษา: ${p.name}`, `เพิ่มบันทึกประวัติการรักษาในโรงพยาบาล วันที่ ${formatDateOnly(newHosp.date)}`, 'update');
+                const { error } = await supabaseClient.from('patients').update({ hospitalRecords: list }).eq('id', p.id);
+                if(error) throw error;
+                triggerNotification(`บันทึกประวัติการรักษา: ${p.name}`, `เพิ่มประวัติการรักษา (${hr.diagnosis})`, 'update');
                 showToast('บันทึกประวัติการรักษาเรียบร้อย', 'success');
                 document.getElementById('hospitalModal').classList.add('hidden'); await fetchInitialData();
-            } catch (err) { showToast('Error: ' + err.message, 'error'); }
+            } catch(err) { showToast('เกิดข้อผิดพลาด: ' + err.message, 'error'); }
         };
-
-        window.deleteHospitalRecord = async function(recordId) {
-            if(!(await showConfirm('คุณต้องการลบประวัติการรักษานี้ใช่หรือไม่?', 'ลบประวัติการรักษา'))) return;
-            const patientId = state.selectedPatientId; const p = state.patients.find(x => x.id === patientId);
-            let records = p.hospitalRecords.filter(x => x.id !== recordId);
+        window.deleteHospitalRecord = async function(hrId) {
+            const confirmed = await showConfirm('คุณต้องการลบประวัติการรักษารายการนี้ใช่หรือไม่?', 'ลบประวัติการรักษา');
+            if(!confirmed) return;
+            const p = state.patients.find(x => x.id === state.selectedPatientId); if(!p) return;
+            const list = (p.hospitalRecords || []).filter(item => item.id !== hrId);
             try {
-                const { error } = await supabaseClient.from('patients').update({ hospitalRecords: records }).eq('id', patientId);
-                if (error) throw error; showToast('ลบประวัติเรียบร้อย', 'info'); await fetchInitialData();
-            } catch (err) { showToast('Error: ' + err.message, 'error'); }
+                const { error } = await supabaseClient.from('patients').update({ hospitalRecords: list }).eq('id', p.id);
+                if(error) throw error;
+                showToast('ลบข้อมูลเรียบร้อย', 'info');
+                await fetchInitialData();
+            } catch(err) { showToast('Error: ' + err.message, 'error'); }
         };
 
         // --- LAB & X-RAY ACTIONS ---
         window.openAnnualLabModal = function() {
             document.getElementById('al_year').value = new Date().getFullYear() + 543;
-            ['fbs','hba1c','chol','tg','hdl','ldl','cr','egfr','other'].forEach(k => document.getElementById('al_'+k).value = '');
+            ['fbs','hba1c','chol','tg','hdl','ldl','cr','egfr','other'].forEach(k => document.getElementById('al_' + k).value = '');
             document.getElementById('annualLabModal').classList.remove('hidden');
         };
 
         window.handleSaveAnnualLabDetail = async function(e) {
             e.preventDefault();
-            const patientId = state.selectedPatientId;
-            const p = state.patients.find(x => x.id === patientId);
-            if (!p) return;
-
-            const list = p.bloodTestsList ? [...p.bloodTestsList] : [];
+            const p = state.patients.find(x => x.id === state.selectedPatientId); if(!p) return;
+            const yearVal = parseInt(document.getElementById('al_year').value);
             const newEntry = {
-                year: parseInt(document.getElementById('al_year').value) || (new Date().getFullYear() + 543),
-                fbs: document.getElementById('al_fbs').value !== '' ? parseFloat(document.getElementById('al_fbs').value) : null,
-                hba1c: document.getElementById('al_hba1c').value !== '' ? parseFloat(document.getElementById('al_hba1c').value) : null,
-                chol: document.getElementById('al_chol').value !== '' ? parseFloat(document.getElementById('al_chol').value) : null,
-                tg: document.getElementById('al_tg').value !== '' ? parseFloat(document.getElementById('al_tg').value) : null,
-                hdl: document.getElementById('al_hdl').value !== '' ? parseFloat(document.getElementById('al_hdl').value) : null,
-                ldl: document.getElementById('al_ldl').value !== '' ? parseFloat(document.getElementById('al_ldl').value) : null,
-                cr: document.getElementById('al_cr').value !== '' ? parseFloat(document.getElementById('al_cr').value) : null,
-                egfr: document.getElementById('al_egfr').value !== '' ? parseFloat(document.getElementById('al_egfr').value) : null,
-                other: document.getElementById('al_other').value.trim()
+                year: yearVal,
+                fbs: parseInt(document.getElementById('al_fbs').value) || null,
+                hba1c: parseFloat(document.getElementById('al_hba1c').value) || null,
+                chol: parseInt(document.getElementById('al_chol').value) || null,
+                tg: parseInt(document.getElementById('al_tg').value) || null,
+                hdl: parseInt(document.getElementById('al_hdl').value) || null,
+                ldl: parseInt(document.getElementById('al_ldl').value) || null,
+                cr: parseFloat(document.getElementById('al_cr').value) || null,
+                egfr: parseFloat(document.getElementById('al_egfr').value) || null,
+                other: document.getElementById('al_other').value.trim() || ''
             };
-
-            const existingIdx = list.findIndex(x => x.year === newEntry.year);
+            const list = [...(p.bloodTestsList || [])];
+            const existingIdx = list.findIndex(item => item.year === yearVal);
             if (existingIdx >= 0) {
                 list[existingIdx] = newEntry;
             } else {
                 list.push(newEntry);
             }
-
             try {
-                const { error } = await supabaseClient.from('patients').update({ bloodTestsList: list }).eq('id', patientId);
-                if (error) throw error;
-                showToast(`บันทึกผลตรวจประจำปี พ.ศ. ${newEntry.year} เรียบร้อย`, 'success');
+                const { error } = await supabaseClient.from('patients').update({ bloodTestsList: list }).eq('id', p.id);
+                if(error) throw error;
+                triggerNotification(`บันทึกผลตรวจประจำปี: ${p.name}`, `อัปเดตผลตรวจประจำปี พ.ศ. ${yearVal}`, 'update');
+                showToast('บันทึกผลตรวจประจำปีเรียบร้อย', 'success');
                 document.getElementById('annualLabModal').classList.add('hidden');
                 await fetchInitialData();
-            } catch (err) {
-                showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
-            }
+            } catch(err) { showToast('เกิดข้อผิดพลาด: ' + err.message, 'error'); }
         };
 
         window.deleteAnnualLab = async function(yearVal) {
-            if (!(await showConfirm(`คุณต้องการลบผลตรวจประจำปี พ.ศ. ${yearVal} ใช่หรือไม่?`, 'ลบผลตรวจประจำปี'))) return;
-            const patientId = state.selectedPatientId;
-            const p = state.patients.find(x => x.id === patientId);
-            const list = (p.bloodTestsList || []).filter(x => x.year !== yearVal);
+            const confirmed = await showConfirm(`ต้องการลบผลตรวจประจำปี พ.ศ. ${yearVal} ใช่หรือไม่?`, 'ลบผลตรวจประจำปี');
+            if(!confirmed) return;
+            const p = state.patients.find(x => x.id === state.selectedPatientId); if(!p) return;
+            const list = (p.bloodTestsList || []).filter(item => item.year !== yearVal);
             try {
-                const { error } = await supabaseClient.from('patients').update({ bloodTestsList: list }).eq('id', patientId);
-                if (error) throw error;
+                const { error } = await supabaseClient.from('patients').update({ bloodTestsList: list }).eq('id', p.id);
+                if(error) throw error;
                 showToast('ลบข้อมูลเรียบร้อย', 'info');
                 await fetchInitialData();
-            } catch (err) {
-                showToast('Error: ' + err.message, 'error');
-            }
+            } catch(err) { showToast('Error: ' + err.message, 'error'); }
         };
 
         window.openSpecialLabModal = function(category) {
@@ -2872,26 +3132,25 @@
             const titleEl = document.getElementById('sl_modal_title');
             const submitBtn = document.getElementById('sl_submit_btn');
             if (category === 'xray') {
-                titleEl.innerHTML = '<i class="ph-fill ph-bone text-indigo-600 mr-2"></i> เพิ่มผลตรวจเอ็กซ์เรย์ (X-Ray)';
+                titleEl.innerHTML = '<i class="ph-fill ph-bone text-indigo-600 mr-2"></i> เพิ่มผลตรวจเอ็กซ์เรย์ (X-Ray / Imaging)';
                 submitBtn.className = 'px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow-md';
             } else {
-                titleEl.innerHTML = '<i class="ph-fill ph-test-tube text-teal-600 mr-2"></i> เพิ่มผลตรวจห้องปฏิบัติการ (Lab)';
+                titleEl.innerHTML = '<i class="ph-fill ph-test-tube text-teal-600 mr-2"></i> เพิ่มผลตรวจห้องปฏิบัติการ (Laboratory)';
                 submitBtn.className = 'px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-bold shadow-md';
             }
-            const rowsContainer = document.getElementById('sl_rows_container');
-            rowsContainer.innerHTML = '';
+            const container = document.getElementById('sl_rows_container');
+            container.innerHTML = '';
             addSpecialLabInputRow();
             document.getElementById('specialLabModal').classList.remove('hidden');
         };
 
         window.addSpecialLabInputRow = function() {
-            const rowsContainer = document.getElementById('sl_rows_container');
-            const cat = document.getElementById('sl_category').value;
-            const placeholderTest = cat === 'xray' ? '2. รายการตรวจ (เช่น CXR, KUB, Film Knee)' : '2. รายการตรวจ (เช่น CBC, Na/K/Cl/HCO3, Albumin)';
-            const placeholderVal = cat === 'xray' ? '3. ค่าที่ได้ / ผลอ่าน (เช่น Normal chest, No infiltration)' : '3. ค่าที่ได้ (เช่น Hb 11.2, WBC 8,400, K 4.1)';
-
+            const container = document.getElementById('sl_rows_container');
+            const category = document.getElementById('sl_category').value;
+            const placeholderTest = category === 'xray' ? '2. รายการตรวจ (เช่น CXR, CT Brain, KUB)' : '2. รายการตรวจ (เช่น CBC, Electrolyte, LFT, UA)';
+            const placeholderVal = category === 'xray' ? '3. ค่าที่ได้ / ผลอ่าน (เช่น Normal heart size, clear lung)' : '3. ค่าที่ได้ (เช่น Hb 12.5, WBC 7,200, Na 138, K 4.1)';
             const row = document.createElement('div');
-            row.className = 'grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-xl border border-gray-200 sl-input-row';
+            row.className = 'sl-input-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-xl border border-gray-200 shadow-2xs';
             row.innerHTML = `
                 <div class="sm:col-span-5">
                     <input type="text" class="sl-test-name w-full border border-gray-200 p-2 rounded-lg text-xs" placeholder="${placeholderTest}" required>
@@ -2900,29 +3159,25 @@
                     <input type="text" class="sl-result-val w-full border border-gray-200 p-2 rounded-lg text-xs" placeholder="${placeholderVal}" required>
                 </div>
                 <div class="sm:col-span-1 text-right">
-                    <button type="button" onclick="this.closest('.sl-input-row').remove()" class="p-1.5 text-red-500 hover:bg-red-50 rounded-lg" title="ลบแถว"><i class="ph ph-trash text-base"></i></button>
+                    <button type="button" onclick="this.closest('.sl-input-row').remove()" class="text-red-500 hover:bg-red-50 p-1.5 rounded-lg" title="ลบแถว"><i class="ph ph-trash text-base"></i></button>
                 </div>
             `;
-            rowsContainer.appendChild(row);
+            container.appendChild(row);
         };
 
         window.handleSaveSpecialLabBatch = async function(e) {
             e.preventDefault();
-            const patientId = state.selectedPatientId;
-            const p = state.patients.find(x => x.id === patientId);
-            if (!p) return;
-
+            const p = state.patients.find(x => x.id === state.selectedPatientId); if(!p) return;
             const category = document.getElementById('sl_category').value;
             const dateVal = document.getElementById('sl_date').value;
             const rows = document.querySelectorAll('#sl_rows_container .sl-input-row');
             const newItems = [];
-
-            rows.forEach((row, index) => {
+            rows.forEach((row, idx) => {
                 const testName = row.querySelector('.sl-test-name').value.trim();
                 const resultValue = row.querySelector('.sl-result-val').value.trim();
                 if (testName || resultValue) {
                     newItems.push({
-                        id: `${category.toUpperCase()}_${Date.now()}_${index}`,
+                        id: (category === 'xray' ? 'XR_' : 'LAB_') + Date.now() + '_' + idx,
                         date: dateVal,
                         testName: testName,
                         resultValue: resultValue
@@ -2939,612 +3194,610 @@
             const updatedList = [...(p[fieldKey] || []), ...newItems];
 
             try {
-                const { error } = await supabaseClient.from('patients').update({ [fieldKey]: updatedList }).eq('id', patientId);
-                if (error) throw error;
-                showToast(`บันทึก${category === 'xray' ? 'ผลตรวจเอ็กซ์เรย์' : 'ผลตรวจห้องปฏิบัติการ'}จำนวน ${newItems.length} รายการเรียบร้อย`, 'success');
+                const { error } = await supabaseClient.from('patients').update({ [fieldKey]: updatedList }).eq('id', p.id);
+                if(error) throw error;
+                const labelType = category === 'xray' ? 'ผลตรวจเอ็กซ์เรย์' : 'ผลตรวจห้องปฏิบัติการ';
+                triggerNotification(`บันทึก${labelType}: ${p.name}`, `เพิ่ม${labelType}จำนวน ${newItems.length} รายการ`, 'update');
+                showToast(`บันทึก${labelType}เรียบร้อย (${newItems.length} รายการ)`, 'success');
                 document.getElementById('specialLabModal').classList.add('hidden');
                 await fetchInitialData();
-            } catch (err) {
-                showToast('เกิดข้อผิดพลาดในการบันทึก (โปรดตรวจสอบคอลัมน์ใน Supabase): ' + err.message, 'error');
+            } catch(err) {
+                showToast('เกิดข้อผิดพลาดในการบันทึก: ' + err.message, 'error');
             }
         };
 
         window.deleteSpecialLabOrXray = async function(category, itemId) {
-            if (!(await showConfirm('คุณต้องการลบรายการผลตรวจนี้ใช่หรือไม่?', 'ลบรายการผลตรวจ'))) return;
-            const patientId = state.selectedPatientId;
-            const p = state.patients.find(x => x.id === patientId);
+            const confirmed = await showConfirm('คุณต้องการลบรายการผลตรวจนี้ใช่หรือไม่?', 'ลบผลตรวจ');
+            if(!confirmed) return;
+            const p = state.patients.find(x => x.id === state.selectedPatientId); if(!p) return;
             const fieldKey = category === 'xray' ? 'xrayRecords' : 'specialLabRecords';
-            const updatedList = (p[fieldKey] || []).filter(x => x.id !== itemId);
-
+            const updatedList = (p[fieldKey] || []).filter(item => item.id !== itemId);
             try {
-                const { error } = await supabaseClient.from('patients').update({ [fieldKey]: updatedList }).eq('id', patientId);
-                if (error) throw error;
+                const { error } = await supabaseClient.from('patients').update({ [fieldKey]: updatedList }).eq('id', p.id);
+                if(error) throw error;
                 showToast('ลบรายการเรียบร้อย', 'info');
                 await fetchInitialData();
-            } catch (err) {
-                showToast('Error: ' + err.message, 'error');
-            }
+            } catch(err) { showToast('Error: ' + err.message, 'error'); }
         };
 
         // --- ACP ACTIONS ---
         window.openAcpModal = function() {
-            document.getElementById('acp_date').value = new Date().toISOString().split('T')[0];
-            document.getElementById('acp_recorder').value = currentUser ? `${currentUser.username} (${currentUser.position})` : '';
-            acpGoals.forEach(id => { document.getElementById('acp_No' + id).checked = false; });
-            document.getElementById('acp_note').value = ''; document.getElementById('acpModal').classList.remove('hidden');
+            const p = state.patients.find(x => x.id === state.selectedPatientId); if(!p) return;
+            document.getElementById('acp_date').value = new Date().toISOString().split('T')[0]; 
+            document.getElementById('acp_recorder').value = currentUser ? currentUser.fullName : ''; 
+            document.getElementById('acp_note').value = '';
+            const latestAcp = (p.acpRecords && p.acpRecords.length > 0) ? [...p.acpRecords].sort((a,b) => new Date(b.date) - new Date(a.date))[0] : {};
+            acpGoals.forEach(id => { const cb = document.getElementById('acp_No' + id); if(cb) cb.checked = !!latestAcp['no' + id]; });
+            document.getElementById('acpModal').classList.remove('hidden');
         };
 
         window.handleSaveAcp = async function(e) {
             e.preventDefault();
-            const patientId = state.selectedPatientId; const p = state.patients.find(x => x.id === patientId);
-            let records = p.acpRecords || [];
-            const newAcp = { id: 'ACP' + Date.now(), date: document.getElementById('acp_date').value, recordedBy: document.getElementById('acp_recorder').value, note: document.getElementById('acp_note').value };
-            acpGoals.forEach(id => { newAcp['no' + id] = document.getElementById('acp_No' + id).checked; });
-            records.push(newAcp);
+            const p = state.patients.find(x => x.id === state.selectedPatientId); if(!p) return;
+            const acpObj = { id: 'ACP_' + Date.now(), date: document.getElementById('acp_date').value, recordedBy: document.getElementById('acp_recorder').value, note: document.getElementById('acp_note').value };
+            let checkedTexts = [];
+            acpGoals.forEach((id, i) => { const isChecked = document.getElementById('acp_No' + id).checked; acpObj['no' + id] = isChecked; if(isChecked) checkedTexts.push(acpLabels[i]); });
+            const list = p.acpRecords || []; list.push(acpObj);
+            const acpSummaryText = checkedTexts.length > 0 ? checkedTexts.join(', ') + (acpObj.note ? ` (${acpObj.note})` : '') : acpObj.note;
 
             try {
-                const { error } = await supabaseClient.from('patients').update({ acpRecords: records }).eq('id', patientId);
-                if (error) throw error;
-                triggerNotification(`อัปเดต ACP: ${p.name}`, `เจ้าหน้าที่ ${newAcp.recordedBy} ปรับแผนการดูแลล่วงหน้า (ACP)`, 'update');
-                showToast('บันทึกแผน ACP เรียบร้อย', 'success');
+                const { error } = await supabaseClient.from('patients').update({ acpRecords: list, acp: acpSummaryText }).eq('id', p.id);
+                if(error) throw error;
+                triggerNotification(`อัปเดต ACP: ${p.name}`, `${acpObj.recordedBy} อัปเดตเป้าหมายการรักษาล่วงหน้า`, 'update');
+                showToast('อัปเดต ACP เรียบร้อยแล้ว', 'success');
                 document.getElementById('acpModal').classList.add('hidden'); await fetchInitialData();
-            } catch (err) { showToast('Error: ' + err.message, 'error'); }
+            } catch(err) { showToast('เกิดข้อผิดพลาด: ' + err.message, 'error'); }
         };
 
-        window.deleteAcpRecord = async function(recordId) {
-            if(!(await showConfirm('คุณต้องการลบแบบบันทึกเป้าหมาย ACP นี้ใช่หรือไม่?', 'ลบแบบบันทึก ACP'))) return;
-            const patientId = state.selectedPatientId; const p = state.patients.find(x => x.id === patientId);
-            let records = p.acpRecords.filter(x => x.id !== recordId);
+        window.deleteAcpRecord = async function(acpId) {
+            const confirmed = await showConfirm('คุณต้องการลบบันทึก ACP นี้ใช่หรือไม่?', 'ลบบันทึก ACP');
+            if(!confirmed) return;
+            const p = state.patients.find(x => x.id === state.selectedPatientId); if(!p) return;
+            const list = (p.acpRecords || []).filter(item => item.id !== acpId);
             try {
-                const { error } = await supabaseClient.from('patients').update({ acpRecords: records }).eq('id', patientId);
-                if (error) throw error; showToast('ลบข้อมูลเรียบร้อย', 'info'); await fetchInitialData();
-            } catch (err) { showToast('Error: ' + err.message, 'error'); }
+                const { error } = await supabaseClient.from('patients').update({ acpRecords: list }).eq('id', p.id);
+                if(error) throw error;
+                showToast('ลบข้อมูลเรียบร้อย', 'info');
+                await fetchInitialData();
+            } catch(err) { showToast('Error: ' + err.message, 'error'); }
         };
 
-        // --- VITAL SIGN & MDT NOTE ACTIONS (ข้อ 2) ---
+        // --- RE-ADMIT ---
+        window.handleReAdmit = async function(patientId) {
+            const p = state.patients.find(x => x.id === patientId);
+            if(!p) return;
+            const confirmed = await showConfirm(`คุณต้องการรับผู้ป่วย "${p.name}" กลับเข้าสู่ระบบดูแลรักษาปัจจุบัน (Active) อีกครั้งใช่หรือไม่?`, 'รับกลับเข้าดูแลใหม่ (Re-admit)');
+            if(!confirmed) return;
+            try {
+                const { error } = await supabaseClient.from('patients').update({ status: 'Active', dischargeDate: null, dischargeReason: null, dischargeNote: null }).eq('id', patientId);
+                if(error) throw error;
+                triggerNotification(`Re-admit ผู้ป่วย: ${p.name}`, `รับกลับเข้าสู่สถานชีวาภิบาลอีกครั้ง`, 'update');
+                showToast('รับผู้ป่วยกลับเข้าดูแลใหม่เรียบร้อย', 'success');
+                await fetchInitialData();
+                navigate('patient-detail', { patientId: patientId, tab: 'info' });
+            } catch(err) { showToast('Error: ' + err.message, 'error'); }
+        };
+
+        // --- DAILY RECORDS: 1. VITAL SIGN MODAL & 2. MDT NOTE MODAL ---
+        function getNowLocalDateTimeString() {
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            return now.toISOString().slice(0,16);
+        }
+
         window.openVitalSignFormForAdd = function() {
             window.editingRecordId = null;
-            document.getElementById('vs_modal_title').innerHTML = "<i class='ph-fill ph-heartbeat text-teal-600 mr-2'></i> 1. เพิ่มบันทึก Vital Sign";
-            const now = new Date(); now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-            document.getElementById('vs_date').value = now.toISOString().slice(0,16);
-            document.getElementById('vs_recorder').value = currentUser ? `${currentUser.username} (${currentUser.position})` : "";
-            document.getElementById('vs_bp').value = "";
-            document.getElementById('vs_hr').value = "";
-            document.getElementById('vs_rr').value = "";
-            document.getElementById('vs_temp').value = "";
-            document.getElementById('vs_o2').value = "";
-            document.getElementById('vs_other_note').value = "";
+            document.getElementById('vs_modal_title').innerHTML = '<i class="ph-fill ph-heartbeat text-teal-600 mr-2"></i> เพิ่มบันทึก Vital Sign';
+            document.getElementById('vs_date').value = getNowLocalDateTimeString();
+            document.getElementById('vs_recorder').value = currentUser ? currentUser.fullName : '';
+            ['bp','hr','rr','temp','o2','other_note'].forEach(k => document.getElementById('vs_' + k).value = '');
             document.getElementById('vitalSignModal').classList.remove('hidden');
         };
 
-        window.openVitalSignFormForEdit = function(recordId) {
-            window.editingRecordId = recordId;
-            const rec = state.dailyRecords.find(x => x.id.toString() === recordId.toString());
-            if (!rec) return;
-            document.getElementById('vs_modal_title').innerHTML = "<i class='ph-fill ph-heartbeat text-teal-600 mr-2'></i> แก้ไขบันทึก Vital Sign";
-            document.getElementById('vs_date').value = rec.date ? rec.date.slice(0,16) : '';
-            document.getElementById('vs_recorder').value = rec.recorderName || '';
-            document.getElementById('vs_bp').value = rec.bp === '-' ? '' : rec.bp;
-            document.getElementById('vs_hr').value = rec.hr === '-' ? '' : rec.hr;
-            document.getElementById('vs_rr').value = rec.rr === '-' ? '' : rec.rr;
-            document.getElementById('vs_temp').value = rec.temp === '-' ? '' : rec.temp;
-            document.getElementById('vs_o2').value = rec.o2 === '-' ? '' : rec.o2;
-            document.getElementById('vs_other_note').value = rec.note || '';
+        window.openVitalSignFormForEdit = function(recId) {
+            const r = state.dailyRecords.find(x => x.id === recId); if(!r) return;
+            window.editingRecordId = recId;
+            document.getElementById('vs_modal_title').innerHTML = '<i class="ph-fill ph-pencil-simple text-teal-600 mr-2"></i> แก้ไขบันทึก Vital Sign';
+            if(r.date) { const d = new Date(r.date); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); document.getElementById('vs_date').value = d.toISOString().slice(0,16); }
+            document.getElementById('vs_recorder').value = r.recorderName || '';
+            document.getElementById('vs_bp').value = r.bp || '';
+            document.getElementById('vs_hr').value = r.hr || '';
+            document.getElementById('vs_rr').value = r.rr || '';
+            document.getElementById('vs_temp').value = r.temp || '';
+            document.getElementById('vs_o2').value = r.o2 || '';
+            document.getElementById('vs_other_note').value = r.note || '';
             document.getElementById('vitalSignModal').classList.remove('hidden');
         };
 
         window.closeVitalSignModal = function() {
             document.getElementById('vitalSignModal').classList.add('hidden');
+            window.editingRecordId = null;
         };
 
         window.handleSaveVitalSign = async function(e, patientId) {
             e.preventDefault();
+            const isEdit = !!window.editingRecordId;
             const p = state.patients.find(x => x.id === patientId);
-            const recorder = document.getElementById('vs_recorder').value;
-            const recordData = {
+            const recName = document.getElementById('vs_recorder').value;
+            const recData = {
+                id: isEdit ? window.editingRecordId : 'REC_' + Date.now(),
                 patientId: patientId,
-                date: document.getElementById('vs_date').value,
-                bp: document.getElementById('vs_bp').value.trim() || '-',
-                hr: document.getElementById('vs_hr').value.trim() || '-',
-                rr: document.getElementById('vs_rr').value.trim() || '-',
-                temp: document.getElementById('vs_temp').value.trim() || '-',
-                o2: document.getElementById('vs_o2').value.trim() || '-',
-                pain: 0,
-                dyspnea: 0,
-                depression: 0,
-                constipation: 0,
-                note: document.getElementById('vs_other_note').value.trim(),
-                recorderName: recorder
+                date: new Date(document.getElementById('vs_date').value).toISOString(),
+                recorderName: recName,
+                bp: document.getElementById('vs_bp').value.trim(),
+                hr: document.getElementById('vs_hr').value.trim(),
+                rr: document.getElementById('vs_rr').value.trim(),
+                temp: document.getElementById('vs_temp').value.trim(),
+                o2: document.getElementById('vs_o2').value.trim(),
+                painScore: null, dyspneaScore: null, depressionScore: null, constipationScore: null,
+                note: document.getElementById('vs_other_note').value.trim()
             };
-
             try {
-                if (window.editingRecordId) {
-                    const { error } = await supabaseClient.from('daily_records').update(recordData).eq('id', window.editingRecordId);
-                    if (error) throw error;
-                    triggerNotification(`แก้ไข Vital Sign: ${p.name}`, `เจ้าหน้าที่ ${recorder} ปรับปรุงข้อมูลสัญญาณชีพ`, 'record');
-                } else {
-                    const { error } = await supabaseClient.from('daily_records').insert(recordData);
-                    if (error) throw error;
-                    triggerNotification(`บันทึก Vital Sign: ${p.name}`, `ผู้ดูแล ${recorder} บันทึกสัญญาณชีพ: BP ${recordData.bp}, HR ${recordData.hr}, BT ${recordData.temp}°C`, 'record');
-                }
+                const { error } = await supabaseClient.from('daily_records').upsert(recData);
+                if(error) throw error;
+                triggerNotification(`บันทึก Vital Sign: ${p?.name || ''}`, `ผู้บันทึก ${recName} อัปเดตค่าสัญญาณชีพเรียบร้อย`, 'record');
                 showToast('บันทึก Vital Sign เรียบร้อยแล้ว', 'success');
                 closeVitalSignModal();
                 await fetchInitialData();
-            } catch (err) {
-                showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
-            }
+            } catch(err) { showToast('Error: ' + err.message, 'error'); }
         };
 
         window.openMdtNoteFormForAdd = function() {
             window.editingRecordId = null;
-            document.getElementById('mdt_modal_title').innerHTML = "<i class='ph-fill ph-users-three text-amber-600 mr-2'></i> 2. บันทึกจากทีมสหสาขาวิชาชีพ";
-            const now = new Date(); now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-            document.getElementById('mdt_date').value = now.toISOString().slice(0,16);
-            document.getElementById('mdt_recorder').value = currentUser ? `${currentUser.username} (${currentUser.position})` : "";
-            document.getElementById('mdt_symptoms').value = "";
-            document.getElementById('mdt_management').value = "";
-            document.getElementById('mdt_advice').value = "";
+            document.getElementById('mdt_modal_title').innerHTML = '<i class="ph-fill ph-users-three text-amber-600 mr-2"></i> บันทึกจากทีมสหสาขาวิชาชีพ';
+            document.getElementById('mdt_date').value = getNowLocalDateTimeString();
+            document.getElementById('mdt_recorder').value = currentUser ? currentUser.fullName : '';
+            document.getElementById('mdt_symptoms').value = '';
+            document.getElementById('mdt_management').value = '';
+            document.getElementById('mdt_advice').value = '';
             document.getElementById('mdtNoteModal').classList.remove('hidden');
         };
 
-        window.openMdtNoteFormForEdit = function(recordId) {
-            window.editingRecordId = recordId;
-            const rec = state.dailyRecords.find(x => x.id.toString() === recordId.toString());
-            if (!rec) return;
-            const parsed = parseMDTRecordData(rec);
-            document.getElementById('mdt_modal_title').innerHTML = "<i class='ph-fill ph-users-three text-amber-600 mr-2'></i> แก้ไขบันทึกจากทีมสหสาขาวิชาชีพ";
-            document.getElementById('mdt_date').value = rec.date ? rec.date.slice(0,16) : '';
-            document.getElementById('mdt_recorder').value = rec.recorderName || '';
+        window.openMdtNoteFormForEdit = function(recId) {
+            const r = state.dailyRecords.find(x => x.id === recId); if(!r) return;
+            window.editingRecordId = recId;
+            const parsed = parseDailyRecordData(r);
+            document.getElementById('mdt_modal_title').innerHTML = '<i class="ph-fill ph-pencil-simple text-amber-600 mr-2"></i> แก้ไขบันทึกทีมสหสาขาวิชาชีพ';
+            if(r.date) { const d = new Date(r.date); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); document.getElementById('mdt_date').value = d.toISOString().slice(0,16); }
+            document.getElementById('mdt_recorder').value = r.recorderName || '';
             document.getElementById('mdt_symptoms').value = parsed.symptoms || '';
-            document.getElementById('mdt_management').value = parsed.management || '';
-            document.getElementById('mdt_advice').value = parsed.advice || '';
+            document.getElementById('mdt_management').value = parsed.management === '-' ? '' : (parsed.management || '');
+            document.getElementById('mdt_advice').value = parsed.advice === '-' ? '' : (parsed.advice || '');
             document.getElementById('mdtNoteModal').classList.remove('hidden');
         };
 
         window.closeMdtNoteModal = function() {
             document.getElementById('mdtNoteModal').classList.add('hidden');
+            window.editingRecordId = null;
         };
 
         window.handleSaveMdtNote = async function(e, patientId) {
             e.preventDefault();
+            const isEdit = !!window.editingRecordId;
             const p = state.patients.find(x => x.id === patientId);
-            const recorder = document.getElementById('mdt_recorder').value;
-            const mdtPayload = {
+            const recName = document.getElementById('mdt_recorder').value;
+            const structuredPayload = JSON.stringify({
                 symptoms: document.getElementById('mdt_symptoms').value.trim(),
                 management: document.getElementById('mdt_management').value.trim(),
                 advice: document.getElementById('mdt_advice').value.trim()
-            };
-
-            const recordData = {
+            });
+            const recData = {
+                id: isEdit ? window.editingRecordId : 'MDT_' + Date.now(),
                 patientId: patientId,
-                date: document.getElementById('mdt_date').value,
-                bp: '-',
-                hr: '-',
-                rr: '-',
-                temp: '-',
-                o2: '-',
-                pain: 0,
-                dyspnea: 0,
-                depression: 0,
-                constipation: 0,
-                note: '[MDT_V2]' + JSON.stringify(mdtPayload),
-                recorderName: recorder
+                date: new Date(document.getElementById('mdt_date').value).toISOString(),
+                recorderName: recName,
+                bp: '', hr: '', rr: '', temp: '', o2: '',
+                painScore: null, dyspneaScore: null, depressionScore: null, constipationScore: null,
+                note: '[MDT_V2]' + structuredPayload
             };
-
             try {
-                if (window.editingRecordId) {
-                    const { error } = await supabaseClient.from('daily_records').update(recordData).eq('id', window.editingRecordId);
-                    if (error) throw error;
-                    triggerNotification(`แก้ไขบันทึกทีมสหสาขาวิชาชีพ: ${p.name}`, `เจ้าหน้าที่ ${recorder} ปรับปรุงข้อมูลบันทึกทีมสหสาขาวิชาชีพ`, 'record');
-                } else {
-                    const { error } = await supabaseClient.from('daily_records').insert(recordData);
-                    if (error) throw error;
-                    triggerNotification(`บันทึกทีมสหสาขาวิชาชีพ: ${p.name}`, `ผู้บันทึก ${recorder} เพิ่มบันทึกการดูแลจากทีมสหสาขาวิชาชีพ`, 'record');
-                }
+                const { error } = await supabaseClient.from('daily_records').upsert(recData);
+                if(error) throw error;
+                triggerNotification(`บันทึกทีมสหสาขาวิชาชีพ: ${p?.name || ''}`, `ผู้บันทึก ${recName} เพิ่มบันทึกการดูแลเรียบร้อย`, 'record');
                 showToast('บันทึกข้อมูลทีมสหสาขาวิชาชีพเรียบร้อยแล้ว', 'success');
                 closeMdtNoteModal();
                 await fetchInitialData();
-            } catch (err) {
-                showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
-            }
+            } catch(err) { showToast('Error: ' + err.message, 'error'); }
         };
 
-        window.handleDeleteDailyRecord = async function(recordId) {
-            if(!(await showConfirm('คุณแน่ใจหรือไม่ว่าต้องการลบบันทึกรายการนี้?', 'ลบบันทึกข้อมูล'))) return;
-            try { const { error } = await supabaseClient.from('daily_records').delete().eq('id', recordId); if(error) throw error; showToast('ลบบันทึกเรียบร้อย', 'info'); await fetchInitialData(); } catch(e) { showToast('ลบข้อมูลไม่สำเร็จ: '+e.message, 'error'); }
+        // --- CAREGIVER RECORDS (ผู้ดูแลพระอาพาธ) ---
+        window.openCgVitalModalForAdd = function() {
+            window.editingRecordId = null;
+            document.getElementById('cg_vs_modal_title').innerHTML = '<i class="ph-fill ph-heartbeat text-teal-600 mr-2"></i> เพิ่มบันทึก Vital sign';
+            document.getElementById('cg_vs_date').value = getNowLocalDateTimeString();
+            document.getElementById('cg_vs_recorder').value = currentUser ? currentUser.fullName : '';
+            ['bp','hr','temp','o2','other_note'].forEach(k => document.getElementById('cg_vs_' + k).value = '');
+            document.getElementById('cgVitalModal').classList.remove('hidden');
         };
 
-        window.handleReAdmit = async function(patientId) {
-            if(!(await showConfirm('คุณต้องการรับผู้ป่วยรายนี้กลับเข้ามาดูแลรักษารอบใหม่ (ย้ายกลับไปรายชื่อผู้ป่วยปัจจุบัน) ใช่หรือไม่?', 'รับผู้ป่วยกลับเข้าดูแลใหม่'))) return;
+        window.openCgVitalModalForEdit = function(recId) {
+            const r = state.dailyRecords.find(x => x.id === recId); if(!r) return;
+            window.editingRecordId = recId;
+            const parsed = parseDailyRecordData(r);
+            document.getElementById('cg_vs_modal_title').innerHTML = '<i class="ph-fill ph-pencil-simple text-teal-600 mr-2"></i> แก้ไขบันทึก Vital sign';
+            if(r.date) { const d = new Date(r.date); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); document.getElementById('cg_vs_date').value = d.toISOString().slice(0,16); }
+            document.getElementById('cg_vs_recorder').value = r.recorderName || '';
+            document.getElementById('cg_vs_bp').value = r.bp || '';
+            document.getElementById('cg_vs_hr').value = r.hr || '';
+            document.getElementById('cg_vs_temp').value = r.temp || '';
+            document.getElementById('cg_vs_o2').value = r.o2 || '';
+            document.getElementById('cg_vs_other_note').value = parsed.otherNote || '';
+            document.getElementById('cgVitalModal').classList.remove('hidden');
+        };
+
+        window.closeCgVitalModal = function() {
+            document.getElementById('cgVitalModal').classList.add('hidden');
+            window.editingRecordId = null;
+        };
+
+        window.handleSaveCgVitalSign = async function(e, patientId) {
+            e.preventDefault();
+            const isEdit = !!window.editingRecordId;
             const p = state.patients.find(x => x.id === patientId);
+            const recName = document.getElementById('cg_vs_recorder').value;
+            const otherNote = document.getElementById('cg_vs_other_note').value.trim();
+
+            const recData = {
+                id: isEdit ? window.editingRecordId : 'CGVS_' + Date.now(),
+                patientId: patientId,
+                date: new Date(document.getElementById('cg_vs_date').value).toISOString(),
+                recorderName: recName,
+                bp: document.getElementById('cg_vs_bp').value.trim(),
+                hr: document.getElementById('cg_vs_hr').value.trim(),
+                rr: '',
+                temp: document.getElementById('cg_vs_temp').value.trim(),
+                o2: document.getElementById('cg_vs_o2').value.trim(),
+                painScore: null, dyspneaScore: null, depressionScore: null, constipationScore: null,
+                note: '[CAREGIVER_VS]' + JSON.stringify({ otherNote })
+            };
             try {
-                const { error } = await supabaseClient.from('patients').update({ status: 'Active', dischargeDate: null, dischargeReason: null, dischargeNote: null }).eq('id', patientId);
-                if (error) throw error;
-                triggerNotification(`รับดูแลใหม่อีกครั้ง: ${p.name}`, `รับพระภิกษุอาพาธกลับเข้ามาพักรักษาดูแลรอบใหม่สำเร็จ`, 'update');
-                showToast('รับผู้ป่วยกลับเข้ามาดูแลอีกครั้งเรียบร้อย', 'success');
-                await fetchInitialData(); navigate('patients');
-            } catch (error) { showToast('เกิดข้อผิดพลาด: ' + error.message, 'error'); }
+                const { error } = await supabaseClient.from('daily_records').upsert(recData);
+                if(error) throw error;
+                triggerNotification(`บันทึก Vital sign (ผู้ดูแล): ${p?.name || ''}`, `ผู้บันทึก ${recName} บันทึกสัญญาณชีพเรียบร้อย`, 'record');
+                showToast('บันทึก Vital sign เรียบร้อยแล้ว', 'success');
+                closeCgVitalModal();
+                await fetchInitialData();
+            } catch(err) { showToast('Error: ' + err.message, 'error'); }
         };
 
-        // --- EXPORT ENGINES (EXCEL, PDF A4 FOR IPAD & DESKTOP, WORD) ---
-        function generatePatientReportHTML(p) {
+        window.openCgSymptomModalForAdd = function() {
+            window.editingRecordId = null;
+            document.getElementById('cg_sym_modal_title').innerHTML = '<i class="ph-fill ph-note-pencil text-amber-600 mr-2"></i> เพิ่มบันทึกอาการ';
+            document.getElementById('cg_sym_date').value = getNowLocalDateTimeString();
+            document.getElementById('cg_sym_recorder').value = currentUser ? currentUser.fullName : '';
+            document.getElementById('cg_sym_symptoms').value = '';
+            document.getElementById('cg_sym_other').value = '';
+            document.getElementById('cgSymptomModal').classList.remove('hidden');
+        };
+
+        window.openCgSymptomModalForEdit = function(recId) {
+            const r = state.dailyRecords.find(x => x.id === recId); if(!r) return;
+            window.editingRecordId = recId;
+            const parsed = parseDailyRecordData(r);
+            document.getElementById('cg_sym_modal_title').innerHTML = '<i class="ph-fill ph-pencil-simple text-amber-600 mr-2"></i> แก้ไขบันทึกอาการ';
+            if(r.date) { const d = new Date(r.date); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); document.getElementById('cg_sym_date').value = d.toISOString().slice(0,16); }
+            document.getElementById('cg_sym_recorder').value = r.recorderName || '';
+            document.getElementById('cg_sym_symptoms').value = parsed.symptoms || '';
+            document.getElementById('cg_sym_other').value = parsed.otherNote || '';
+            document.getElementById('cgSymptomModal').classList.remove('hidden');
+        };
+
+        window.closeCgSymptomModal = function() {
+            document.getElementById('cgSymptomModal').classList.add('hidden');
+            window.editingRecordId = null;
+        };
+
+        window.handleSaveCgSymptom = async function(e, patientId) {
+            e.preventDefault();
+            const isEdit = !!window.editingRecordId;
+            const p = state.patients.find(x => x.id === patientId);
+            const recName = document.getElementById('cg_sym_recorder').value;
+            const symptoms = document.getElementById('cg_sym_symptoms').value.trim();
+            const otherNote = document.getElementById('cg_sym_other').value.trim();
+
+            const recData = {
+                id: isEdit ? window.editingRecordId : 'CGSYM_' + Date.now(),
+                patientId: patientId,
+                date: new Date(document.getElementById('cg_sym_date').value).toISOString(),
+                recorderName: recName,
+                bp: '', hr: '', rr: '', temp: '', o2: '',
+                painScore: null, dyspneaScore: null, depressionScore: null, constipationScore: null,
+                note: '[CAREGIVER_SYM]' + JSON.stringify({ symptoms, otherNote })
+            };
+            try {
+                const { error } = await supabaseClient.from('daily_records').upsert(recData);
+                if(error) throw error;
+                triggerNotification(`บันทึกอาการ (ผู้ดูแล): ${p?.name || ''}`, `ผู้บันทึก ${recName} เพิ่มบันทึกอาการเรียบร้อย`, 'record');
+                showToast('บันทึกอาการเรียบร้อยแล้ว', 'success');
+                closeCgSymptomModal();
+                await fetchInitialData();
+            } catch(err) { showToast('Error: ' + err.message, 'error'); }
+        };
+
+        window.handleDeleteDailyRecord = async function(recId) {
+            const confirmed = await showConfirm('คุณต้องการลบบันทึกนี้ใช่หรือไม่?', 'ลบบันทึก');
+            if(!confirmed) return;
+            try {
+                const { error } = await supabaseClient.from('daily_records').delete().eq('id', recId);
+                if(error) throw error;
+                showToast('ลบบันทึกเรียบร้อยแล้ว', 'info');
+                await fetchInitialData();
+            } catch(err) { showToast('Error: ' + err.message, 'error'); }
+        };
+
+        // --- 6. EXPORT FUNCTIONS ---
+        function generateMedicalRecordHTML(p, isWord = false) {
+            const meds = p.medicationsList || []; 
+            const bloods = [...(p.bloodTestsList || [])].sort((a,b) => b.year - a.year); 
+            const specialLabs = [...(p.specialLabRecords || [])].sort((a,b) => new Date(b.date) - new Date(a.date));
+            const xrays = [...(p.xrayRecords || [])].sort((a,b) => new Date(b.date) - new Date(a.date));
+            const hosps = [...(p.hospitalRecords || [])].sort((a,b) => new Date(b.date) - new Date(a.date)); 
+            const acps = [...(p.acpRecords || [])].sort((a,b) => new Date(b.date) - new Date(a.date));
+            const recs = state.dailyRecords.filter(r => r.patientId === p.id).sort((a,b) => new Date(b.date) - new Date(a.date)); 
+            const rxList = [...(p.prescriptions || [])].sort((a,b) => new Date(b.date) - new Date(a.date));
             const hasAllergy = p.allergies && p.allergies.trim() !== '' && p.allergies.trim() !== '-';
-            const medsList = p.medicationsList || [];
-            const allRecs = state.dailyRecords.filter(r => r.patientId === p.id).sort((a,b) => new Date(b.date) - new Date(a.date));
-            const vitalRecords = [];
-            const mdtRecords = [];
-            allRecs.forEach(r => {
-                const parsed = parseMDTRecordData(r);
-                if (parsed.type === 'mdt') mdtRecords.push({ ...r, mdtData: parsed });
-                else vitalRecords.push({ ...r, otherNote: parsed.otherNote });
+            const isDischarged = p.status === 'Discharged';
+            const ds = p.dischargeSummary || {};
+
+            const pageBreak = isWord ? '<br clear="all" style="page-break-before:always" />' : '<div class="html2pdf__page-break"></div>';
+            const fontStyle = `font-family: 'Prompt', 'Sarabun', sans-serif; color: #1f2937; font-size: 11px; line-height: 1.45;`;
+            const tblStyle = `width: 100%; border-collapse: collapse; margin-top: 6px; margin-bottom: 12px; font-size: 10px;`;
+            const thStyle = `border: 1px solid #cbd5e1; background-color: #fef3c7; color: #78350f; padding: 5px 6px; text-align: left; font-weight: bold;`;
+            const tdStyle = `border: 1px solid #cbd5e1; padding: 5px 6px; vertical-align: top;`;
+            const secTitle = `font-size: 13px; font-weight: bold; color: #92400e; background-color: #fffbeb; border-left: 4px solid #d97706; padding: 4px 8px; margin-top: 12px; margin-bottom: 6px;`;
+
+            const vitalRecs = recs.filter(r => {
+                const parsed = parseDailyRecordData(r);
+                return parsed.category === 'mdt_vitals' || parsed.category === 'caregiver_vs';
+            });
+            const mdtAndCgNotes = recs.filter(r => {
+                const parsed = parseDailyRecordData(r);
+                return parsed.category === 'mdt' || parsed.category === 'caregiver_sym';
             });
 
-            const acpList = p.acpRecords || [];
-            const hospRecords = p.hospitalRecords || [];
-            const annualLabs = [...(p.bloodTestsList || [])].sort((a,b) => b.year - a.year);
-            const specialLabs = [...(p.specialLabRecords || [])].sort((a,b) => new Date(b.date) - new Date(a.date));
-            const xrayRecords = [...(p.xrayRecords || [])].sort((a,b) => new Date(b.date) - new Date(a.date));
-            const ds = p.dischargeSummary || null;
-
             return `
-            <div style="font-family: 'Prompt', sans-serif; color: #1f2937; padding: 12mm; width: 210mm; min-height: 297mm; background: white; margin: 0 auto; box-sizing: border-box;">
-                <!-- PAGE 1: HEADER & GENERAL & DISCHARGE SUMMARY -->
-                <div style="position: relative;">
-                    <div style="text-align: center; border-bottom: 3px solid #d97706; padding-bottom: 10px; margin-bottom: 16px;">
-                        <h1 style="font-size: 18px; font-weight: bold; color: #78350f; margin: 0; line-height: 1.3;">เวชระเบียนผู้ป่วยและสรุปผลการดูแลชีวาภิบาล (Medical & Discharge Summary)</h1>
-                        <p style="font-size: 11px; color: #4b5563; margin: 4px 0 0 0; font-weight: 500;">สถานชีวาภิบาลพระภิกษุอาพาธ วัดทับคล้อ (สวนพระโพธิสัตว์) ร่วมกับ โรงพยาบาลทับคล้อ</p>
-                        <p style="font-size: 10px; color: #6b7280; margin: 2px 0 0 0;">พิมพ์เอกสารเมื่อ: ${new Date().toLocaleDateString('th-TH', {year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'})} | HN: ${p.hn || '-'}</p>
+                <div style="${fontStyle} padding: 10px;">
+                    <div style="text-align: center; border-bottom: 2px solid #d97706; padding-bottom: 10px; margin-bottom: 12px;">
+                        <h1 style="font-size: 16px; font-weight: bold; color: #78350f; margin: 0;">เวชระเบียนผู้ป่วยสถานชีวาภิบาลพระภิกษุอาพาธ</h1>
+                        <p style="font-size: 12px; color: #92400e; margin: 2px 0 0 0;">วัดทับคล้อ (สวนพระโพธิสัตว์) ร่วมกับ โรงพยาบาลทับคล้อ จ.พิจิตร</p>
+                        <p style="font-size: 10px; color: #6b7280; margin: 2px 0 0 0;">พิมพ์เมื่อ: ${formatDate(new Date().toISOString())}</p>
                     </div>
 
-                    ${hasAllergy ? `
-                    <div style="background-color: #fef2f2; border: 1.5px solid #fca5a5; border-radius: 8px; padding: 7px; margin-bottom: 12px; text-align: center;">
-                        <strong style="color: #dc2626; font-size: 11px;">⚠️ แจ้งเตือนแพ้ยา: ${p.allergies}</strong>
-                    </div>
+                    ${hasAllergy ? `<div style="background-color: #fee2e2; border: 1.5px solid #dc2626; color: #991b1b; padding: 6px; text-align: center; font-weight: bold; margin-bottom: 10px; border-radius: 4px;">⚠️ ประวัติการแพ้ยา (ALLERGIES): ${p.allergies}</div>` : ''}
+
+                    ${isDischarged || p.dischargeSummary ? `
+                        <div style="background-color: #fff1f2; border: 1.5px solid #e11d48; padding: 10px; border-radius: 6px; margin-bottom: 12px;">
+                            <div style="font-size: 13px; font-weight: bold; color: #9f1239; border-bottom: 1px solid #fecdd3; padding-bottom: 4px; margin-bottom: 6px;">สรุปเวชระเบียนผู้ป่วย (DISCHARGE SUMMARY)</div>
+                            <table style="width: 100%; font-size: 10.5px; border-collapse: collapse;">
+                                <tr><td style="width: 50%; padding: 2px 0;"><b>วันที่จำหน่าย:</b> ${formatDateOnly(p.dischargeDate)}</td><td style="width: 50%; padding: 2px 0;"><b>ระยะเวลาดูแลรวม:</b> ${calculateLOS(p.admissionDate, p.dischargeDate)}</td></tr>
+                                <tr><td colspan="2" style="padding: 2px 0;"><b>สถานะการจำหน่าย:</b> ${p.dischargeReason || '-'} (${ds.dischargeCondition || '-'})</td></tr>
+                                <tr><td colspan="2" style="padding: 4px 0;"><b>Final Diagnosis:</b> ${ds.finalDiagnosis || p.diagnosis || '-'}</td></tr>
+                                <tr><td colspan="2" style="padding: 4px 0;"><b>สรุปการดูแลรักษา:</b> ${ds.hospitalCourse || '-'}</td></tr>
+                                <tr><td colspan="2" style="padding: 4px 0;"><b>ยากลับบ้าน/ต่อเนื่อง:</b> ${ds.homeMedications || '-'}</td></tr>
+                                <tr><td colspan="2" style="padding: 4px 0;"><b>คำแนะนำต่อเนื่อง:</b> ${ds.followUpPlan || p.dischargeNote || '-'}</td></tr>
+                                <tr><td colspan="2" style="padding: 4px 0; text-align: right;"><b>แพทย์/ผู้สรุป:</b> ${ds.summarizedBy || 'นพ. ยตนา มาพันธ์สุ'}</td></tr>
+                            </table>
+                        </div>
                     ` : ''}
 
-                    ${(p.status === 'Discharged' || ds) ? `
-                    <div style="background-color: #fff1f2; border: 1.5px solid #fda4af; border-radius: 8px; padding: 12px; margin-bottom: 14px;">
-                        <h3 style="font-size: 12px; font-weight: bold; color: #9f1239; border-bottom: 1px solid #fecdd3; padding-bottom: 4px; margin: 0 0 8px 0;">📋 สรุปเวชระเบียนจำหน่ายผู้ป่วย (DISCHARGE SUMMARY)</h3>
-                        <table style="width: 100%; font-size: 10px; border-collapse: collapse;">
-                            <tr>
-                                <td style="padding: 3px 0; width: 50%;"><b>วันที่จำหน่าย:</b> ${formatDateOnly(p.dischargeDate)}</td>
-                                <td style="padding: 3px 0; width: 50%;"><b>ระยะเวลาดูแลรวม:</b> ${calculateLOS(p.admissionDate, p.dischargeDate)}</td>
-                            </tr>
-                            <tr>
-                                <td style="padding: 3px 0;"><b>สถานะเมื่อจำหน่าย:</b> ${p.dischargeReason || '-'}</td>
-                                <td style="padding: 3px 0;"><b>สภาพก่อนจำหน่าย:</b> ${ds?.dischargeCondition || '-'}</td>
-                            </tr>
-                            <tr>
-                                <td colspan="2" style="padding: 4px 0;"><b>Final Diagnosis:</b> ${ds?.finalDiagnosis || p.diagnosis || '-'}</td>
-                            </tr>
-                            <tr>
-                                <td colspan="2" style="padding: 4px 0;"><b>สรุปการดูแลรักษา (Course of Care):</b> ${ds?.hospitalCourse || '-'}</td>
-                            </tr>
-                            <tr>
-                                <td colspan="2" style="padding: 4px 0;"><b>ยากลับบ้าน / ยาต่อเนื่อง:</b> ${ds?.homeMedications || '-'}</td>
-                            </tr>
-                            <tr>
-                                <td colspan="2" style="padding: 4px 0;"><b>คำแนะนำดูแลต่อเนื่อง / นัดหมาย:</b> ${ds?.followUpPlan || p.dischargeNote || '-'}</td>
-                            </tr>
-                            <tr>
-                                <td colspan="2" style="padding: 4px 0; text-align: right; color: #881337;"><b>แพทย์/ผู้สรุปเวชระเบียน:</b> ${ds?.summarizedBy || 'นพ. ยตนา มาพันธ์สุ'}</td>
-                            </tr>
+                    <div style="${secTitle}">1. ข้อมูลทั่วไปและการวินิจฉัยโรค</div>
+                    <table style="${tblStyle}">
+                        <tr>
+                            <td style="${tdStyle} width: 50%;"><b>ชื่อ-สกุล:</b> ${p.name || '-'}</td>
+                            <td style="${tdStyle} width: 25%;"><b>HN:</b> ${p.hn || '-'}</td>
+                            <td style="${tdStyle} width: 25%;"><b>อายุ/เพศ:</b> ${p.age || '-'} ปี / ${p.gender || '-'}</td>
+                        </tr>
+                        <tr>
+                            <td style="${tdStyle}"><b>ประเภทผู้ป่วย:</b> ${p.patientType || '-'}</td>
+                            <td style="${tdStyle}"><b>ระดับ ADL:</b> ${p.adlScore || '-'}</td>
+                            <td style="${tdStyle}"><b>วันที่รับดูแล:</b> ${formatDateOnly(p.admissionDate)}</td>
+                        </tr>
+                        <tr>
+                            <td style="${tdStyle}"><b>สิทธิ์การรักษา:</b> ${p.insurance || '-'}</td>
+                            <td style="${tdStyle}" colspan="2"><b>ญาติ/ผู้ดูแล:</b> ${p.relativeName || '-'} (${p.relativeRelation || '-'}) โทร. ${p.relativePhone || '-'}</td>
+                        </tr>
+                        <tr>
+                            <td style="${tdStyle}" colspan="3"><b>การวินิจฉัยโรค (Diagnosis):</b> ${p.diagnosis || '-'}</td>
+                        </tr>
+                        <tr>
+                            <td style="${tdStyle}" colspan="3"><b>โรคประจำตัว (Underlying):</b> ${p.underlyingDiseases || '-'}</td>
+                        </tr>
+                    </table>
+
+                    <div style="${secTitle}">2. แผนการดูแลล่วงหน้า (ACP & POLST)</div>
+                    <table style="${tblStyle}">
+                        <tr><td style="${tdStyle}"><b>สถานะการกู้ชีพ (POLST):</b> <span style="font-weight:bold; color: ${p.polst?.includes('DNR') ? '#dc2626' : '#16a34a'};">${p.polst || '-'}</span></td></tr>
+                        <tr><td style="${tdStyle}"><b>ACP ล่าสุด:</b> ${p.acp || '-'}</td></tr>
+                    </table>
+                    ${acps.length > 0 ? `
+                        <table style="${tblStyle}">
+                            <thead><tr><th style="${thStyle} width: 18%;">วันที่ประเมิน</th><th style="${thStyle} width: 20%;">ผู้บันทึก</th><th style="${thStyle}">เป้าหมายที่ปฏิเสธ / รายละเอียด</th></tr></thead>
+                            <tbody>
+                                ${acps.map(a => {
+                                    const limits = acpGoals.filter(g => a['no'+g]).map(g => 'No ' + g).join(', ');
+                                    return `<tr><td style="${tdStyle}">${formatDateOnly(a.date)}</td><td style="${tdStyle}">${a.recordedBy || '-'}</td><td style="${tdStyle}"><b>ปฏิเสธ:</b> ${limits || 'ไม่มี'}<br>${a.note || ''}</td></tr>`;
+                                }).join('')}
+                            </tbody>
                         </table>
-                    </div>
                     ` : ''}
 
-                    <h3 style="font-size: 12px; font-weight: bold; color: #b45309; background-color: #fef3c7; padding: 6px 10px; border-radius: 6px; margin-bottom: 8px;">1. ข้อมูลทั่วไปและญาติผู้ดูแล</h3>
-                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 10px;">
-                        <tr>
-                            <td style="padding: 5px; border: 1px solid #e5e7eb; width: 20%; background: #f9fafb; font-weight: bold;">ชื่อ-สกุล:</td>
-                            <td style="padding: 5px; border: 1px solid #e5e7eb; width: 30%; font-weight: bold;">${p.name || '-'}</td>
-                            <td style="padding: 5px; border: 1px solid #e5e7eb; width: 20%; background: #f9fafb; font-weight: bold;">HN:</td>
-                            <td style="padding: 5px; border: 1px solid #e5e7eb; width: 30%;">${p.hn || '-'}</td>
-                        </tr>
-                        <tr>
-                            <td style="padding: 5px; border: 1px solid #e5e7eb; background: #f9fafb; font-weight: bold;">อายุ / เพศ:</td>
-                            <td style="padding: 5px; border: 1px solid #e5e7eb;">${p.age || '-'} ปี / ${p.gender || '-'}</td>
-                            <td style="padding: 5px; border: 1px solid #e5e7eb; background: #f9fafb; font-weight: bold;">สิทธิ์รักษา:</td>
-                            <td style="padding: 5px; border: 1px solid #e5e7eb;">${p.insurance || '-'}</td>
-                        </tr>
-                        <tr>
-                            <td style="padding: 5px; border: 1px solid #e5e7eb; background: #f9fafb; font-weight: bold;">ประเภทผู้ป่วย:</td>
-                            <td style="padding: 5px; border: 1px solid #e5e7eb;">${p.patientType || '-'}</td>
-                            <td style="padding: 5px; border: 1px solid #e5e7eb; background: #f9fafb; font-weight: bold;">ระดับ ADL:</td>
-                            <td style="padding: 5px; border: 1px solid #e5e7eb;">${p.adlScore || '-'}</td>
-                        </tr>
-                        <tr>
-                            <td style="padding: 5px; border: 1px solid #e5e7eb; background: #f9fafb; font-weight: bold;">วันที่รับดูแล:</td>
-                            <td style="padding: 5px; border: 1px solid #e5e7eb;">${formatDateOnly(p.admissionDate)}</td>
-                            <td style="padding: 5px; border: 1px solid #e5e7eb; background: #f9fafb; font-weight: bold;">ญาติ / เบอร์โทร:</td>
-                            <td style="padding: 5px; border: 1px solid #e5e7eb;">${p.relativeName || '-'} (${p.relativePhone || '-'})</td>
-                        </tr>
-                    </table>
+                    <div style="${secTitle}">3. รายการยาปัจจุบัน (Current Medications)</div>
+                    ${meds.length > 0 ? `
+                        <table style="${tblStyle}">
+                            <thead><tr><th style="${thStyle}">ชื่อยา</th><th style="${thStyle}">ขนาด</th><th style="${thStyle}">วิธีใช้</th><th style="${thStyle}">จำนวน</th></tr></thead>
+                            <tbody>${meds.map(m => `<tr><td style="${tdStyle}"><b>${m.name}</b></td><td style="${tdStyle}">${m.dosage}</td><td style="${tdStyle}">${m.frequency}</td><td style="${tdStyle}">${m.qty || '-'}</td></tr>`).join('')}</tbody>
+                        </table>
+                    ` : '<p style="font-size: 10px; color: #6b7280;">- ไม่มียาปัจจุบัน -</p>'}
 
-                    <h3 style="font-size: 12px; font-weight: bold; color: #b45309; background-color: #fef3c7; padding: 6px 10px; border-radius: 6px; margin-bottom: 8px;">2. การวินิจฉัยโรค และ Advanced Care Plan</h3>
-                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 10px;">
-                        <tr>
-                            <td style="padding: 5px; border: 1px solid #e5e7eb; width: 25%; background: #f9fafb; font-weight: bold;">Diagnosis (Dx):</td>
-                            <td style="padding: 5px; border: 1px solid #e5e7eb;">${p.diagnosis || '-'}</td>
-                        </tr>
-                        <tr>
-                            <td style="padding: 5px; border: 1px solid #e5e7eb; background: #f9fafb; font-weight: bold;">โรคประจำตัว:</td>
-                            <td style="padding: 5px; border: 1px solid #e5e7eb;">${p.underlyingDiseases || '-'}</td>
-                        </tr>
-                        <tr>
-                            <td style="padding: 5px; border: 1px solid #e5e7eb; background: #f9fafb; font-weight: bold;">POLST / ACP:</td>
-                            <td style="padding: 5px; border: 1px solid #e5e7eb;"><b>${p.polst || '-'}</b> | ${p.acp || '-'}</td>
-                        </tr>
-                    </table>
+                    ${pageBreak}
 
-                    <h3 style="font-size: 12px; font-weight: bold; color: #b45309; background-color: #fef3c7; padding: 6px 10px; border-radius: 6px; margin-bottom: 8px;">3. รายการยาปัจจุบัน (Current Medications)</h3>
-                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 10px;">
-                        <thead>
-                            <tr style="background: #f3f4f6;">
-                                <th style="padding: 5px; border: 1px solid #e5e7eb; text-align: left;">ชื่อยา</th>
-                                <th style="padding: 5px; border: 1px solid #e5e7eb; text-align: left;">ขนาด</th>
-                                <th style="padding: 5px; border: 1px solid #e5e7eb; text-align: left;">วิธีใช้</th>
-                                <th style="padding: 5px; border: 1px solid #e5e7eb; text-align: left;">จำนวน</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${medsList.length > 0 ? medsList.map(m => `
-                                <tr>
-                                    <td style="padding: 5px; border: 1px solid #e5e7eb; font-weight: bold;">${m.name}</td>
-                                    <td style="padding: 5px; border: 1px solid #e5e7eb;">${m.dosage}</td>
-                                    <td style="padding: 5px; border: 1px solid #e5e7eb;">${m.frequency}</td>
-                                    <td style="padding: 5px; border: 1px solid #e5e7eb;">${m.qty || '-'}</td>
-                                </tr>
-                            `).join('') : `<tr><td colspan="4" style="padding: 6px; border: 1px solid #e5e7eb; text-align: center; color: #9ca3af;">ไม่มีรายการยาปัจจุบัน</td></tr>`}
-                        </tbody>
-                    </table>
+                    <div style="${secTitle}">4. ผลตรวจห้องปฏิบัติการ/เอ็กซ์เรย์</div>
+                    <p style="font-weight: bold; font-size: 11px; margin: 6px 0 2px 0;">4.1 ผลตรวจประจำปี</p>
+                    ${bloods.length > 0 ? `
+                        <table style="${tblStyle}">
+                            <thead><tr><th style="${thStyle}">ปี พ.ศ.</th><th style="${thStyle}">FBS</th><th style="${thStyle}">HbA1C</th><th style="${thStyle}">Chol</th><th style="${thStyle}">TG</th><th style="${thStyle}">HDL</th><th style="${thStyle}">LDL</th><th style="${thStyle}">Cr</th><th style="${thStyle}">eGFR</th><th style="${thStyle}">อื่นๆ</th></tr></thead>
+                            <tbody>${bloods.map(b => `<tr><td style="${tdStyle}"><b>${b.year}</b></td><td style="${tdStyle}">${b.fbs ?? '-'}</td><td style="${tdStyle}">${b.hba1c ?? '-'}</td><td style="${tdStyle}">${b.chol ?? '-'}</td><td style="${tdStyle}">${b.tg ?? '-'}</td><td style="${tdStyle}">${b.hdl ?? '-'}</td><td style="${tdStyle}">${b.ldl ?? '-'}</td><td style="${tdStyle}">${b.cr ?? '-'}</td><td style="${tdStyle}">${b.egfr ?? '-'}</td><td style="${tdStyle}">${b.other || '-'}</td></tr>`).join('')}</tbody>
+                        </table>
+                    ` : '<p style="font-size: 10px; color: #6b7280;">- ไม่มีประวัติผลตรวจประจำปี -</p>'}
+
+                    <p style="font-weight: bold; font-size: 11px; margin: 8px 0 2px 0;">4.2 ผลตรวจห้องปฏิบัติการ</p>
+                    ${specialLabs.length > 0 ? `
+                        <table style="${tblStyle}">
+                            <thead><tr><th style="${thStyle} width: 20%;">วันที่ที่ตรวจ</th><th style="${thStyle} width: 35%;">รายการตรวจ</th><th style="${thStyle}">ค่าที่ได้</th></tr></thead>
+                            <tbody>${specialLabs.map(l => `<tr><td style="${tdStyle}">${formatDateOnly(l.date)}</td><td style="${tdStyle}">${l.testName}</td><td style="${tdStyle}">${l.resultValue}</td></tr>`).join('')}</tbody>
+                        </table>
+                    ` : '<p style="font-size: 10px; color: #6b7280;">- ไม่มีรายการผลตรวจห้องปฏิบัติการ -</p>'}
+
+                    <p style="font-weight: bold; font-size: 11px; margin: 8px 0 2px 0;">4.3 ผลตรวจเอ็กซ์เรย์</p>
+                    ${xrays.length > 0 ? `
+                        <table style="${tblStyle}">
+                            <thead><tr><th style="${thStyle} width: 20%;">วันที่ที่ตรวจ</th><th style="${thStyle} width: 35%;">รายการตรวจ</th><th style="${thStyle}">ค่าที่ได้</th></tr></thead>
+                            <tbody>${xrays.map(x => `<tr><td style="${tdStyle}">${formatDateOnly(x.date)}</td><td style="${tdStyle}">${x.testName}</td><td style="${tdStyle}">${x.resultValue}</td></tr>`).join('')}</tbody>
+                        </table>
+                    ` : '<p style="font-size: 10px; color: #6b7280;">- ไม่มีรายการผลตรวจเอ็กซ์เรย์ -</p>'}
+
+                    <div style="${secTitle}">5. ประวัติการรักษาในโรงพยาบาล</div>
+                    ${hosps.length > 0 ? `
+                        <table style="${tblStyle}">
+                            <thead><tr><th style="${thStyle} width: 15%;">วันที่รักษา</th><th style="${thStyle} width: 20%;">การวินิจฉัย</th><th style="${thStyle}">ประวัติการรักษา / ตรวจร่างกาย / แลป / การรักษา / อื่นๆ</th></tr></thead>
+                            <tbody>${hosps.map(h => `<tr><td style="${tdStyle}">${formatDateOnly(h.date)}</td><td style="${tdStyle}"><b>${h.diagnosis || '-'}</b></td><td style="${tdStyle}"><b>ประวัติ:</b> ${h.history || '-'}<br><b>PE:</b> ${h.pe || '-'}<br><b>Lab/X-Ray:</b> ${h.labXray || '-'}<br><b>Management:</b> ${h.management || h.treatment || '-'}<br><b>อื่นๆ:</b> ${h.other || h.note || h.dischargeStatus || '-'}</td></tr>`).join('')}</tbody>
+                        </table>
+                    ` : '<p style="font-size: 10px; color: #6b7280;">- ไม่มีประวัติการรักษาในโรงพยาบาล -</p>'}
+
+                    <div style="${secTitle}">6. ประวัติใบสั่งยา (Prescriptions)</div>
+                    ${rxList.length > 0 ? `
+                        <table style="${tblStyle}">
+                            <thead><tr><th style="${thStyle} width: 18%;">วันที่สั่ง</th><th style="${thStyle} width: 20%;">แพทย์ / สถานะ</th><th style="${thStyle}">รายการยาและแผนการรักษา</th></tr></thead>
+                            <tbody>${rxList.map(rx => `<tr><td style="${tdStyle}">${formatDate(rx.date)}</td><td style="${tdStyle}">นพ./พญ. ${rx.doctor}<br><span style="color:#6b7280;">(${rx.status})</span></td><td style="${tdStyle}">${rx.items.map(i => `• ${i.medName} ${i.dose} (${i.freq}) [จำนวน: ${i.qty||'-'}]`).join('<br>')}${rx.plan ? `<br><i>แผน: ${rx.plan}</i>` : ''}</td></tr>`).join('')}</tbody>
+                        </table>
+                    ` : '<p style="font-size: 10px; color: #6b7280;">- ไม่มีประวัติใบสั่งยา -</p>'}
+
+                    ${pageBreak}
+
+                    <div style="${secTitle}">7. บันทึกสัญญาณชีพ (Vital Signs)</div>
+                    ${vitalRecs.length > 0 ? `
+                        <table style="${tblStyle}">
+                            <thead><tr><th style="${thStyle}">วัน-เวลา</th><th style="${thStyle}">BP</th><th style="${thStyle}">HR</th><th style="${thStyle}">RR</th><th style="${thStyle}">BT</th><th style="${thStyle}">SpO2</th><th style="${thStyle}">บันทึกอื่นๆ</th><th style="${thStyle}">ผู้บันทึก</th></tr></thead>
+                            <tbody>${vitalRecs.map(r => {
+                                const parsed = parseDailyRecordData(r);
+                                return `<tr><td style="${tdStyle}">${formatDate(r.date)}</td><td style="${tdStyle}">${r.bp||'-'}</td><td style="${tdStyle}">${r.hr||'-'}</td><td style="${tdStyle}">${r.rr||'-'}</td><td style="${tdStyle}">${r.temp||'-'}</td><td style="${tdStyle}">${r.o2?r.o2+'%':'-'}</td><td style="${tdStyle}">${parsed.otherNote||'-'}</td><td style="${tdStyle}">${r.recorderName||'-'}</td></tr>`;
+                            }).join('')}</tbody>
+                        </table>
+                    ` : '<p style="font-size: 10px; color: #6b7280;">- ไม่มีบันทึกสัญญาณชีพ -</p>'}
+
+                    <div style="${secTitle}">8. บันทึกจากทีมสหสาขาวิชาชีพ และผู้ดูแลพระอาพาธ</div>
+                    ${mdtAndCgNotes.length > 0 ? `
+                        <table style="${tblStyle}">
+                            <thead><tr><th style="${thStyle} width: 18%;">วัน-เวลา</th><th style="${thStyle} width: 18%;">ผู้บันทึก</th><th style="${thStyle}">รายละเอียดการดูแล</th></tr></thead>
+                            <tbody>${mdtAndCgNotes.map(r => {
+                                const parsed = parseDailyRecordData(r);
+                                if (parsed.category === 'caregiver_sym') {
+                                    return `<tr><td style="${tdStyle}">${formatDate(r.date)}</td><td style="${tdStyle}">${r.recorderName||'-'}<br><span style="color:#b45309;">(ผู้ดูแลพระอาพาธ)</span></td><td style="${tdStyle}"><b>อาการ:</b> ${parsed.symptoms || '-'}<br><b>อื่นๆ:</b> ${parsed.otherNote || '-'}</td></tr>`;
+                                }
+                                return `<tr><td style="${tdStyle}">${formatDate(r.date)}</td><td style="${tdStyle}">${r.recorderName||'-'}<br><span style="color:#0f766e;">(สหสาขาวิชาชีพ)</span></td><td style="${tdStyle}"><b>อาการและอาการแสดง:</b> ${parsed.symptoms || '-'}<br><b>Management:</b> ${parsed.management || '-'}<br><b>Advice:</b> ${parsed.advice || '-'}</td></tr>`;
+                            }).join('')}</tbody>
+                        </table>
+                    ` : '<p style="font-size: 10px; color: #6b7280;">- ไม่มีบันทึกเพิ่มเติม -</p>'}
                 </div>
-
-                <div class="html2pdf__page-break"></div>
-
-                <!-- PAGE 2: HOSPITAL HISTORY & LABS/XRAY -->
-                <div style="padding-top: 4px;">
-                    <h3 style="font-size: 12px; font-weight: bold; color: #b45309; background-color: #fef3c7; padding: 6px 10px; border-radius: 6px; margin-bottom: 8px;">4. ประวัติการรักษาในโรงพยาบาล</h3>
-                    ${hospRecords.length > 0 ? hospRecords.map(hr => `
-                        <div style="border: 1px solid #fde68a; border-radius: 6px; padding: 8px; margin-bottom: 8px; font-size: 9.5px; background: #fffbeb;">
-                            <div><b>วันที่เข้ารับการรักษา:</b> ${formatDateOnly(hr.date)} | <b>Diagnosis:</b> ${hr.diagnosis || '-'}</div>
-                            <div style="margin-top: 3px;"><b>ประวัติการรักษา:</b> ${hr.history || '-'}</div>
-                            <div style="margin-top: 2px;"><b>ตรวจร่างกาย:</b> ${hr.pe || '-'} | <b>ผลแลป/เอ็กซ์เรย์:</b> ${hr.labXray || '-'}</div>
-                            <div style="margin-top: 2px;"><b>การรักษา (Management):</b> ${hr.management || hr.treatment || '-'} ${hr.other ? `| <b>อื่นๆ:</b> ${hr.other}` : ''}</div>
-                        </div>
-                    `).join('') : '<p style="font-size: 10px; color: #6b7280; margin-bottom: 12px;">ไม่มีประวัติการรักษาในโรงพยาบาล</p>'}
-
-                    <h3 style="font-size: 12px; font-weight: bold; color: #b45309; background-color: #fef3c7; padding: 6px 10px; border-radius: 6px; margin: 12px 0 8px 0;">5. ผลตรวจห้องปฏิบัติการประจำปี</h3>
-                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 9px;">
-                        <thead>
-                            <tr style="background: #f3f4f6;">
-                                <th style="padding: 4px; border: 1px solid #e5e7eb;">ปี พ.ศ.</th>
-                                <th style="padding: 4px; border: 1px solid #e5e7eb;">FBS</th>
-                                <th style="padding: 4px; border: 1px solid #e5e7eb;">HbA1C</th>
-                                <th style="padding: 4px; border: 1px solid #e5e7eb;">Chol</th>
-                                <th style="padding: 4px; border: 1px solid #e5e7eb;">TG</th>
-                                <th style="padding: 4px; border: 1px solid #e5e7eb;">HDL</th>
-                                <th style="padding: 4px; border: 1px solid #e5e7eb;">LDL</th>
-                                <th style="padding: 4px; border: 1px solid #e5e7eb;">Cr</th>
-                                <th style="padding: 4px; border: 1px solid #e5e7eb;">eGFR</th>
-                                <th style="padding: 4px; border: 1px solid #e5e7eb;">อื่นๆ</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${annualLabs.length > 0 ? annualLabs.map(b => `
-                                <tr>
-                                    <td style="padding: 4px; border: 1px solid #e5e7eb; font-weight: bold;">${b.year}</td>
-                                    <td style="padding: 4px; border: 1px solid #e5e7eb;">${b.fbs ?? '-'}</td>
-                                    <td style="padding: 4px; border: 1px solid #e5e7eb;">${b.hba1c ?? '-'}</td>
-                                    <td style="padding: 4px; border: 1px solid #e5e7eb;">${b.chol ?? '-'}</td>
-                                    <td style="padding: 4px; border: 1px solid #e5e7eb;">${b.tg ?? '-'}</td>
-                                    <td style="padding: 4px; border: 1px solid #e5e7eb;">${b.hdl ?? '-'}</td>
-                                    <td style="padding: 4px; border: 1px solid #e5e7eb;">${b.ldl ?? '-'}</td>
-                                    <td style="padding: 4px; border: 1px solid #e5e7eb;">${b.cr ?? '-'}</td>
-                                    <td style="padding: 4px; border: 1px solid #e5e7eb;">${b.egfr ?? '-'}</td>
-                                    <td style="padding: 4px; border: 1px solid #e5e7eb;">${b.other || '-'}</td>
-                                </tr>
-                            `).join('') : '<tr><td colspan="10" style="padding: 6px; border: 1px solid #e5e7eb; text-align: center;">ไม่มีข้อมูลผลตรวจประจำปี</td></tr>'}
-                        </tbody>
-                    </table>
-
-                    <h3 style="font-size: 12px; font-weight: bold; color: #0f766e; background-color: #ccfbf1; padding: 6px 10px; border-radius: 6px; margin-bottom: 8px;">6. ผลตรวจห้องปฏิบัติการ และผลตรวจเอ็กซ์เรย์เพิ่มเติม</h3>
-                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 9.5px;">
-                        <thead>
-                            <tr style="background: #f3f4f6;">
-                                <th style="padding: 4px; border: 1px solid #e5e7eb; width: 18%;">ประเภท</th>
-                                <th style="padding: 4px; border: 1px solid #e5e7eb; width: 20%;">วันที่ตรวจ</th>
-                                <th style="padding: 4px; border: 1px solid #e5e7eb; width: 30%;">รายการตรวจ</th>
-                                <th style="padding: 4px; border: 1px solid #e5e7eb; width: 32%;">ค่าที่ได้ / ผลอ่าน</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${[...specialLabs.map(x => ({...x, cat: 'Lab'})), ...xrayRecords.map(x => ({...x, cat: 'X-Ray'}))].map(item => `
-                                <tr>
-                                    <td style="padding: 4px; border: 1px solid #e5e7eb; font-weight: bold;">${item.cat}</td>
-                                    <td style="padding: 4px; border: 1px solid #e5e7eb;">${formatDateOnly(item.date)}</td>
-                                    <td style="padding: 4px; border: 1px solid #e5e7eb;">${item.testName}</td>
-                                    <td style="padding: 4px; border: 1px solid #e5e7eb;">${item.resultValue}</td>
-                                </tr>
-                            `).join('') || '<tr><td colspan="4" style="padding: 6px; border: 1px solid #e5e7eb; text-align: center;">ไม่มีรายการผลตรวจเพิ่มเติม</td></tr>'}
-                        </tbody>
-                    </table>
-
-                    <h3 style="font-size: 12px; font-weight: bold; color: #b45309; background-color: #fef3c7; padding: 6px 10px; border-radius: 6px; margin-bottom: 8px;">7. บันทึกสัญญาณชีพ (Vital Signs) และทีมสหสาขาวิชาชีพ</h3>
-                    <table style="width: 100%; border-collapse: collapse; font-size: 9px; margin-bottom: 10px;">
-                        <thead>
-                            <tr style="background: #f3f4f6;">
-                                <th style="padding: 4px; border: 1px solid #e5e7eb;">วันที่เวลา</th>
-                                <th style="padding: 4px; border: 1px solid #e5e7eb;">BP</th>
-                                <th style="padding: 4px; border: 1px solid #e5e7eb;">HR</th>
-                                <th style="padding: 4px; border: 1px solid #e5e7eb;">RR</th>
-                                <th style="padding: 4px; border: 1px solid #e5e7eb;">BT</th>
-                                <th style="padding: 4px; border: 1px solid #e5e7eb;">SpO2</th>
-                                <th style="padding: 4px; border: 1px solid #e5e7eb;">บันทึกอื่นๆ</th>
-                                <th style="padding: 4px; border: 1px solid #e5e7eb;">ผู้บันทึก</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${vitalRecords.slice(0, 12).map(r => `
-                                <tr>
-                                    <td style="padding: 4px; border: 1px solid #e5e7eb;">${formatDate(r.date)}</td>
-                                    <td style="padding: 4px; border: 1px solid #e5e7eb;">${r.bp||'-'}</td>
-                                    <td style="padding: 4px; border: 1px solid #e5e7eb;">${r.hr||'-'}</td>
-                                    <td style="padding: 4px; border: 1px solid #e5e7eb;">${r.rr||'-'}</td>
-                                    <td style="padding: 4px; border: 1px solid #e5e7eb;">${r.temp||'-'}</td>
-                                    <td style="padding: 4px; border: 1px solid #e5e7eb;">${r.o2 ? r.o2+'%':'-'}</td>
-                                    <td style="padding: 4px; border: 1px solid #e5e7eb;">${r.otherNote || '-'}</td>
-                                    <td style="padding: 4px; border: 1px solid #e5e7eb;">${r.recorderName || '-'}</td>
-                                </tr>
-                            `).join('') || `<tr><td colspan="8" style="padding: 6px; border: 1px solid #e5e7eb; text-align: center;">ไม่มีข้อมูล Vital Signs</td></tr>`}
-                        </tbody>
-                    </table>
-
-                    ${mdtRecords.slice(0, 8).map(r => `
-                        <div style="border: 1px solid #e5e7eb; border-radius: 6px; padding: 7px; margin-bottom: 6px; font-size: 9px; background: #fafafa;">
-                            <div><b>วันที่:</b> ${formatDate(r.date)} | <b>ผู้บันทึก:</b> ${r.recorderName || '-'}</div>
-                            <div><b>อาการและอาการแสดง:</b> ${r.mdtData.symptoms || '-'}</div>
-                            <div><b>Management:</b> ${r.mdtData.management || '-'} | <b>Advice:</b> ${r.mdtData.advice || '-'}</div>
-                        </div>
-                    `).join('')}
-
-                    <div style="margin-top: 24px; text-align: right; font-size: 10px; color: #374151;">
-                        <p style="margin: 0 0 22px 0;">ลงชื่อ.......................................................................แพทย์/ผู้สรุปเวชระเบียน</p>
-                        <p style="margin: 0; font-weight: bold;">(${ds?.summarizedBy || 'นพ. ยตนา มาพันธ์สุ'})</p>
-                        <p style="margin: 2px 0 0 0; color: #6b7280;">สถานชีวาภิบาลพระภิกษุอาพาธ วัดทับคล้อ</p>
-                    </div>
-                </div>
-            </div>
             `;
         }
 
-        // --- ปรับปรุงการ Export PDF ให้ได้ขนาด A4 มาตรฐานทั้งบน iPad และคอมพิวเตอร์ ---
-        window.exportToPDF = async function(id) {
-            const p = state.patients.find(x => x.id === id); 
-            if (!p) return;
-
-            showToast('กำลังจัดเตรียมเอกสาร PDF ขนาด A4...', 'info');
-
-            // สร้าง Wrapper นอกหน้าจอที่กำหนดความกว้าง A4 (794px @ 96dpi) คงที่
-            // เพื่อให้การเรนเดอร์บนหน้าจอ iPad และ Desktop มีสัดส่วน A4 ตรงกัน 100%
-            const wrapper = document.createElement('div');
-            wrapper.style.position = 'fixed';
-            wrapper.style.left = '-10000px';
-            wrapper.style.top = '0';
-            wrapper.style.width = '794px';
-            wrapper.style.backgroundColor = '#ffffff';
-            wrapper.style.zIndex = '-9999';
-            wrapper.innerHTML = generatePatientReportHTML(p);
-            document.body.appendChild(wrapper);
-
-            const targetEl = wrapper.firstElementChild;
-
-            const opt = {
-                margin: [5, 0, 5, 0],
-                filename: `เวชระเบียน_${p.hn}_${p.name}.pdf`,
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: {
-                    scale: 2,
-                    useCORS: true,
-                    letterRendering: true,
-                    width: 794,
-                    windowWidth: 794,
-                    scrollX: 0,
-                    scrollY: 0
-                },
-                jsPDF: {
-                    unit: 'mm',
-                    format: 'a4',
-                    orientation: 'portrait',
-                    compress: true
-                },
-                pagebreak: { mode: ['css', 'legacy'] }
-            };
-
-            try {
-                // รองรับทั้ง iPad Safari (iOS/iPadOS) และ Desktop Browser
-                const worker = html2pdf().set(opt).from(targetEl);
-                const isIOSorIPad = /iPad|iPhone|iPod/.test(navigator.userAgent) || 
-                                    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
-                if (isIOSorIPad) {
-                    const pdfBlob = await worker.outputPdf('blob');
-                    const blobUrl = URL.createObjectURL(pdfBlob);
-                    const newTab = window.open(blobUrl, '_blank');
-                    if (!newTab) {
-                        const a = document.createElement('a');
-                        a.href = blobUrl;
-                        a.download = opt.filename;
-                        document.body.appendChild(a);
-                        a.click();
-                        a.remove();
-                    }
-                } else {
-                    await worker.save();
-                }
-                showToast('ส่งออกไฟล์ PDF ขนาด A4 สำเร็จ', 'success');
-            } catch (err) {
-                console.error('PDF Export Error:', err);
-                showToast('เกิดข้อผิดพลาดในการสร้าง PDF: ' + err.message, 'error');
-            } finally {
-                wrapper.remove();
-            }
-        };
-
-        window.exportToWord = function(id) {
-            const p = state.patients.find(x => x.id === id); if(!p) return;
-            const htmlContent = generatePatientReportHTML(p);
-            const preHtml = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Export HTML To Doc</title></head><body>";
-            const postHtml = "</body></html>";
-            const html = preHtml + htmlContent + postHtml;
-
-            const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+        window.exportToWord = function(patientId) {
+            const p = state.patients.find(x => x.id === patientId); if(!p) return;
+            const htmlContent = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><meta charset='utf-8'><title>เวชระเบียน_${p.hn}</title></head>
+                <body>${generateMedicalRecordHTML(p, true)}</body>
+                </html>
+            `;
+            const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = `เวชระเบียน_${p.hn}_${p.name}.doc`;
+            link.download = `เวชระเบียน_${p.hn || 'Patient'}_${p.name || ''}.doc`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            showToast('ส่งออกไฟล์ Word สำเร็จ', 'success');
+            URL.revokeObjectURL(url);
+            showToast('ส่งออกไฟล์ Word เรียบร้อยแล้ว', 'success');
+        };
+
+        window.exportToPDF = function(patientId) {
+            const p = state.patients.find(x => x.id === patientId); if(!p) return;
+            showToast('กำลังสร้างไฟล์ PDF (A4) กรุณารอสักครู่...', 'info');
+            const container = document.getElementById('pdf-export-container');
+            container.innerHTML = generateMedicalRecordHTML(p, false);
+            container.classList.remove('hidden');
+
+            const opt = {
+                margin: [10, 10, 10, 10],
+                filename: `เวชระเบียน_${p.hn || 'Patient'}_${p.name || ''}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+            };
+
+            html2pdf().set(opt).from(container).save().then(() => {
+                container.classList.add('hidden');
+                container.innerHTML = '';
+                showToast('ดาวน์โหลดไฟล์ PDF เรียบร้อยแล้ว', 'success');
+            }).catch(err => {
+                container.classList.add('hidden');
+                showToast('เกิดข้อผิดพลาดในการสร้าง PDF: ' + err.message, 'error');
+            });
         };
 
         window.exportAllToExcel = function(filterType = 'active') {
             const isDischarged = filterType === 'discharged';
             const list = state.patients.filter(p => isDischarged ? p.status === 'Discharged' : p.status !== 'Discharged');
-            if(list.length === 0) { showToast('ไม่มีข้อมูลสำหรับส่งออก', 'error'); return; }
-            const data = list.map(p => ({
-                'HN': p.hn, 'ชื่อ-สกุล': p.name, 'อายุ': p.age, 'เพศ': p.gender,
-                'ประเภทผู้ป่วย': p.patientType, 'ADL': p.adlScore, 'ประวัติแพ้ยา': p.allergies || '-',
-                'การวินิจฉัย': p.diagnosis, 'วันที่รับดูแล': formatDateOnly(p.admissionDate),
-                'สถานะ': p.status, 'วันที่จำหน่าย': p.dischargeDate ? formatDateOnly(p.dischargeDate) : '-',
-                'สาเหตุจำหน่าย': p.dischargeReason || '-'
+            if (list.length === 0) {
+                showToast('ไม่มีข้อมูลสำหรับส่งออก Excel', 'error');
+                return;
+            }
+            const rows = list.map(p => ({
+                'HN': p.hn || '',
+                'ชื่อ-สกุล': p.name || '',
+                'อายุ': p.age || '',
+                'เพศ': p.gender || '',
+                'ประเภทผู้ป่วย': p.patientType || '',
+                'ระดับ ADL': p.adlScore || '',
+                'สิทธิ์รักษา': p.insurance || '',
+                'วันที่รับดูแล': formatDateOnly(p.admissionDate),
+                'การวินิจฉัยโรค': p.diagnosis || '',
+                'โรคประจำตัว': p.underlyingDiseases || '',
+                'ประวัติแพ้ยา': p.allergies || '',
+                'สถานะกู้ชีพ (POLST)': p.polst || '',
+                'ญาติผู้ดูแล': p.relativeName || '',
+                'เบอร์โทรติดต่อ': p.relativePhone || '',
+                'สถานะ': p.status || 'Active',
+                'วันที่จำหน่าย': isDischarged ? formatDateOnly(p.dischargeDate) : '-',
+                'เหตุผลการจำหน่าย': isDischarged ? (p.dischargeReason || '-') : '-'
             }));
-            const ws = XLSX.utils.json_to_sheet(data);
+
+            const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, isDischarged ? "DischargedPatients" : "ActivePatients");
-            XLSX.writeFile(wb, `ทะเบียนผู้ป่วย_${isDischarged ? 'Discharge' : 'Active'}_วัดทับคล้อ.xlsx`);
-            showToast('ส่งออกไฟล์ Excel เรียบร้อย', 'success');
+            XLSX.utils.book_append_sheet(wb, ws, isDischarged ? 'Discharged_Patients' : 'Active_Patients');
+            XLSX.writeFile(wb, `ทะเบียนผู้ป่วย_วัดทับคล้อ_${filterType}_${new Date().toISOString().split('T')[0]}.xlsx`);
+            showToast('ส่งออกไฟล์ Excel เรียบร้อยแล้ว', 'success');
         };
 
-        // --- BOOTSTRAP & SESSION RESTORE ---
-        document.addEventListener('DOMContentLoaded', async () => {
+        // --- INITIALIZE APPLICATION ---
+        window.addEventListener('DOMContentLoaded', async () => {
             await loadSystemUsers();
-
-            try {
-                const savedSession = JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY) || 'null');
-                if (savedSession && savedSession.username) {
-                    const stillValid = registeredUsersCache.find(u => u.username === savedSession.username);
-                    if (stillValid) {
-                        currentUser = { username: stillValid.username, position: stillValid.position };
+            const savedSession = sessionStorage.getItem(AUTH_SESSION_KEY);
+            if (savedSession) {
+                try {
+                    const parsedUser = JSON.parse(savedSession);
+                    if (parsedUser && parsedUser.username) {
+                        currentUser = parsedUser;
                         enterEMRApplication();
                         return;
                     }
+                } catch (e) {
+                    sessionStorage.removeItem(AUTH_SESSION_KEY);
                 }
-            } catch (e) {
-                sessionStorage.removeItem(AUTH_SESSION_KEY);
             }
-
             switchAuthTab('login');
         });
     </script>
