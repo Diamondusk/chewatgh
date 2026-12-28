@@ -832,6 +832,17 @@
         const acpLabels = ['No CPR', 'No ETT', 'No inotrope', 'No blood transfusion', 'No Antibiotic', 'No NG insertion', 'No IV access', 'No Palliative surgery'];
 
         // --- SAFE DAILY RECORD SAVE HELPER ---
+        function generateUUID() {
+            if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+                return crypto.randomUUID();
+            }
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
         async function safeUpsertDailyRecord(recData) {
             // ลองบันทึกด้วยข้อมูลเต็มรูปแบบก่อน
             let { error } = await supabaseClient.from('daily_records').upsert(recData);
@@ -3344,7 +3355,7 @@
         window.handleSaveVitalSign = async function(e, patientId) {
             e.preventDefault();
             const isEdit = !!window.editingRecordId;
-            const recId = isEdit ? window.editingRecordId : 'R' + Date.now();
+            const recId = isEdit ? window.editingRecordId : generateUUID();
             const recorder = currentUser ? currentUser.fullName : document.getElementById('vs_recorder').value;
             const bp = document.getElementById('vs_bp').value.trim();
             const hr = document.getElementById('vs_hr').value.trim();
@@ -3397,7 +3408,7 @@
         window.handleSaveMdtNote = async function(e, patientId) {
             e.preventDefault();
             const isEdit = !!window.editingRecordId;
-            const recId = isEdit ? window.editingRecordId : 'MDT' + Date.now();
+            const recId = isEdit ? window.editingRecordId : generateUUID();
             const recorder = currentUser ? currentUser.fullName : document.getElementById('mdt_recorder').value;
             const mdtPayload = {
                 symptoms: document.getElementById('mdt_symptoms').value.trim(),
@@ -3451,7 +3462,7 @@
         window.handleSaveCgVitalSign = async function(e, patientId) {
             e.preventDefault();
             const isEdit = !!window.editingRecordId;
-            const recId = isEdit ? window.editingRecordId : 'CGVS' + Date.now();
+            const recId = isEdit ? window.editingRecordId : generateUUID();
             const recorder = currentUser ? currentUser.fullName : document.getElementById('cg_vs_recorder').value;
             const bp = document.getElementById('cg_vs_bp').value.trim();
             const hr = document.getElementById('cg_vs_hr').value.trim();
@@ -3503,7 +3514,7 @@
         window.handleSaveCgSymptom = async function(e, patientId) {
             e.preventDefault();
             const isEdit = !!window.editingRecordId;
-            const recId = isEdit ? window.editingRecordId : 'CGSYM' + Date.now();
+            const recId = isEdit ? window.editingRecordId : generateUUID();
             const recorder = currentUser ? currentUser.fullName : document.getElementById('cg_sym_recorder').value;
             const payload = {
                 symptoms: document.getElementById('cg_sym_symptoms').value.trim(),
